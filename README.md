@@ -57,6 +57,30 @@ Then scan the QR code with the **Expo Go** app on your phone, or press:
 - `i` for iOS simulator (Mac only)
 - `w` for web browser
 
+## Keeping your local copy up to date
+
+If you've already cloned the repo and want to pull in the latest changes:
+
+1. Fetch and merge the latest changes from the remote
+
+   ```bash
+   git pull
+   ```
+
+2. Install any new or updated dependencies
+
+   ```bash
+   npm install
+   ```
+
+3. Start the app as usual
+
+   ```bash
+   npx expo start
+   ```
+
+> **Tip:** Always run `npm install` after pulling — new packages may have been added to `package.json` since your last pull.
+
 ## Troubleshooting
 
 - **`npm install` fails:** Make sure you're on Node 22. Run `node -v` to check.
