@@ -1,32 +1,65 @@
-
 This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+
+## Prerequisites
+
+Before cloning, install **Node.js v22 LTS** directly on your machine:
+
+**Windows:**
+
+1. Download the installer from https://nodejs.org (click "LTS" version)
+2. Run the installer and follow the prompts
+3. Open a new Command Prompt or PowerShell and verify:
+   ```
+   node -v   # should show v22.x.x
+   npm -v    # should show 10.x.x or higher
+   ```
+
+**Mac:**
+
+```bash
+# Option 1 - Direct download (simplest):
+# Go to https://nodejs.org and download the LTS .pkg installer
+
+# Option 2 - Using Homebrew:
+brew install node@22
+
+# Option 3 - Using nvm (recommended if switching between projects):
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh | bash
+nvm install 22
+nvm use 22
+```
+
+> **Note:** Do NOT use Docker to install Node.js on your host machine — that only installs it inside a container where it won't be usable for running this project.
 
 ## Get started
 
-1. Install dependencies
+1. Clone the repo
+
+   ```bash
+   git clone <repo-url>
+   cd Team_10_app_RN
+   ```
+
+2. Install dependencies
 
    ```bash
    npm install
    ```
 
-2. Start the app
-
+3. Start the app
    ```bash
    npx expo start
    ```
 
-Hi Guys. Plesae before you clone this, Install Node.JS on your computers. Heres are the commands: 
-# Docker has specific installation instructions for each operating system.
-# Please refer to the official documentation at https://docker.com/get-started/
-# Pull the Node.js Docker image:
-docker pull node:24-alpine
-# Create a Node.js container and start a Shell session:
-docker run -it --rm --entrypoint sh node:24-alpine
-# Verify the Node.js version:
-node -v # Should print "v24.13.1".
-# Verify npm version:
-npm -v # Should print "11.8.0".
+Then scan the QR code with the **Expo Go** app on your phone, or press:
 
-!!!!!PLEASE DOWNLOAD DOCKER BEFORE YOU INSTALL NODE JS!!!!!!!!!
-https://docs.docker.com/desktop/setup/install/windows-install/
-You can delete it after installing Node JS
+- `a` for Android emulator
+- `i` for iOS simulator (Mac only)
+- `w` for web browser
+
+## Troubleshooting
+
+- **`npm install` fails:** Make sure you're on Node 22. Run `node -v` to check.
+- **TypeScript errors about `expo-env.d.ts` after cloning:** This file is auto-generated and not committed to git. It will be created automatically the first time you run `npx expo start`. Just start the app and the errors will go away.
+- **Windows path errors:** Run commands in PowerShell or Command Prompt (not Git Bash for `npm` commands).
+- **iOS simulator:** Only available on Mac. Windows/Android users should use Expo Go on a physical device or an Android emulator.
