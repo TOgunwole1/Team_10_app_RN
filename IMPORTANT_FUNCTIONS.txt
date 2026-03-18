@@ -1,0 +1,73 @@
+IMPORTANT FUNCTIONS OVERVIEW
+============================
+
+Navigation / Routing
+--------------------
+- RootLayout() in app/_layout.jsx
+  Sets up the app stack and screen transitions.
+
+- Index() in app/index.jsx
+  Redirects users to /login as the initial auth entry point.
+
+- LoginRoute(), SignupRoute(), HomeRoute() in app/login.jsx, app/signup.jsx, app/home.jsx
+  Route wrappers that connect Expo Router paths to screen components.
+
+
+Auth Screens
+------------
+- LoginScreen() in src/screens/auth/LoginScreen.jsx
+  Main login UI state manager and layout.
+
+- validate() inside LoginScreen
+  Validates email format and required password before submission.
+
+- handleLogin() inside LoginScreen
+  Runs validation, shows loading state, and navigates to /home on success.
+
+- SignupScreen() in src/screens/auth/SignupScreen.jsx
+  Main signup UI state manager and layout.
+
+- validate() inside SignupScreen
+  Validates name, email, password length, and confirm-password match.
+
+- handleSignup() inside SignupScreen
+  Runs validation, shows loading state, and navigates to /home on success.
+
+
+Reusable Auth Components
+------------------------
+- InputField() in src/components/auth/InputField.jsx
+  Reusable glassmorphism input with icon, secure toggle, and inline error display.
+
+- GradientButton() in src/components/auth/GradientButton.jsx
+  Reusable gradient CTA button with loading indicator and press animation.
+
+- animateTo() inside GradientButton
+  Handles subtle press feedback (scale + opacity) for modern interaction feel.
+
+
+Marketplace Home Components
+---------------------------
+- HomeScreen() in src/screens/HomeScreen.jsx
+  Orchestrates home feed rendering and category filtering.
+
+- handleSelectCategory() inside HomeScreen
+  Updates selected category used to filter game cards.
+
+- HeroBanner(), QuickFilters(), ListHeader() in HomeScreen.jsx
+  Memoized header sections for visual structure and better list performance.
+
+- GameCard() in src/components/GameCard.jsx
+  Reusable game card with responsive sizing and animated press interaction.
+
+- animateTo() inside GameCard
+  Handles card press in/out animation for tactile feedback.
+
+- FeaturedSection() in src/components/FeaturedSection.jsx
+  Horizontal featured-games list.
+
+- CategoryScroll() in src/components/CategoryScroll.jsx
+  Horizontal selectable category chips.
+
+- BottomNav() in src/components/BottomNav.jsx
+  Bottom mobile navigation bar UI.
