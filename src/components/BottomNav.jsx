@@ -1,7 +1,7 @@
-import { memo } from "react";
 import { Ionicons, MaterialIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { SymbolView } from "expo-symbols";
+import { memo } from "react";
 import { Image, Platform, Pressable, StyleSheet, View } from "react-native";
 
 const navItems = [
@@ -52,7 +52,8 @@ function NavIcon({ item, isActive }) {
   }
 
   if (Platform.OS === "ios") {
-    const symbolName = isActive && item.iosActiveSymbol ? item.iosActiveSymbol : item.iosSymbol;
+    const symbolName =
+      isActive && item.iosActiveSymbol ? item.iosActiveSymbol : item.iosSymbol;
     return (
       <SymbolView
         name={symbolName}
@@ -89,15 +90,11 @@ function BottomNav({ activeTab = "store" }) {
       {isIos ? (
         // iOS: BlurView with Glass Morphism effect
         <BlurView intensity={90} tint="dark" style={styles.iosBlurContainer}>
-          <View style={[styles.navbar, styles.iosGlassBar]}>
-            {content}
-          </View>
+          <View style={[styles.navbar, styles.iosGlassBar]}>{content}</View>
         </BlurView>
       ) : (
         // Android: Standard solid navbar
-        <View style={styles.navbar}>
-          {content}
-        </View>
+        <View style={styles.navbar}>{content}</View>
       )}
     </View>
   );

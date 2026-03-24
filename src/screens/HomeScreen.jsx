@@ -1,13 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { memo, useCallback, useMemo, useState } from "react";
-import {
-  FlatList,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import BottomNav from "../components/BottomNav";
 import CategoryScroll from "../components/CategoryScroll";
@@ -49,7 +43,7 @@ const QuickFilters = memo(function QuickFilters() {
         <Text style={styles.quickPillText}>{item}</Text>
       </View>
     ),
-    []
+    [],
   );
 
   return (
@@ -67,7 +61,10 @@ const QuickFilters = memo(function QuickFilters() {
   );
 });
 
-const ListHeader = memo(function ListHeader({ onSelectCategory, selectedCategory }) {
+const ListHeader = memo(function ListHeader({
+  onSelectCategory,
+  selectedCategory,
+}) {
   return (
     <>
       <Header />
@@ -92,7 +89,7 @@ export default function HomeScreen() {
       selectedCategory === "All"
         ? allGames
         : allGames.filter((game) => game.category === selectedCategory),
-    [selectedCategory]
+    [selectedCategory],
   );
 
   const handleSelectCategory = useCallback((category) => {
@@ -101,7 +98,7 @@ export default function HomeScreen() {
 
   const renderGameItem = useCallback(
     ({ item }) => <GameCard game={item} onPress={() => {}} />,
-    []
+    [],
   );
 
   const keyExtractor = useCallback((item) => item.id, []);
@@ -125,7 +122,9 @@ export default function HomeScreen() {
           }
           ListEmptyComponent={
             <View style={styles.emptyState}>
-              <Text style={styles.emptyText}>No games in this category yet.</Text>
+              <Text style={styles.emptyText}>
+                No games in this category yet.
+              </Text>
             </View>
           }
           initialNumToRender={6}
