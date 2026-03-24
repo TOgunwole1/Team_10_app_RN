@@ -1,8 +1,10 @@
+import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import {
   KeyboardAvoidingView,
+  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -11,14 +13,18 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import Logo from "../../components/Logo";
 import GradientButton from "../../components/auth/GradientButton";
 import InputField from "../../components/auth/InputField";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const ROLE_OPTIONS = ["Admin", "Creator", "Customer"];
 
 export default function SignupScreen() {
   const router = useRouter();
   const [fullName, setFullName] = useState("");
+  const [role, setRole] = useState("");
+  const [roleMenuOpen, setRoleMenuOpen] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -30,10 +36,11 @@ export default function SignupScreen() {
   const isFormFilled = useMemo(
     () =>
       fullName.trim().length > 0 &&
+      role.trim().length > 0 &&
       email.trim().length > 0 &&
       password.trim().length > 0 &&
       confirmPassword.trim().length > 0,
-    [confirmPassword, email, fullName, password]
+    [confirmPassword, email, fullName, password, role],
   );
 
   const validate = () => {
@@ -41,6 +48,9 @@ export default function SignupScreen() {
 
     if (!fullName.trim()) {
       nextErrors.fullName = "Full name is required.";
+    }
+    if (!role.trim()) {
+      nextErrors.role = "Role is required.";
     }
     if (!email.trim()) {
       nextErrors.email = "Email is required.";
@@ -76,7 +86,11 @@ export default function SignupScreen() {
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.container}>
         <LinearGradient
-          colors={["rgba(123,83,255,0.32)", "rgba(72,129,255,0.08)", "transparent"]}
+          colors={[
+            "rgba(123,83,255,0.32)",
+            "rgba(72,129,255,0.08)",
+            "transparent",
+          ]}
           style={styles.topGlow}
         />
         <LinearGradient
@@ -94,8 +108,13 @@ export default function SignupScreen() {
             keyboardShouldPersistTaps="handled"
           >
             <View style={styles.headerBlock}>
+              <View style={styles.logoContainer}>
+                <Logo size="medium" />
+              </View>
               <Text style={styles.title}>Create Account</Text>
-              <Text style={styles.subtitle}>Start building your next game collection.</Text>
+              <Text style={styles.subtitle}>
+                Start building your next game collection.
+              </Text>
             </View>
 
             <View style={styles.formBlock}>
@@ -113,6 +132,82 @@ export default function SignupScreen() {
                 }}
                 error={errors.fullName}
               />
+
+              {/* Role Selection Dropdown */}
+              <Pressable
+                style={[
+                  styles.roleDropdown,
+                  errors.role && styles.roleDropdownError,
+                ]}
+                onPress={() => setRoleMenuOpen(true)}
+              >
+                <Ionicons name="briefcase-outline" size={20} color="#8f9bb3" />
+                <Text
+                  style={[
+                    styles.roleDropdownText,
+                    !role && styles.roleDropdownPlaceholder,
+                  ]}
+                >
+                  {role || "Select your role"}
+                </Text>
+                <Ionicons
+                  name={roleMenuOpen ? "chevron-up" : "chevron-down"}
+                  size={20}
+                  color="#8f9bb3"
+                />
+              </Pressable>
+              {errors.role && (
+                <Text style={styles.errorText}>{errors.role}</Text>
+              )}
+
+              <Modal
+                transparent
+                visible={roleMenuOpen}
+                animationType="fade"
+                onRequestClose={() => setRoleMenuOpen(false)}
+              >
+                <Pressable
+                  style={styles.roleModalBackdrop}
+                  onPress={() => setRoleMenuOpen(false)}
+                >
+                  <View style={styles.roleModalContent}>
+                    <Text style={styles.roleModalTitle}>Select Role</Text>
+                    {ROLE_OPTIONS.map((option) => (
+                      <Pressable
+                        key={option}
+                        style={[
+                          styles.roleOption,
+                          role === option && styles.roleOptionActive,
+                        ]}
+                        onPress={() => {
+                          setRole(option);
+                          setRoleMenuOpen(false);
+                          if (errors.role) {
+                            setErrors((prev) => ({ ...prev, role: undefined }));
+                          }
+                        }}
+                      >
+                        <Text
+                          style={[
+                            styles.roleOptionText,
+                            role === option && styles.roleOptionTextActive,
+                          ]}
+                        >
+                          {option}
+                        </Text>
+                        {role === option && (
+                          <Ionicons
+                            name="checkmark"
+                            size={20}
+                            color="#7b53ff"
+                          />
+                        )}
+                      </Pressable>
+                    ))}
+                  </View>
+                </Pressable>
+              </Modal>
+
               <InputField
                 icon="mail-outline"
                 placeholder="Email address"
@@ -154,7 +249,10 @@ export default function SignupScreen() {
                 onChangeText={(value) => {
                   setConfirmPassword(value);
                   if (errors.confirmPassword) {
-                    setErrors((prev) => ({ ...prev, confirmPassword: undefined }));
+                    setErrors((prev) => ({
+                      ...prev,
+                      confirmPassword: undefined,
+                    }));
                   }
                 }}
                 error={errors.confirmPassword}
@@ -208,6 +306,9 @@ const styles = StyleSheet.create({
   formBlock: {
     marginTop: 10,
   },
+  logoContainer: {
+    marginBottom: 16,
+  },
   headerBlock: {
     marginBottom: 26,
     marginTop: 20,
@@ -236,6 +337,81 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     marginTop: 8,
     maxWidth: "90%",
+  },
+  errorText: {
+    color: "#ff6b6b",
+    fontSize: 12,
+    marginBottom: 10,
+    marginLeft: 4,
+    marginTop: 4,
+  },
+  roleDropdown: {
+    alignItems: "center",
+    backgroundColor: "#1a1f2e",
+    borderColor: "#2a3140",
+    borderRadius: 12,
+    borderWidth: 1,
+    flexDirection: "row",
+    marginBottom: 6,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+  },
+  roleDropdownError: {
+    borderColor: "#ff6b6b",
+  },
+  roleDropdownPlaceholder: {
+    color: "#60708b",
+  },
+  roleDropdownText: {
+    color: "#f3f7ff",
+    flex: 1,
+    fontSize: 16,
+    marginLeft: 12,
+  },
+  roleModalBackdrop: {
+    alignItems: "center",
+    backgroundColor: "rgba(0, 0, 0, 0.5)",
+    flex: 1,
+    justifyContent: "center",
+    paddingHorizontal: 24,
+  },
+  roleModalContent: {
+    backgroundColor: "#1a1f2e",
+    borderRadius: 16,
+    maxWidth: 320,
+    paddingHorizontal: 20,
+    paddingVertical: 24,
+    width: "100%",
+  },
+  roleModalTitle: {
+    color: "#f3f7ff",
+    fontSize: 18,
+    fontWeight: "700",
+    marginBottom: 16,
+  },
+  roleOption: {
+    alignItems: "center",
+    backgroundColor: "#0f1117",
+    borderRadius: 10,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginBottom: 10,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+  },
+  roleOptionActive: {
+    backgroundColor: "rgba(123, 83, 255, 0.15)",
+    borderColor: "#7b53ff",
+    borderWidth: 1,
+  },
+  roleOptionText: {
+    color: "#8f9bb3",
+    fontSize: 16,
+    fontWeight: "500",
+  },
+  roleOptionTextActive: {
+    color: "#f3f7ff",
+    fontWeight: "600",
   },
   title: {
     color: "#f3f7ff",

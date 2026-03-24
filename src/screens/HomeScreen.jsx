@@ -133,16 +133,22 @@ export default function HomeScreen() {
           removeClippedSubviews
           updateCellsBatchingPeriod={50}
           windowSize={8}
+          scrollEnabled={true}
+          nestedScrollEnabled={false}
         />
-        <BottomNav />
       </View>
+      <BottomNav />
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: "#0f1117",
+    backgroundColor: "#1c202c",
+    flex: 1,
+  },
+  safeArea: {
+    backgroundColor: "#1c202c",
     flex: 1,
   },
   emptyState: {
@@ -246,10 +252,6 @@ const styles = StyleSheet.create({
     color: "#b7c2d8",
     fontSize: 12,
     fontWeight: "700",
-  },
-  safeArea: {
-    backgroundColor: "#0f1117",
-    flex: 1,
   },
   sectionTitle: {
     color: "#f0f4ff",

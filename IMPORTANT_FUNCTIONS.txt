@@ -70,4 +70,15 @@ Marketplace Home Components
   Horizontal selectable category chips.
 
 - BottomNav() in src/components/BottomNav.jsx
-  Bottom mobile navigation bar UI.
+  Bottom mobile navigation bar UI with platform-specific styling.
+  iOS: Implements glass morphism effect using BlurView (90% intensity, dark tint).
+  Android: Renders standard solid navbar.
+  Displays native SF Symbols on iOS (NavIcon component) and Material Icons on Android.
+  Includes avatar & icon state management with color coding (active vs inactive).
+  
+- NavIcon() (helper) inside BottomNav.jsx
+  Platform-aware icon renderer:
+  - iOS: Renders SymbolView with native SF Symbols (e.g., doc.text, person, storefront)
+  - Android: Renders MaterialIcons (e.g., article, person-outline, storefront)
+  - Fallback: Uses Ionicons for unsupported platforms
+  Color changes based on active tab state (#f6f7fb active, #718099 inactive)
