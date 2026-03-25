@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
+import { useLocalSearchParams } from "expo-router";
 import { memo, useCallback, useMemo, useState } from "react";
 import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -82,6 +83,9 @@ const ListHeader = memo(function ListHeader({
 });
 
 export default function HomeScreen() {
+  const params = useLocalSearchParams();
+  const roleParam = Array.isArray(params.role) ? params.role[0] : params.role;
+  const role = roleParam || "";
   const [selectedCategory, setSelectedCategory] = useState("All");
 
   const filteredGames = useMemo(
@@ -104,7 +108,7 @@ export default function HomeScreen() {
   const keyExtractor = useCallback((item) => item.id, []);
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={["top"]}>
+    <SafeAreaView style={styles.safeArea} edges={["top", "bottom"]}>
       <View style={styles.container}>
         <FlatList
           data={filteredGames}
@@ -136,7 +140,9 @@ export default function HomeScreen() {
           nestedScrollEnabled={false}
         />
       </View>
-      <BottomNav />
+      <View style={styles.navWrapper}>
+        <BottomNav role={role} />
+      </View>
     </SafeAreaView>
   );
 }
@@ -232,7 +238,7 @@ const styles = StyleSheet.create({
     maxWidth: "88%",
   },
   listContent: {
-    paddingBottom: 20,
+    paddingBottom: 120,
   },
   quickPill: {
     backgroundColor: "#161b27",
@@ -251,6 +257,12 @@ const styles = StyleSheet.create({
     color: "#b7c2d8",
     fontSize: 12,
     fontWeight: "700",
+  },
+  navWrapper: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 0,
   },
   sectionTitle: {
     color: "#f0f4ff",

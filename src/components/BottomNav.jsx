@@ -1,74 +1,51 @@
-import { Ionicons, MaterialIcons } from "@expo/vector-icons";
+import { MaterialIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
-import { SymbolView } from "expo-symbols";
 import { memo } from "react";
 import { Image, Platform, Pressable, StyleSheet, View } from "react-native";
 
-const navItems = [
-  {
-    key: "list",
-    androidIcon: "article",
-    iosSymbol: "doc.text",
-    fallbackIcon: "document-text-outline",
-    isAvatar: false,
-  },
-  {
-    key: "user",
-    androidIcon: "person-outline",
-    iosSymbol: "person",
-    fallbackIcon: "person-outline",
-    isAvatar: false,
-  },
-  {
-    key: "store",
-    androidIcon: "storefront",
-    iosSymbol: "storefront",
-    iosActiveSymbol: "storefront.fill",
-    fallbackIcon: "storefront-outline",
-    isAvatar: false,
-  },
-  {
-    key: "bag",
-    androidIcon: "shopping-bag",
-    iosSymbol: "bag",
-    fallbackIcon: "bag-handle-outline",
-    isAvatar: false,
-  },
-  {
-    key: "avatar",
-    icon: null,
-    isAvatar: true,
-  },
+const creatorNav = [
+  { key: "library", icon: "article" },
+  { key: "profile", icon: "person-outline" },
+  { key: "store", icon: "storefront" },
+  { key: "rocket", icon: "rocket-launch" },
+  { key: "avatar", icon: null, isAvatar: true },
+];
+
+const adminNav = [
+  { key: "dashboard", icon: "grid-view" },
+  { key: "products", icon: "sports-esports", badgeCount: 3 },
+  { key: "users", icon: "group" },
+  { key: "settings", icon: "settings" },
+  { key: "avatar", icon: null, isAvatar: true },
+];
+
+const customerNav = [
+  { key: "list", icon: "article" },
+  { key: "user", icon: "person-outline" },
+  { key: "store", icon: "storefront" },
+  { key: "bag", icon: "shopping-basket" },
+  { key: "avatar", icon: null, isAvatar: true },
 ];
 
 const AVATAR_URI =
   "https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=120&h=120&fit=crop";
 
-function NavIcon({ item, isActive }) {
-  const color = isActive ? "#f6f7fb" : "#718099";
-
-  if (Platform.OS === "android") {
-    return <MaterialIcons name={item.androidIcon} size={25} color={color} />;
-  }
-
-  if (Platform.OS === "ios") {
-    const symbolName =
-      isActive && item.iosActiveSymbol ? item.iosActiveSymbol : item.iosSymbol;
-    return (
-      <SymbolView
-        name={symbolName}
-        tintColor={color}
-        size={24}
-        type="monochrome"
-      />
-    );
-  }
-
-  return <Ionicons name={item.fallbackIcon} size={25} color={color} />;
+function getNavItemsForRole(role) {
+  const normalized = (role || "").toLowerCase();
+  if (normalized === "admin") return adminNav;
+  if (normalized === "creator") return creatorNav;
+  if (normalized === "customer") return customerNav;
+  return customerNav;
 }
 
-function BottomNav({ activeTab = "store" }) {
+function NavIcon({ item, isActive }) {
+  const color = isActive ? "#f6f7fb" : "#718099";
+  return <MaterialIcons name={item.icon} size={25} color={color} />;
+}
+
+function BottomNav({ activeTab = "store", role }) {
   const isIos = Platform.OS === "ios";
+  const navItems = getNavItemsForRole(role);
 
   const content = navItems.map((item) => {
     const isActive = item.key === activeTab;

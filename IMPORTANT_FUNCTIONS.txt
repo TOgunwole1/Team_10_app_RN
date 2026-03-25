@@ -69,12 +69,14 @@ Marketplace Home Components
 - CategoryScroll() in src/components/CategoryScroll.jsx
   Horizontal selectable category chips.
 
-- BottomNav() in src/components/BottomNav.jsx
+BottomNav() in src/components/BottomNav.jsx
   Bottom mobile navigation bar UI with platform-specific styling.
-  iOS: Implements glass morphism effect using BlurView (90% intensity, dark tint).
-  Android: Renders standard solid navbar.
-  Displays native SF Symbols on iOS (NavIcon component) and Material Icons on Android.
+  Solid navbar (no blur); uses SymbolView on iOS and Material Icons on Android.
   Includes avatar & icon state management with color coding (active vs inactive).
+
+Logo() in src/components/Logo.jsx
+  Renders IGM wordmark; `showFull` displays full “INDIE GAME MARKETPLACE” lockup.
+  Signup screen now uses the full logo with large size.
   
 - NavIcon() (helper) inside BottomNav.jsx
   Platform-aware icon renderer:
