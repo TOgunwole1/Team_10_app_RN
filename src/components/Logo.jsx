@@ -1,6 +1,10 @@
 import { Animated, StyleSheet, Text, View } from "react-native";
 
-export default function Logo({ size = "medium", showFull = false, collapseProgress }) {
+export default function Logo({
+  size = "medium",
+  showFull = false,
+  collapseProgress,
+}) {
   // Size variants
   const sizeMap = {
     small: 20,
@@ -14,8 +18,14 @@ export default function Logo({ size = "medium", showFull = false, collapseProgre
   if (showFull) {
     const dividerStyle = collapse?.interpolate
       ? {
-          width: collapse.interpolate({ inputRange: [0, 1], outputRange: [2, 0] }),
-          opacity: collapse.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }),
+          width: collapse.interpolate({
+            inputRange: [0, 1],
+            outputRange: [2, 0],
+          }),
+          opacity: collapse.interpolate({
+            inputRange: [0, 1],
+            outputRange: [1, 0],
+          }),
           height: 48,
           backgroundColor: "#C17157",
           borderRadius: 1,
@@ -30,8 +40,18 @@ export default function Logo({ size = "medium", showFull = false, collapseProgre
 
     const fullTextStyle = collapse?.interpolate
       ? {
-          opacity: collapse.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }),
-          transform: [{ scale: collapse.interpolate({ inputRange: [0, 1], outputRange: [1, 0.9] }) }],
+          opacity: collapse.interpolate({
+            inputRange: [0, 1],
+            outputRange: [1, 0],
+          }),
+          transform: [
+            {
+              scale: collapse.interpolate({
+                inputRange: [0, 1],
+                outputRange: [1, 0.9],
+              }),
+            },
+          ],
         }
       : {
           opacity: 1,
@@ -43,7 +63,11 @@ export default function Logo({ size = "medium", showFull = false, collapseProgre
         <Text style={[styles.logoText, { fontSize }]}>IGM</Text>
         <Animated.View style={[styles.divider, dividerStyle]} />
         <Animated.Text
-          style={[styles.fullText, fullTextStyle, { fontSize: fontSize * 0.65 }]}
+          style={[
+            styles.fullText,
+            fullTextStyle,
+            { fontSize: fontSize * 0.65 },
+          ]}
         >
           INDIE GAME{"\n"}MARKETPLACE
         </Animated.Text>

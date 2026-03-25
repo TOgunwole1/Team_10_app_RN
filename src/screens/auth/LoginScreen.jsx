@@ -3,8 +3,9 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { useMemo, useRef, useState } from "react";
 import {
-  KeyboardAvoidingView,
   Animated,
+  Easing,
+  KeyboardAvoidingView,
   Modal,
   Platform,
   Pressable,
@@ -12,7 +13,6 @@ import {
   StyleSheet,
   Text,
   TextInput,
-  Easing,
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -186,7 +186,10 @@ export default function LoginScreen() {
                     secureTextEntry={!showPassword}
                     style={styles.cardInput}
                   />
-                  <Pressable onPress={() => setShowPassword((prev) => !prev)} style={styles.eyeButton}>
+                  <Pressable
+                    onPress={() => setShowPassword((prev) => !prev)}
+                    style={styles.eyeButton}
+                  >
                     <Ionicons
                       name={showPassword ? "eye-outline" : "eye-off-outline"}
                       size={18}
@@ -196,9 +199,15 @@ export default function LoginScreen() {
                 </View>
               </View>
 
-              {errors.role ? <Text style={styles.errorText}>{errors.role}</Text> : null}
-              {errors.email ? <Text style={styles.errorText}>{errors.email}</Text> : null}
-              {errors.password ? <Text style={styles.errorText}>{errors.password}</Text> : null}
+              {errors.role ? (
+                <Text style={styles.errorText}>{errors.role}</Text>
+              ) : null}
+              {errors.email ? (
+                <Text style={styles.errorText}>{errors.email}</Text>
+              ) : null}
+              {errors.password ? (
+                <Text style={styles.errorText}>{errors.password}</Text>
+              ) : null}
 
               <Modal
                 transparent
@@ -249,7 +258,9 @@ export default function LoginScreen() {
               </Modal>
 
               <Pressable style={styles.forgotWrap}>
-                <Text style={styles.forgotText}>Forgot Your Password ? / New User?</Text>
+                <Text style={styles.forgotText}>
+                  Forgot Your Password ? / New User?
+                </Text>
               </Pressable>
 
               <GradientButton
