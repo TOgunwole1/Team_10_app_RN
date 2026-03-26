@@ -1,4 +1,4 @@
-import { MaterialIcons } from "@expo/vector-icons";
+import { FontAwesome5, MaterialIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { memo } from "react";
 import { Image, Platform, Pressable, StyleSheet, View } from "react-native";
@@ -6,7 +6,7 @@ import { Image, Platform, Pressable, StyleSheet, View } from "react-native";
 const creatorNav = [
   { key: "library", icon: "article" },
   { key: "profile", icon: "person-outline" },
-  { key: "store", icon: "storefront" },
+  { key: "store", icon: "store" },
   { key: "rocket", icon: "rocket-launch" },
   { key: "avatar", icon: null, isAvatar: true },
 ];
@@ -22,8 +22,8 @@ const adminNav = [
 const customerNav = [
   { key: "list", icon: "article" },
   { key: "user", icon: "person-outline" },
-  { key: "store", icon: "storefront" },
-  { key: "bag", icon: "shopping-basket" },
+  { key: "store", icon: "store" },
+  { key: "bag", icon: "shopping-bag", iconLibrary: "fa" },
   { key: "avatar", icon: null, isAvatar: true },
 ];
 
@@ -40,6 +40,9 @@ function getNavItemsForRole(role) {
 
 function NavIcon({ item, isActive }) {
   const color = isActive ? "#f6f7fb" : "#718099";
+  if (item.iconLibrary === "fa" || item.icon === "shopping-bag") {
+    return <FontAwesome5 name={item.icon} size={22} color={color} />;
+  }
   return <MaterialIcons name={item.icon} size={25} color={color} />;
 }
 

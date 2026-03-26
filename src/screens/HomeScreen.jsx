@@ -19,7 +19,6 @@ import GameCard from "../components/GameCard";
 import Header from "../components/Header";
 import { allGames, categories, featuredGames } from "../data/mockData";
 
-const QUICK_FILTERS = ["All Time", "New Drops", "Under $20", "Top Rated"];
 const CAROUSEL_TABS = ["Featured", "Listings"];
 const GRID_COLUMNS = 2;
 
@@ -106,31 +105,6 @@ const StatBar = memo(function StatBar() {
   );
 });
 
-const QuickFilters = memo(function QuickFilters() {
-  const renderPill = useCallback(
-    ({ item }) => (
-      <View style={styles.quickPill}>
-        <Text style={styles.quickPillText}>{item}</Text>
-      </View>
-    ),
-    [],
-  );
-
-  return (
-    <FlatList
-      data={QUICK_FILTERS}
-      horizontal
-      keyExtractor={(item) => item}
-      renderItem={renderPill}
-      showsHorizontalScrollIndicator={false}
-      contentContainerStyle={styles.quickPillsWrap}
-      initialNumToRender={3}
-      maxToRenderPerBatch={3}
-      windowSize={3}
-    />
-  );
-});
-
 const CarouselTabs = memo(function CarouselTabs({ active, onChange }) {
   return (
     <View style={styles.carouselTabs}>
@@ -171,7 +145,6 @@ const ListHeader = memo(function ListHeader({
     <>
       <Header />
       <SearchBar />
-      <QuickFilters />
       <GameofTheWeekBanner />
       <StatBar />
       <FeaturedSection
@@ -452,24 +425,6 @@ const styles = StyleSheet.create({
   },
   listContent: {
     paddingBottom: 120,
-  },
-  quickPill: {
-    backgroundColor: "#111728",
-    borderColor: "#1f2740",
-    borderRadius: 14,
-    borderWidth: 1,
-    marginRight: 10,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-  },
-  quickPillsWrap: {
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-  },
-  quickPillText: {
-    color: "#d3dcf5",
-    fontSize: 12,
-    fontWeight: "700",
   },
   navWrapper: {
     position: "absolute",
