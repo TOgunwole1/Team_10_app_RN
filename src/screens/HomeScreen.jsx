@@ -53,9 +53,7 @@ const GameofTheWeekBanner = memo(function HeroBanner() {
           <Text style={styles.heroChipText}>Game of the week</Text>
         </View>
       </View>
-      <Text style={styles.heroTitle}>
-        Built for students, loved by players.
-      </Text>
+      <Text style={styles.heroTitle}>Ghost Of Tsushima</Text>
       <Text style={styles.heroSubtitle}>
         Curated hand-picked titles, cozy worlds, and weird mechanics.
       </Text>

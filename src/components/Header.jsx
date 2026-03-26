@@ -1,14 +1,12 @@
-import { memo } from "react";
-import { StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
+import { memo } from "react";
+import { StyleSheet, View } from "react-native";
+import Logo from "./Logo";
 
 function Header() {
   return (
     <View style={styles.container}>
-      <View>
-        <Text style={styles.greeting}>Discover</Text>
-        <Text style={styles.title}>Indie Market</Text>
-      </View>
+      <Logo size="medium" />
       <View style={styles.profileWrap}>
         <Image
           source="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80"
@@ -33,18 +31,6 @@ const styles = StyleSheet.create({
     marginBottom: 18,
     paddingHorizontal: 20,
     paddingTop: 8,
-  },
-  greeting: {
-    color: "#8892a7",
-    fontSize: 14,
-    fontWeight: "500",
-    marginBottom: 4,
-  },
-  title: {
-    color: "#f2f5fb",
-    fontSize: 28,
-    fontWeight: "700",
-    letterSpacing: 0.4,
   },
   onlineDot: {
     backgroundColor: "#4de787",
