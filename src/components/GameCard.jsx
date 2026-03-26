@@ -1,47 +1,48 @@
-import { LinearGradient } from "expo-linear-gradient";
 import { Image } from "expo-image";
+import { LinearGradient } from "expo-linear-gradient";
 import { memo, useCallback, useMemo, useRef } from "react";
 import {
-  Animated,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-  useWindowDimensions,
+    Animated,
+    Pressable,
+    StyleSheet,
+    Text,
+    View,
+    useWindowDimensions,
 } from "react-native";
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
-function GameCard({
-  game,
-  onPress,
-  variant = "grid",
-  showCategory = true,
-}) {
+function GameCard({ game, onPress, variant = "grid", showCategory = true }) {
   const scaleAnim = useRef(new Animated.Value(1)).current;
   const opacityAnim = useRef(new Animated.Value(1)).current;
   const { width } = useWindowDimensions();
   const isFeatured = useMemo(() => variant === "featured", [variant]);
   const accent = game.accent || ["#4f5edb", "#7c4dff"];
 
-  const cardWidth = useMemo(() => (isFeatured ? 290 : (width - 52) / 2), [isFeatured, width]);
+  const cardWidth = useMemo(
+    () => (isFeatured ? 290 : (width - 52) / 2),
+    [isFeatured, width],
+  );
 
-  const animateTo = useCallback((scaleTo, opacityTo) => {
-    Animated.parallel([
-      Animated.spring(scaleAnim, {
-        damping: 18,
-        mass: 0.8,
-        stiffness: 280,
-        toValue: scaleTo,
-        useNativeDriver: true,
-      }),
-      Animated.timing(opacityAnim, {
-        duration: 140,
-        toValue: opacityTo,
-        useNativeDriver: true,
-      }),
-    ]).start();
-  }, [opacityAnim, scaleAnim]);
+  const animateTo = useCallback(
+    (scaleTo, opacityTo) => {
+      Animated.parallel([
+        Animated.spring(scaleAnim, {
+          damping: 18,
+          mass: 0.8,
+          stiffness: 280,
+          toValue: scaleTo,
+          useNativeDriver: true,
+        }),
+        Animated.timing(opacityAnim, {
+          duration: 140,
+          toValue: opacityTo,
+          useNativeDriver: true,
+        }),
+      ]).start();
+    },
+    [opacityAnim, scaleAnim],
+  );
 
   const handlePressIn = useCallback(() => animateTo(0.98, 0.92), [animateTo]);
   const handlePressOut = useCallback(() => animateTo(1, 1), [animateTo]);
@@ -54,7 +55,11 @@ function GameCard({
       style={[
         styles.card,
         isFeatured ? styles.featuredCard : styles.gridCard,
-        { opacity: opacityAnim, transform: [{ scale: scaleAnim }], width: cardWidth },
+        {
+          opacity: opacityAnim,
+          transform: [{ scale: scaleAnim }],
+          width: cardWidth,
+        },
       ]}
     >
       <View style={styles.accentBorder}>
@@ -67,18 +72,27 @@ function GameCard({
           <View style={styles.cardBody}>
             <Image
               source={game.image}
-              style={[styles.image, isFeatured ? styles.featuredImage : styles.gridImage]}
+              style={[
+                styles.image,
+                isFeatured ? styles.featuredImage : styles.gridImage,
+              ]}
               contentFit="cover"
               cachePolicy="memory-disk"
               transition={250}
             />
             <LinearGradient
-              colors={["transparent", "rgba(11,12,18,0.4)", "rgba(11,12,18,0.9)"]}
+              colors={[
+                "transparent",
+                "rgba(11,12,18,0.4)",
+                "rgba(11,12,18,0.9)",
+              ]}
               style={styles.overlay}
             />
             <View style={styles.textWrap}>
               <View style={styles.badgeRow}>
-                {showCategory ? <Text style={styles.badge}>{game.category}</Text> : null}
+                {showCategory ? (
+                  <Text style={styles.badge}>{game.category}</Text>
+                ) : null}
                 <Text style={styles.rating}>{game.rating}★</Text>
               </View>
               <Text numberOfLines={1} style={styles.title}>

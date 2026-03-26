@@ -15,9 +15,13 @@ function FeaturedSection({
   const keyExtractor = useCallback((item) => item.id, []);
   const renderFeaturedItem = useCallback(
     ({ item }) => (
-      <GameCard game={item} onPress={() => onPressGame(item)} variant="featured" />
+      <GameCard
+        game={item}
+        onPress={() => onPressGame(item)}
+        variant="featured"
+      />
     ),
-    [onPressGame]
+    [onPressGame],
   );
 
   const listRef = useRef(null);
@@ -32,7 +36,10 @@ function FeaturedSection({
         const length = data.length;
         if (!length) return prev;
         const next = (prev + 1) % length;
-        listRef.current?.scrollToOffset({ offset: next * ITEM_WIDTH, animated: true });
+        listRef.current?.scrollToOffset({
+          offset: next * ITEM_WIDTH,
+          animated: true,
+        });
         return next;
       });
     }, AUTO_INTERVAL_MS);
@@ -67,7 +74,11 @@ function FeaturedSection({
         maxToRenderPerBatch={4}
         windowSize={5}
         removeClippedSubviews
-        getItemLayout={(_, index) => ({ length: ITEM_WIDTH, offset: ITEM_WIDTH * index, index })}
+        getItemLayout={(_, index) => ({
+          length: ITEM_WIDTH,
+          offset: ITEM_WIDTH * index,
+          index,
+        })}
       />
     </View>
   );

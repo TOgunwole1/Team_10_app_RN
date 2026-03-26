@@ -9,15 +9,23 @@ function CategoryScroll({ categories, selected, onSelect }) {
       return (
         <Pressable
           onPress={() => onSelect(item)}
-          style={[styles.chip, isSelected ? styles.selectedChip : styles.defaultChip]}
+          style={[
+            styles.chip,
+            isSelected ? styles.selectedChip : styles.defaultChip,
+          ]}
         >
-          <Text style={[styles.chipText, isSelected ? styles.selectedText : styles.defaultText]}>
+          <Text
+            style={[
+              styles.chipText,
+              isSelected ? styles.selectedText : styles.defaultText,
+            ]}
+          >
             {item}
           </Text>
         </Pressable>
       );
     },
-    [onSelect, selected]
+    [onSelect, selected],
   );
 
   return (
