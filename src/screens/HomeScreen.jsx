@@ -1,8 +1,16 @@
 import { Ionicons } from "@expo/vector-icons";
+import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams } from "expo-router";
 import { memo, useCallback, useMemo, useState } from "react";
-import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
+import {
+  FlatList,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import BottomNav from "../components/BottomNav";
 import CategoryScroll from "../components/CategoryScroll";
@@ -11,29 +19,92 @@ import GameCard from "../components/GameCard";
 import Header from "../components/Header";
 import { allGames, categories, featuredGames } from "../data/mockData";
 
-const QUICK_FILTERS = ["Trending", "Just Dropped", "Editor Picks"];
+const QUICK_FILTERS = ["All Time", "New Drops", "Under $20", "Top Rated"];
+const CAROUSEL_TABS = ["Featured", "Listings"];
 const GRID_COLUMNS = 2;
 
-const HeroBanner = memo(function HeroBanner() {
+const GameofTheWeekBanner = memo(function HeroBanner() {
   return (
-    <LinearGradient
-      colors={["#2a1f50", "#1a2b55", "#141e3c"]}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
-      style={styles.hero}
-    >
+    <View style={styles.hero}>
+      <Image
+        source={require("../../assets/images/2372e8bfc701905941cefdea98f53eaeb1fa15c8.png")}
+        style={StyleSheet.absoluteFillObject}
+        contentFit="cover"
+        cachePolicy="memory-disk"
+      />
+      <LinearGradient
+        colors={["rgba(7,10,20,0.1)", "rgba(7,10,20,0.92)"]}
+        locations={[0, 1]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 0, y: 1 }}
+        style={StyleSheet.absoluteFillObject}
+      />
       <View style={styles.heroGlowTop} />
       <View style={styles.heroGlowBottom} />
-      <Text style={styles.heroTag}>Spotlight</Text>
-      <Text style={styles.heroTitle}>The Indie You Missed This Week</Text>
+      <View style={styles.heroBlobLarge} />
+      <View style={styles.heroBlobSmall} />
+      <View style={styles.heroHeaderRow}>
+        <View style={styles.heroBadge}>
+          <Ionicons name="sparkles" size={14} color="#d7e4ff" />
+          <Text style={styles.heroBadgeText}>Marketplace</Text>
+        </View>
+        <View style={styles.heroChip}>
+          <View style={styles.heroDot} />
+          <Text style={styles.heroChipText}>Game of the week</Text>
+        </View>
+      </View>
+      <Text style={styles.heroTitle}>
+        Built for students, loved by players.
+      </Text>
       <Text style={styles.heroSubtitle}>
         Curated hand-picked titles, cozy worlds, and weird mechanics.
       </Text>
-      <Pressable style={styles.heroButton}>
-        <Text style={styles.heroButtonText}>Explore Collection</Text>
-        <Ionicons name="arrow-forward" size={16} color="#f4f7ff" />
-      </Pressable>
-    </LinearGradient>
+      <View style={styles.heroActionsRow}>
+        <Pressable style={styles.heroButtonPrimary}>
+          <Text style={styles.heroButtonPrimaryText}>Shop the drop</Text>
+          <Ionicons name="arrow-forward" size={16} color="#0b1022" />
+        </Pressable>
+        <Pressable style={styles.heroButtonGhost}>
+          <Ionicons name="play" size={14} color="#d9e3ff" />
+          <Text style={styles.heroButtonGhostText}>Watch trailer</Text>
+        </Pressable>
+      </View>
+    </View>
+  );
+});
+
+const SearchBar = memo(function SearchBar() {
+  return (
+    <View style={styles.searchBar}>
+      <Ionicons name="search" size={18} color="#94a3c4" />
+      <TextInput
+        placeholder="Search marketplace"
+        placeholderTextColor="#7e8ca8"
+        style={styles.searchInput}
+      />
+      <View style={styles.filterButton}>
+        <Ionicons name="filter" size={16} color="#dce6ff" />
+      </View>
+    </View>
+  );
+});
+
+const StatBar = memo(function StatBar() {
+  return (
+    <View style={styles.statRow}>
+      <View style={styles.statCard}>
+        <Text style={styles.statValue}>2.1k</Text>
+        <Text style={styles.statLabel}>Games listed</Text>
+      </View>
+      <View style={styles.statCard}>
+        <Text style={styles.statValue}>320</Text>
+        <Text style={styles.statLabel}>New this month</Text>
+      </View>
+      <View style={styles.statCard}>
+        <Text style={styles.statValue}>4.8★</Text>
+        <Text style={styles.statLabel}>Avg. rating</Text>
+      </View>
+    </View>
   );
 });
 
@@ -62,16 +133,62 @@ const QuickFilters = memo(function QuickFilters() {
   );
 });
 
+const CarouselTabs = memo(function CarouselTabs({ active, onChange }) {
+  return (
+    <View style={styles.carouselTabs}>
+      {CAROUSEL_TABS.map((tab) => {
+        const isActive = tab === active;
+        return (
+          <Pressable
+            key={tab}
+            onPress={() => onChange(tab)}
+            style={[
+              styles.carouselTabButton,
+              isActive && styles.carouselTabActive,
+            ]}
+          >
+            <Text
+              style={[
+                styles.carouselTabText,
+                isActive && styles.carouselTabTextActive,
+              ]}
+            >
+              {tab}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+});
+
 const ListHeader = memo(function ListHeader({
   onSelectCategory,
   selectedCategory,
+  carouselTab,
+  onChangeCarouselTab,
+  carouselData,
 }) {
   return (
     <>
       <Header />
+      <SearchBar />
       <QuickFilters />
-      <HeroBanner />
-      <FeaturedSection data={featuredGames} onPressGame={() => {}} />
+      <GameofTheWeekBanner />
+      <StatBar />
+      <FeaturedSection
+        data={carouselData}
+        onPressGame={() => {}}
+        title={carouselTab === "Featured" ? "Featured Today" : "Listings"}
+        subtitle={
+          carouselTab === "Featured"
+            ? "Curated for you with auto-scroll"
+            : "Fresh listings from creators"
+        }
+        rightAccessory={
+          <CarouselTabs active={carouselTab} onChange={onChangeCarouselTab} />
+        }
+      />
       <CategoryScroll
         categories={categories}
         selected={selectedCategory}
@@ -87,6 +204,13 @@ export default function HomeScreen() {
   const roleParam = Array.isArray(params.role) ? params.role[0] : params.role;
   const role = roleParam || "";
   const [selectedCategory, setSelectedCategory] = useState("All");
+  const [carouselTab, setCarouselTab] = useState("Featured");
+
+  const listingGames = useMemo(() => allGames.slice(0, 6), []);
+  const carouselData = useMemo(
+    () => (carouselTab === "Featured" ? featuredGames : listingGames),
+    [carouselTab, listingGames],
+  );
 
   const filteredGames = useMemo(
     () =>
@@ -109,6 +233,20 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={["top", "bottom"]}>
+      <View style={styles.backgroundLayer} pointerEvents="none">
+        <Image
+          source="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1600&q=80"
+          style={StyleSheet.absoluteFillObject}
+          contentFit="cover"
+          cachePolicy="memory-disk"
+        />
+        <LinearGradient
+          colors={["rgba(8,10,20,0.7)", "rgba(8,10,20,0.94)"]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 0, y: 1 }}
+          style={StyleSheet.absoluteFillObject}
+        />
+      </View>
       <View style={styles.container}>
         <FlatList
           data={filteredGames}
@@ -122,6 +260,9 @@ export default function HomeScreen() {
             <ListHeader
               onSelectCategory={handleSelectCategory}
               selectedCategory={selectedCategory}
+              carouselTab={carouselTab}
+              onChangeCarouselTab={setCarouselTab}
+              carouselData={carouselData}
             />
           }
           ListEmptyComponent={
@@ -148,12 +289,15 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
+  backgroundLayer: {
+    ...StyleSheet.absoluteFillObject,
+  },
   container: {
-    backgroundColor: "#1c202c",
+    backgroundColor: "#0d1120",
     flex: 1,
   },
   safeArea: {
-    backgroundColor: "#1c202c",
+    backgroundColor: "#0d1120",
     flex: 1,
   },
   emptyState: {
@@ -169,35 +313,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   hero: {
-    borderRadius: 24,
-    marginBottom: 20,
+    borderColor: "#222852",
+    borderRadius: 26,
+    borderWidth: 1,
+    marginBottom: 18,
     marginHorizontal: 20,
     overflow: "hidden",
     padding: 20,
     position: "relative",
   },
-  heroButton: {
-    alignItems: "center",
-    backgroundColor: "rgba(17, 24, 39, 0.5)",
-    borderColor: "rgba(132, 154, 255, 0.5)",
-    borderRadius: 14,
-    borderWidth: 1,
-    flexDirection: "row",
-    gap: 8,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.2,
-    shadowRadius: 12,
-  },
-  heroButtonText: {
-    color: "#f4f7ff",
-    fontSize: 14,
-    fontWeight: "700",
-  },
   heroGlowBottom: {
-    backgroundColor: "rgba(76, 122, 255, 0.16)",
+    backgroundColor: "rgba(76, 122, 255, 0.18)",
     borderRadius: 100,
     bottom: -30,
     height: 120,
@@ -206,7 +332,7 @@ const styles = StyleSheet.create({
     width: 120,
   },
   heroGlowTop: {
-    backgroundColor: "rgba(146, 85, 255, 0.22)",
+    backgroundColor: "rgba(146, 85, 255, 0.24)",
     borderRadius: 100,
     height: 140,
     position: "absolute",
@@ -215,46 +341,135 @@ const styles = StyleSheet.create({
     width: 140,
   },
   heroSubtitle: {
-    color: "#c8d2e8",
+    color: "#cfd8f6",
     fontSize: 14,
     lineHeight: 20,
-    marginBottom: 14,
+    marginBottom: 16,
   },
-  heroTag: {
-    color: "#9cb0ff",
+  heroHeaderRow: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: 10,
+    marginBottom: 12,
+  },
+  heroBadge: {
+    alignItems: "center",
+    backgroundColor: "#1c2043",
+    borderRadius: 14,
+    flexDirection: "row",
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
+  heroBadgeText: {
+    color: "#dfe6ff",
     fontSize: 12,
     fontWeight: "700",
-    letterSpacing: 0.8,
-    marginBottom: 8,
-    textTransform: "uppercase",
+    letterSpacing: 0.2,
+  },
+  heroChip: {
+    alignItems: "center",
+    backgroundColor: "#242b59",
+    borderColor: "#3a4580",
+    borderRadius: 14,
+    borderWidth: 1,
+    flexDirection: "row",
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
+  heroChipText: {
+    color: "#dfe6ff",
+    fontSize: 12,
+    fontWeight: "700",
+  },
+  heroDot: {
+    backgroundColor: "#dfe6ff",
+    borderRadius: 5,
+    height: 10,
+    width: 10,
   },
   heroTitle: {
     color: "#f6f8ff",
     fontSize: 24,
     fontWeight: "800",
-    letterSpacing: 0.2,
+    letterSpacing: 0.3,
     lineHeight: 30,
     marginBottom: 8,
-    maxWidth: "88%",
+    maxWidth: "92%",
+  },
+  heroActionsRow: {
+    flexDirection: "row",
+    gap: 10,
+    marginTop: 6,
+  },
+  heroButtonPrimary: {
+    alignItems: "center",
+    backgroundColor: "#e8edff",
+    borderRadius: 14,
+    flexDirection: "row",
+    gap: 8,
+    paddingHorizontal: 18,
+    paddingVertical: 11,
+  },
+  heroButtonPrimaryText: {
+    color: "#0b1022",
+    fontSize: 14,
+    fontWeight: "800",
+    letterSpacing: 0.2,
+  },
+  heroButtonGhost: {
+    alignItems: "center",
+    borderColor: "rgba(225, 232, 255, 0.35)",
+    borderRadius: 14,
+    borderWidth: 1,
+    flexDirection: "row",
+    gap: 8,
+    paddingHorizontal: 16,
+    paddingVertical: 11,
+    backgroundColor: "rgba(15, 19, 33, 0.7)",
+  },
+  heroButtonGhostText: {
+    color: "#d9e3ff",
+    fontSize: 14,
+    fontWeight: "700",
+  },
+  heroBlobLarge: {
+    backgroundColor: "rgba(120, 92, 214, 0.35)",
+    borderRadius: 140,
+    height: 220,
+    position: "absolute",
+    right: -60,
+    top: -60,
+    width: 220,
+  },
+  heroBlobSmall: {
+    backgroundColor: "rgba(85, 122, 255, 0.28)",
+    borderRadius: 110,
+    height: 160,
+    position: "absolute",
+    left: -40,
+    bottom: -30,
+    width: 180,
   },
   listContent: {
     paddingBottom: 120,
   },
   quickPill: {
-    backgroundColor: "#161b27",
-    borderColor: "#202838",
+    backgroundColor: "#111728",
+    borderColor: "#1f2740",
     borderRadius: 14,
     borderWidth: 1,
     marginRight: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
   },
   quickPillsWrap: {
     paddingHorizontal: 20,
-    paddingVertical: 8,
+    paddingVertical: 10,
   },
   quickPillText: {
-    color: "#b7c2d8",
+    color: "#d3dcf5",
     fontSize: 12,
     fontWeight: "700",
   },
@@ -270,5 +485,87 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     marginBottom: 12,
     paddingHorizontal: 20,
+  },
+  carouselTabs: {
+    alignItems: "center",
+    backgroundColor: "rgba(22,27,46,0.6)",
+    borderColor: "#273050",
+    borderRadius: 12,
+    borderWidth: 1,
+    flexDirection: "row",
+    gap: 6,
+    padding: 4,
+  },
+  carouselTabButton: {
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+  },
+  carouselTabActive: {
+    backgroundColor: "#e8edff",
+  },
+  carouselTabText: {
+    color: "#c3d2ff",
+    fontSize: 12,
+    fontWeight: "700",
+  },
+  carouselTabTextActive: {
+    color: "#0b1022",
+  },
+  searchBar: {
+    alignItems: "center",
+    backgroundColor: "#0f162a",
+    borderColor: "#1f2740",
+    borderRadius: 16,
+    borderWidth: 1,
+    flexDirection: "row",
+    gap: 10,
+    marginHorizontal: 20,
+    marginBottom: 14,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+  },
+  searchInput: {
+    color: "#f4f7ff",
+    flex: 1,
+    fontSize: 14,
+    fontWeight: "600",
+  },
+  filterButton: {
+    alignItems: "center",
+    backgroundColor: "#19233d",
+    borderColor: "#2b3652",
+    borderRadius: 12,
+    borderWidth: 1,
+    height: 32,
+    justifyContent: "center",
+    width: 32,
+  },
+  statRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginHorizontal: 20,
+    marginBottom: 16,
+    gap: 10,
+  },
+  statCard: {
+    backgroundColor: "#111728",
+    borderColor: "#1f2740",
+    borderRadius: 14,
+    borderWidth: 1,
+    flex: 1,
+    paddingHorizontal: 12,
+    paddingVertical: 12,
+  },
+  statValue: {
+    color: "#f2f6ff",
+    fontSize: 15,
+    fontWeight: "800",
+    marginBottom: 4,
+  },
+  statLabel: {
+    color: "#9aabc8",
+    fontSize: 12,
+    fontWeight: "600",
   },
 });

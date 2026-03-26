@@ -41,35 +41,35 @@ export default MemoizedCategoryScroll;
 
 const styles = StyleSheet.create({
   chip: {
-    borderRadius: 16,
+    borderRadius: 18,
     marginRight: 10,
-    paddingHorizontal: 14,
-    paddingVertical: 9,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
   },
   chipText: {
     fontSize: 13,
-    fontWeight: "700",
+    fontWeight: "800",
   },
   container: {
-    marginBottom: 14,
+    marginBottom: 18,
   },
   contentContainer: {
     paddingHorizontal: 20,
   },
   defaultChip: {
-    backgroundColor: "#1a1f2b",
-    borderColor: "#242c3c",
+    backgroundColor: "#0f162a",
+    borderColor: "#1f2740",
     borderWidth: 1,
   },
   defaultText: {
-    color: "#9da9bf",
+    color: "#a9b6cf",
   },
   selectedChip: {
-    backgroundColor: "#23324a",
-    borderColor: "#4a6ea8",
+    backgroundColor: "#1d2642",
+    borderColor: "#6f8aff",
     borderWidth: 1,
   },
   selectedText: {
-    color: "#dceaff",
+    color: "#e6ebff",
   },
 });

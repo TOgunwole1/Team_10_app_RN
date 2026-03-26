@@ -22,6 +22,7 @@ function GameCard({
   const opacityAnim = useRef(new Animated.Value(1)).current;
   const { width } = useWindowDimensions();
   const isFeatured = useMemo(() => variant === "featured", [variant]);
+  const accent = game.accent || ["#4f5edb", "#7c4dff"];
 
   const cardWidth = useMemo(() => (isFeatured ? 290 : (width - 52) / 2), [isFeatured, width]);
 
@@ -56,26 +57,42 @@ function GameCard({
         { opacity: opacityAnim, transform: [{ scale: scaleAnim }], width: cardWidth },
       ]}
     >
-      <Image
-        source={game.image}
-        style={[styles.image, isFeatured ? styles.featuredImage : styles.gridImage]}
-        contentFit="cover"
-        cachePolicy="memory-disk"
-        transition={250}
-      />
-      <LinearGradient
-        colors={["transparent", "rgba(15,17,23,0.7)", "rgba(15,17,23,0.96)"]}
-        style={styles.overlay}
-      />
-      <View style={styles.textWrap}>
-        {showCategory ? <Text style={styles.category}>{game.category}</Text> : null}
-        <Text numberOfLines={1} style={styles.title}>
-          {game.title}
-        </Text>
-        <View style={styles.metaRow}>
-          <Text style={styles.meta}>{game.price}</Text>
-          <Text style={styles.meta}>{"  "}{"\u2605"} {game.rating}</Text>
-        </View>
+      <View style={styles.accentBorder}>
+        <LinearGradient
+          colors={accent}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.accentGradient}
+        >
+          <View style={styles.cardBody}>
+            <Image
+              source={game.image}
+              style={[styles.image, isFeatured ? styles.featuredImage : styles.gridImage]}
+              contentFit="cover"
+              cachePolicy="memory-disk"
+              transition={250}
+            />
+            <LinearGradient
+              colors={["transparent", "rgba(11,12,18,0.4)", "rgba(11,12,18,0.9)"]}
+              style={styles.overlay}
+            />
+            <View style={styles.textWrap}>
+              <View style={styles.badgeRow}>
+                {showCategory ? <Text style={styles.badge}>{game.category}</Text> : null}
+                <Text style={styles.rating}>{game.rating}★</Text>
+              </View>
+              <Text numberOfLines={1} style={styles.title}>
+                {game.title}
+              </Text>
+              <View style={styles.metaRow}>
+                <Text style={styles.price}>{game.price}</Text>
+                <View style={styles.ctaPill}>
+                  <Text style={styles.ctaText}>View</Text>
+                </View>
+              </View>
+            </View>
+          </View>
+        </LinearGradient>
       </View>
     </AnimatedPressable>
   );
@@ -85,41 +102,54 @@ export default MemoizedGameCard;
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: "#171b25",
-    borderRadius: 20,
-    marginBottom: 12,
+    borderRadius: 22,
+    marginBottom: 14,
     overflow: "hidden",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.36,
-    shadowRadius: 16,
   },
-  category: {
-    color: "#8ea0be",
-    fontSize: 12,
-    fontWeight: "600",
-    marginBottom: 2,
+  accentBorder: {
+    borderRadius: 22,
+    padding: 1,
+  },
+  accentGradient: {
+    borderRadius: 20,
+  },
+  cardBody: {
+    backgroundColor: "#0d1220",
+    borderColor: "rgba(255,255,255,0.04)",
+    borderRadius: 20,
+    borderWidth: 1,
+    overflow: "hidden",
+  },
+  badge: {
+    backgroundColor: "rgba(255,255,255,0.14)",
+    borderRadius: 10,
+    color: "#dce6ff",
+    fontSize: 11,
+    fontWeight: "700",
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+  },
+  badgeRow: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: 8,
+    marginBottom: 6,
   },
   featuredCard: {
     borderRadius: 24,
     marginRight: 14,
   },
   featuredImage: {
-    height: 176,
+    height: 186,
   },
   gridCard: {
     borderRadius: 18,
   },
   gridImage: {
-    height: 140,
+    height: 150,
   },
   image: {
     width: "100%",
-  },
-  meta: {
-    color: "#d4dcf0",
-    fontSize: 12,
-    fontWeight: "600",
   },
   metaRow: {
     alignItems: "center",
@@ -128,6 +158,16 @@ const styles = StyleSheet.create({
   },
   overlay: {
     ...StyleSheet.absoluteFillObject,
+  },
+  price: {
+    color: "#f6f8ff",
+    fontSize: 14,
+    fontWeight: "800",
+  },
+  rating: {
+    color: "#f6d878",
+    fontSize: 12,
+    fontWeight: "800",
   },
   textWrap: {
     bottom: 0,
@@ -139,7 +179,21 @@ const styles = StyleSheet.create({
   title: {
     color: "#f3f6ff",
     fontSize: 16,
+    fontWeight: "800",
+    marginBottom: 6,
+  },
+  ctaPill: {
+    alignItems: "center",
+    backgroundColor: "rgba(255,255,255,0.12)",
+    borderColor: "rgba(255,255,255,0.15)",
+    borderRadius: 10,
+    borderWidth: 1,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+  },
+  ctaText: {
+    color: "#e9efff",
+    fontSize: 12,
     fontWeight: "700",
-    marginBottom: 4,
   },
 });

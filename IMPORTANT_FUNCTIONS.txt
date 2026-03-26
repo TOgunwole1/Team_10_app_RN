@@ -51,11 +51,23 @@ Marketplace Home Components
 - HomeScreen() in src/screens/HomeScreen.jsx
   Orchestrates home feed rendering and category filtering.
 
+- GameofTheWeekBanner() in HomeScreen.jsx
+  Hero banner with local image require, overlay, and CTA buttons.
+
+- CarouselTabs() in HomeScreen.jsx
+  Toggles Featured vs Listings feed shown in the featured carousel.
+
+- ListHeader() in HomeScreen.jsx
+  Composes header UI (search, filters, hero, stats, featured carousel, categories).
+
 - handleSelectCategory() inside HomeScreen
   Updates selected category used to filter game cards.
 
-- HeroBanner(), QuickFilters(), ListHeader() in HomeScreen.jsx
-  Memoized header sections for visual structure and better list performance.
+- carouselTab state + carouselData in HomeScreen
+  Drives which dataset (featuredGames vs listingGames) is shown in the FeaturedSection.
+
+- QuickFilters() in HomeScreen.jsx
+  Memoized quick filter pills list for marketplace presets.
 
 - GameCard() in src/components/GameCard.jsx
   Reusable game card with responsive sizing and animated press interaction.
@@ -64,7 +76,7 @@ Marketplace Home Components
   Handles card press in/out animation for tactile feedback.
 
 - FeaturedSection() in src/components/FeaturedSection.jsx
-  Horizontal featured-games list.
+  Horizontal featured-games list with optional title/subtitle/accessory and auto-scroll.
 
 - CategoryScroll() in src/components/CategoryScroll.jsx
   Horizontal selectable category chips.
