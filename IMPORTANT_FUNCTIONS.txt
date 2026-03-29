@@ -96,3 +96,17 @@ Logo() in src/components/Logo.jsx
   - Android: Renders MaterialIcons (e.g., article, person-outline, storefront)
   - Fallback: Uses Ionicons for unsupported platforms
   Color changes based on active tab state (#f6f7fb active, #718099 inactive)
+
+Creator / Listing Flow
+----------------------
+- CreatorScreen() in src/screens/creator/CreatorScreen.jsx
+  Creator hub hero + listings grid; launches new-listing flow via CTA.
+
+- new-listing steps in app/creator/new-listing/step1.jsx ... step4.jsx
+  Four-step creator listing wizard; back controls are arrow-only with transparent icon buttons.
+
+- StepHeader() in src/components/newListing/StepHeader.jsx
+  Renders progress steps; active/done states now Figma blue with white numbers.
+
+- commonStyles in src/screens/creator/newListingStyles.js
+  Shared layout/padding/buttons for creator flows; iconButton is transparent to match arrow-only back control.

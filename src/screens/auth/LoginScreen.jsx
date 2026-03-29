@@ -78,20 +78,19 @@ export default function LoginScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
+      <LinearGradient
+        colors={[
+          "rgba(124,77,255,0.36)",
+          "rgba(66,123,255,0.08)",
+          "transparent",
+        ]}
+        style={styles.topGlow}
+      />
+      <LinearGradient
+        colors={["rgba(66,123,255,0.24)", "transparent"]}
+        style={styles.sideGlow}
+      />
       <View style={styles.container}>
-        <LinearGradient
-          colors={[
-            "rgba(124,77,255,0.36)",
-            "rgba(66,123,255,0.08)",
-            "transparent",
-          ]}
-          style={styles.topGlow}
-        />
-        <LinearGradient
-          colors={["rgba(66,123,255,0.24)", "transparent"]}
-          style={styles.sideGlow}
-        />
-
         <KeyboardAvoidingView
           style={styles.keyboardWrap}
           behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -106,11 +105,9 @@ export default function LoginScreen() {
                 <Logo size="medium" showFull collapseProgress={logoCollapse} />
               </View>
               <Text style={styles.title}>Welcome Back</Text>
-              <Text style={styles.subtitle}>
-                Log in to continue your indie journey.
-              </Text>
             </View>
 
+            {/* Form Block */}
             <View style={styles.formBlock}>
               <View style={styles.card}>
                 {/* Role Selection Dropdown */}
@@ -287,7 +284,6 @@ export default function LoginScreen() {
                 </Pressable>
               </View>
             </View>
-
             <View style={styles.footerWrap}>
               <Text style={styles.footerText}>New here? </Text>
               <Pressable onPress={() => router.push("/signup")}>
@@ -442,6 +438,7 @@ const styles = StyleSheet.create({
   safeArea: {
     backgroundColor: "#0f1117",
     flex: 1,
+    position: "relative",
   },
   scrollContent: {
     flexGrow: 1,
@@ -496,7 +493,7 @@ const styles = StyleSheet.create({
     height: 300,
     left: -110,
     position: "absolute",
-    top: 220,
+    top: 160,
     width: 220,
   },
   socialButton: {

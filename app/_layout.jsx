@@ -28,6 +28,12 @@ export default function RootLayout() {
       <Stack.Screen name="login" />
       <Stack.Screen name="signup" />
       <Stack.Screen name="home" />
+      <Stack.Screen name="creator" />
+      <Stack.Screen name="analytics" />
+      <Stack.Screen name="creator/new-listing/step1" />
+      <Stack.Screen name="creator/new-listing/step2" />
+      <Stack.Screen name="creator/new-listing/step3" />
+      <Stack.Screen name="creator/new-listing/step4" />
       <Stack.Screen name="index" />
     </Stack>
   );

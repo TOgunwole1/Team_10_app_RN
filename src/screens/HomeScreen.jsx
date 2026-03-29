@@ -59,7 +59,7 @@ const GameofTheWeekBanner = memo(function HeroBanner() {
       <View style={styles.heroActionsRow}>
         <Pressable style={styles.heroButtonPrimary}>
           <Text style={styles.heroButtonPrimaryText}>Shop the drop</Text>
-          <Ionicons name="arrow-forward" size={16} color="#0b1022" />
+          <Ionicons name="arrow-forward" size={16} color="#ffffff" />
         </Pressable>
         <Pressable style={styles.heroButtonGhost}>
           <Ionicons name="play" size={14} color="#d9e3ff" />
@@ -376,7 +376,7 @@ const styles = StyleSheet.create({
   },
   heroButtonPrimary: {
     alignItems: "center",
-    backgroundColor: "#e8edff",
+    backgroundColor: "#1D61E7",
     borderRadius: 14,
     flexDirection: "row",
     gap: 8,
@@ -384,7 +384,7 @@ const styles = StyleSheet.create({
     paddingVertical: 11,
   },
   heroButtonPrimaryText: {
-    color: "#0b1022",
+    color: "#ffffff",
     fontSize: 14,
     fontWeight: "800",
     letterSpacing: 0.2,
@@ -455,7 +455,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   carouselTabActive: {
-    backgroundColor: "#e8edff",
+    backgroundColor: "#1D61E7",
   },
   carouselTabText: {
     color: "#c3d2ff",
@@ -463,7 +463,7 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
   carouselTabTextActive: {
-    color: "#0b1022",
+    color: "#ffffff",
   },
   searchBar: {
     alignItems: "center",

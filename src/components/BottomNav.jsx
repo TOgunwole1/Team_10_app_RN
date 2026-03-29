@@ -1,5 +1,6 @@
 import { FontAwesome5, MaterialIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
+import { useRouter } from "expo-router";
 import { memo } from "react";
 import { Image, Platform, Pressable, StyleSheet, View } from "react-native";
 
@@ -49,11 +50,27 @@ function NavIcon({ item, isActive }) {
 function BottomNav({ activeTab = "store", role }) {
   const isIos = Platform.OS === "ios";
   const navItems = getNavItemsForRole(role);
+  const router = useRouter();
+
+  const handlePress = (item) => {
+    if (item.key === "rocket") {
+      router.push({ pathname: "/creator", params: { role: "creator" } });
+      return;
+    }
+
+    if (item.key === "store" || item.key === "list") {
+      router.push({ pathname: "/home", params: { role } });
+    }
+  };
 
   const content = navItems.map((item) => {
     const isActive = item.key === activeTab;
     return (
-      <Pressable key={item.key} style={styles.tabButton}>
+      <Pressable
+        key={item.key}
+        style={styles.tabButton}
+        onPress={() => handlePress(item)}
+      >
         <View style={styles.iconContainer}>
           {item.isAvatar ? (
             <Image source={{ uri: AVATAR_URI }} style={styles.avatar} />
