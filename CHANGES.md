@@ -1,3 +1,16 @@
+## Updates (2026-03-31)
+
+- AI helper chat now calls Gemini 1.5 Flash with the in-app training docs as context; falls back to embedded quick answers if Gemini is unavailable.
+- Removed all "free" labeling from helper UI, Help screen, and training docs; banner/subtitle now note Gemini + IGM knowledge sourcing.
+- Updated knowledge base entries to describe Gemini-backed answers and clarified quick answers.
+- Send button now disables while a Gemini request is in-flight.
+
+## What’s Needed
+
+1. Set `EXPO_PUBLIC_GEMINI_API_KEY` in your Expo env before running the app so chat can reach Gemini.
+2. Smoke-test chat on device/emulator: ask login, purchase, listing, moderation questions; confirm Gemini responses and fallback behavior.
+3. Consider auto-scroll to newest message and a "new chat" reset CTA.
+
 ## Updates (2026-03-28)
 
 - Standardized primary CTAs and active tabs to Figma blue (#1D61E7) with white text/icons (Home hero CTA, carousel tabs, creator/new listing flow icons).
@@ -18,3 +31,4 @@
 4. Consider transitioning to a custom dev build for full glass morphism + advanced iOS features
 5. Replace navbar profile picture bubble with AI helper chatbot avatar
 6. Ship the Library feature
+7. Snapshot testing

@@ -1,4 +1,4 @@
-import { FontAwesome5, MaterialIcons } from "@expo/vector-icons";
+import { FontAwesome5, Ionicons, MaterialIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { useRouter } from "expo-router";
 import { memo } from "react";
@@ -25,7 +25,7 @@ const customerNav = [
   { key: "user", icon: "person-outline" },
   { key: "store", icon: "store" },
   { key: "bag", icon: "shopping-bag", iconLibrary: "fa" },
-  { key: "avatar", icon: null, isAvatar: true },
+  { key: "help", icon: "help-outline", iconLibrary: "ion" },
 ];
 
 const AVATAR_URI =
@@ -44,6 +44,9 @@ function NavIcon({ item, isActive }) {
   if (item.iconLibrary === "fa" || item.icon === "shopping-bag") {
     return <FontAwesome5 name={item.icon} size={22} color={color} />;
   }
+  if (item.iconLibrary === "ion") {
+    return <Ionicons name={item.icon} size={22} color={color} />;
+  }
   return <MaterialIcons name={item.icon} size={25} color={color} />;
 }
 
@@ -60,6 +63,12 @@ function BottomNav({ activeTab = "store", role }) {
 
     if (item.key === "store" || item.key === "list") {
       router.push({ pathname: "/home", params: { role } });
+      return;
+    }
+
+    if (item.key === "help") {
+      router.push({ pathname: "/help", params: { role } });
+      return;
     }
   };
 

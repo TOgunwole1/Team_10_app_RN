@@ -110,3 +110,21 @@ Creator / Listing Flow
 
 - commonStyles in src/screens/creator/newListingStyles.js
   Shared layout/padding/buttons for creator flows; iconButton is transparent to match arrow-only back control.
+
+
+AI Helper Chat
+--------------
+- AIHelperChat() in src/screens/customer/AIHelperChat.jsx
+  Chat UI sourcing answers from Gemini 1.5 Flash with IGM training docs as context; falls back to embedded quick answers when Gemini fails.
+
+- getGeminiAnswer(question, history) inside AIHelperChat
+  Builds a prompt with roles/flows summary and conversation history, calls Gemini via `EXPO_PUBLIC_GEMINI_API_KEY`, and returns the generated reply.
+
+- findLocalAnswer(question) inside AIHelperChat
+  Looks up matching quick answers from the training docs as fallback when Gemini is unavailable or errors.
+
+- handleAsk() inside AIHelperChat
+  Pushes the user message, calls Gemini, appends the assistant reply or fallback, and manages the send-button loading state.
+
+- handleQuick(item) inside AIHelperChat
+  Adds a pre-canned Q&A pair from quick answers to the chat thread.
