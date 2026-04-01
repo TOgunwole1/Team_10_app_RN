@@ -256,7 +256,7 @@ export default function LoginScreen() {
 
               <Pressable style={styles.forgotWrap}>
                 <Text style={styles.forgotText}>
-                  Forgot Your Password ? / New User?
+                  Forgot Your Password ?
                 </Text>
               </Pressable>
 

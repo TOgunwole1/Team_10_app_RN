@@ -1,8 +1,24 @@
 import { FontAwesome5, MaterialIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
+import { SymbolView } from "expo-symbols";
 import { useRouter } from "expo-router";
 import { memo } from "react";
-import { Image, Platform, Pressable, StyleSheet, View } from "react-native";
+import { Platform, Pressable, StyleSheet, View } from "react-native";
+
+// Centralized Material Icon → SF Symbol mapping
+const MATERIAL_TO_SF = {
+  article: "doc.text",
+  "person-outline": "person",
+  store: "storefront",
+  "rocket-launch": "flame",
+  "grid-view": "square.grid.2x2",
+  "sports-esports": "gamecontroller",
+  group: "person.2",
+  settings: "gearshape",
+  "shopping-bag": "bag",
+};
+
+const isIos = Platform.OS === "ios";
 
 const creatorNav = [
   { key: "library", icon: "article" },
@@ -28,9 +44,6 @@ const customerNav = [
   { key: "avatar", icon: null, isAvatar: true },
 ];
 
-const AVATAR_URI =
-  "https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=120&h=120&fit=crop";
-
 function getNavItemsForRole(role) {
   const normalized = (role || "").toLowerCase();
   if (normalized === "admin") return adminNav;
@@ -39,20 +52,41 @@ function getNavItemsForRole(role) {
   return customerNav;
 }
 
-function NavIcon({ item, isActive }) {
-  const color = isActive ? "#f6f7fb" : "#718099";
+function MaterialFallback({ item, color }) {
   if (item.iconLibrary === "fa" || item.icon === "shopping-bag") {
     return <FontAwesome5 name={item.icon} size={22} color={color} />;
   }
   return <MaterialIcons name={item.icon} size={25} color={color} />;
 }
 
+function NavIcon({ item, isActive }) {
+  const color = isActive ? "#f6f7fb" : "#718099";
+  const sfName = MATERIAL_TO_SF[item.icon];
+
+  if (isIos && sfName) {
+    return (
+      <SymbolView
+        name={sfName}
+        size={22}
+        tintColor={color}
+        fallback={<MaterialFallback item={item} color={color} />}
+      />
+    );
+  }
+
+  return <MaterialFallback item={item} color={color} />;
+}
+
 function BottomNav({ activeTab = "store", role }) {
-  const isIos = Platform.OS === "ios";
   const navItems = getNavItemsForRole(role);
   const router = useRouter();
 
   const handlePress = (item) => {
+    if (item.isAvatar) {
+      // TODO: Navigate to full AI helper flow when implemented
+      return;
+    }
+
     if (item.key === "rocket") {
       router.push({ pathname: "/creator", params: { role: "creator" } });
       return;
@@ -73,7 +107,24 @@ function BottomNav({ activeTab = "store", role }) {
       >
         <View style={styles.iconContainer}>
           {item.isAvatar ? (
-            <Image source={{ uri: AVATAR_URI }} style={styles.avatar} />
+            <View style={styles.aiAvatar}>
+              {isIos ? (
+                <SymbolView
+                  name="bubble.left.and.text.bubble.right"
+                  size={18}
+                  tintColor="#fff"
+                  fallback={
+                    <MaterialIcons
+                      name="smart-toy"
+                      size={20}
+                      color="#fff"
+                    />
+                  }
+                />
+              ) : (
+                <MaterialIcons name="smart-toy" size={20} color="#fff" />
+              )}
+            </View>
           ) : (
             <NavIcon item={item} isActive={isActive} />
           )}
@@ -135,11 +186,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  avatar: {
+  aiAvatar: {
     width: 28,
     height: 28,
     borderRadius: 14,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.22)",
+    backgroundColor: "#1D61E7",
+    alignItems: "center",
+    justifyContent: "center",
   },
 });
