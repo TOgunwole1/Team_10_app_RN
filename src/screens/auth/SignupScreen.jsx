@@ -109,6 +109,7 @@ export default function SignupScreen() {
           >
             <View style={styles.headerBlock}>
               <View style={styles.logoContainer}>
+                <Logo size="medium" />
               </View>
               <Text style={styles.title}>Create Account</Text>
               <Text style={styles.subtitle}>
@@ -307,6 +308,7 @@ const styles = StyleSheet.create({
   },
   logoContainer: {
     marginBottom: 16,
+    transform: [{ scale: 1 }],
   },
   headerBlock: {
     marginBottom: 26,
