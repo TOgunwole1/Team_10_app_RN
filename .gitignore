@@ -47,3 +47,4 @@ app-example
 
 # Claude Code temp directories
 tmpclaude-*
+.claude-*

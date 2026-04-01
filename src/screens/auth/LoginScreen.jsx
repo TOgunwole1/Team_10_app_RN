@@ -255,7 +255,9 @@ export default function LoginScreen() {
               </Modal>
 
               <Pressable style={styles.forgotWrap}>
-                <Text style={styles.forgotText}>Forgot Your Password ?</Text>
+                <Text style={styles.forgotText}>
+                  Forgot Your Password ?
+                </Text>
               </Pressable>
 
               <GradientButton
