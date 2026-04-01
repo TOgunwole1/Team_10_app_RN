@@ -1,0 +1,47 @@
+## Updates (2026-03-28)
+
+- Standardized primary CTAs and active tabs to Figma blue (#1D61E7) with white text/icons (Home hero CTA, carousel tabs, creator/new listing flow icons).
+- Back controls now use the arrow-only icon with transparent background across creator/new-listing steps and Analytics screen.
+- Step header active/done states and step 3 toggles aligned to the Figma blue palette; upload/primary buttons already match.
+- Creator hero badge cleaned up (removed empty bubble); creator card/layout sizing reverted to original spacing.
+
+## Updates (2026-03-25)
+
+- Added full IGM wordmark on Signup screen (uses Logo with showFull + large size).
+- Login flow remains intact.
+
+## Errors to Fix
+
+1. **`expo-symbols` requires a custom dev build** — `SymbolView` (SF Symbols on iOS) won't render in Expo Go; it falls back to Material Icons gracefully via the `fallback` prop, but SF Symbols only appear with a custom dev build (`npx expo prebuild` + `npx expo run:ios`).
+2. **AI avatar tap handler is a no-op** — The `handlePress` for the AI chatbot avatar currently returns early with no navigation. Wire it up to the AI helper route (e.g., `router.push("/ai-helper")`) once that screen exists.
+3. **SF Symbol for `rocket-launch` mapped to `"flame"`** — Not an exact semantic match. Verify against the Figma design spec and swap to the correct SF Symbol if needed.
+
+## Next Steps (For Future Development)
+
+## P0 — Blocking
+1. **Fix Bungee font on iOS** (CTFontManagerError 104)
+   - Font loads successfully on iOS simulator and device
+   - No fallback font rendered at any point in the app
+
+## P1 — Core UX
+2. **Platform-specific navbar icons**
+   - Android: Material Icons
+   - iOS: SF Symbols
+   - Icons match design spec on both platforms
+
+3. **Replace navbar profile bubble with AI chatbot avatar**
+   - Avatar asset used in place of user profile picture
+   - Tapping it opens the AI helper flow
+
+## P2 — Design Parity
+4. **Finalize Figma → code for Login, Signup, Home screens**
+   - Each screen passes pixel-perfect review against Figma frames
+   - Covers spacing, typography, colors, and component states
+
+5. **Glass morphism + advanced iOS features**
+   - Evaluate custom dev build (Expo bare workflow or RN CLI)
+   - Document tradeoffs before implementation begins
+
+## P3 — Feature
+6. **Ship Library feature**
+   - Define scope and acceptance criteria before starting

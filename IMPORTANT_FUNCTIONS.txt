@@ -1,0 +1,112 @@
+IMPORTANT FUNCTIONS OVERVIEW
+============================
+
+Navigation / Routing
+--------------------
+- RootLayout() in app/_layout.jsx
+  Sets up the app stack and screen transitions.
+
+- Index() in app/index.jsx
+  Redirects users to /login as the initial auth entry point.
+
+- LoginRoute(), SignupRoute(), HomeRoute() in app/login.jsx, app/signup.jsx, app/home.jsx
+  Route wrappers that connect Expo Router paths to screen components.
+
+
+Auth Screens
+------------
+- LoginScreen() in src/screens/auth/LoginScreen.jsx
+  Main login UI state manager and layout.
+
+- validate() inside LoginScreen
+  Validates email format and required password before submission.
+
+- handleLogin() inside LoginScreen
+  Runs validation, shows loading state, and navigates to /home on success.
+
+- SignupScreen() in src/screens/auth/SignupScreen.jsx
+  Main signup UI state manager and layout.
+
+- validate() inside SignupScreen
+  Validates name, email, password length, and confirm-password match.
+
+- handleSignup() inside SignupScreen
+  Runs validation, shows loading state, and navigates to /home on success.
+
+
+Reusable Auth Components
+------------------------
+- InputField() in src/components/auth/InputField.jsx
+  Reusable glassmorphism input with icon, secure toggle, and inline error display.
+
+- GradientButton() in src/components/auth/GradientButton.jsx
+  Reusable gradient CTA button with loading indicator and press animation.
+
+- animateTo() inside GradientButton
+  Handles subtle press feedback (scale + opacity) for modern interaction feel.
+
+
+Marketplace Home Components
+---------------------------
+- HomeScreen() in src/screens/HomeScreen.jsx
+  Orchestrates home feed rendering and category filtering.
+
+- GameofTheWeekBanner() in HomeScreen.jsx
+  Hero banner with local image require, overlay, and CTA buttons.
+
+- CarouselTabs() in HomeScreen.jsx
+  Toggles Featured vs Listings feed shown in the featured carousel.
+
+- ListHeader() in HomeScreen.jsx
+  Composes header UI (search, filters, hero, stats, featured carousel, categories).
+
+- handleSelectCategory() inside HomeScreen
+  Updates selected category used to filter game cards.
+
+- carouselTab state + carouselData in HomeScreen
+  Drives which dataset (featuredGames vs listingGames) is shown in the FeaturedSection.
+
+- QuickFilters() in HomeScreen.jsx
+  Memoized quick filter pills list for marketplace presets.
+
+- GameCard() in src/components/GameCard.jsx
+  Reusable game card with responsive sizing and animated press interaction.
+
+- animateTo() inside GameCard
+  Handles card press in/out animation for tactile feedback.
+
+- FeaturedSection() in src/components/FeaturedSection.jsx
+  Horizontal featured-games list with optional title/subtitle/accessory and auto-scroll.
+
+- CategoryScroll() in src/components/CategoryScroll.jsx
+  Horizontal selectable category chips.
+
+BottomNav() in src/components/BottomNav.jsx
+  Bottom mobile navigation bar UI with platform-specific styling.
+  Solid navbar (no blur); uses SymbolView on iOS and Material Icons on Android.
+  Includes avatar & icon state management with color coding (active vs inactive).
+
+Logo() in src/components/Logo.jsx
+  Renders IGM wordmark; `showFull` displays full “INDIE GAME MARKETPLACE” lockup.
+  Signup screen now uses the full logo with large size.
+  
+- NavIcon() (helper) inside BottomNav.jsx
+  Platform-aware icon renderer:
+  - iOS: Renders SymbolView with native SF Symbols (e.g., doc.text, person, storefront)
+  - Android: Renders MaterialIcons (e.g., article, person-outline, storefront)
+  - Fallback: Uses Ionicons for unsupported platforms
+  Color changes based on active tab state (#f6f7fb active, #718099 inactive)
+
+Creator / Listing Flow
+----------------------
+- CreatorScreen() in src/screens/creator/CreatorScreen.jsx
+  Creator hub hero + listings grid; launches new-listing flow via CTA.
+
+- new-listing steps in app/creator/new-listing/step1.jsx ... step4.jsx
+  Four-step creator listing wizard; back controls are arrow-only with transparent icon buttons.
+
+- StepHeader() in src/components/newListing/StepHeader.jsx
+  Renders progress steps; active/done states now Figma blue with white numbers.
+
+- commonStyles in src/screens/creator/newListingStyles.js
+  Shared layout/padding/buttons for creator flows; iconButton is transparent to match arrow-only back control.
