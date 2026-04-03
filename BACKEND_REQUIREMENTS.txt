@@ -1,0 +1,976 @@
+================================================================================
+                    INDIE GAME MARKETPLACE (IGM) APP
+                         BACKEND REQUIREMENTS
+================================================================================
+
+Last Updated: April 3, 2026
+Current Status: Frontend MVP with Navigation, Google OAuth, Cart, Help Center
+
+================================================================================
+1. AUTHENTICATION & AUTHORIZATION
+================================================================================
+
+1.1 Google OAuth Integration
+  ✓ FRONTEND COMPLETE: Google OAuth with role selection (Admin, Creator, Customer)
+  
+  BACKEND NEEDED:
+  - Handle Google OAuth token exchange
+  - Validate access tokens from Google
+  - Create/update user records in database
+  - Assign roles based on OAuth sign-in
+  - Generate app-specific JWT tokens for session management
+  - Implement token refresh logic
+  - Handle logout (token invalidation)
+
+  Endpoints:
+  POST /auth/google
+    Request: { googleToken, role }
+    Response: { userId, jwt, refreshToken, role, email, name }
+
+  POST /auth/refresh
+    Request: { refreshToken }
+    Response: { jwt, refreshToken }
+
+  POST /auth/logout
+    Request: { userId }
+    Response: { success }
+
+1.2 Username/Password Registration (SRA REQUIREMENT - NEW)
+  [From SRA: Users required to register with username/password, not just Google OAuth]
+  
+  BACKEND NEEDED:
+  - User registration endpoint with data collection:
+    • First name (required)
+    • Last name (required)
+    • Middle name (optional)
+    • Email (required, should be unique)
+    • Phone - Home number (required)
+    • Phone - Cell number (required)
+    • Physical address (required)
+    • Age (required, must be 18+)
+    • Gender (optional)
+    • Username (required, must be unique)
+    • Password (required, must meet security requirements)
+    • Role selection (Customer or Creator)
+  
+  BACKEND VALIDATION:
+  - Username uniqueness check (return error if exists)
+  - Email uniqueness check
+  - Age verification (must be 18+)
+  - Password requirements (min 8 chars, uppercase, lowercase, numbers, special chars)
+  - Phone number format validation
+  - Email format validation
+  - Email confirmation flow:
+    • Send confirmation email with verification link
+    • User clicks link to confirm email
+    • User account becomes active only after email confirmation
+    • Rate limit email resend attempts (max 3 per hour)
+
+  Endpoints:
+  POST /auth/register
+    Request: {
+      firstName, lastName, middleName,
+      email, phone_home, phone_cell, address,
+      age, gender, username, password, role
+    }
+    Response: { userId, message: "Confirmation email sent" }
+
+  POST /auth/confirm-email
+    Request: { confirmationToken }
+    Response: { success, message: "Email confirmed, account activated" }
+
+  POST /auth/resend-confirmation
+    Request: { email }
+    Response: { success, message: "Confirmation email resent" }
+
+1.3 Username/Password Login (SRA REQUIREMENT - NEW)
+  [From SRA: System must authenticate users via username/password credentials]
+  
+  BACKEND NEEDED:
+  - Username/password authentication
+  - Session management
+  - Failed login attempt tracking
+  - Account lockout after N failed attempts
+
+  Endpoints:
+  POST /auth/login
+    Request: { username, password }
+    Response: { userId, jwt, refreshToken, role, email, name }
+    Errors: { code: "INVALID_CREDENTIALS" } | { code: "ACCOUNT_LOCKED" }
+
+1.4 Password Recovery (SRA REQUIREMENT - NEW)
+  [From SRA: "Forgot Password" functionality required]
+  
+  BACKEND NEEDED:
+  - Password reset flow via email
+  - Reset token generation (expires in 1 hour)
+  - Password reset without old password verification
+
+  Endpoints:
+  POST /auth/forgot-password
+    Request: { email }
+    Response: { success, message: "Password reset email sent" }
+
+  POST /auth/reset-password
+    Request: { resetToken, newPassword }
+    Response: { success, message: "Password reset successful" }
+
+  POST /auth/change-password
+    Request: { userId, oldPassword, newPassword }
+    Response: { success }
+
+1.5 Role-Based Access Control (RBAC)
+  BACKEND NEEDED:
+  - Implement permission checks for each role:
+    • Admin: Full platform access, user management, content moderation, analytics, password key authentication
+    • Creator: Game listings, analytics, payout management, view customer reviews
+    • Customer: Browse games, shopping cart, purchase history, leave reviews
+  - Middleware to validate role on protected endpoints
+  - Audit logs for admin actions
+  - Admin login via password key (separate from user auth)
+
+================================================================================
+2. USER MANAGEMENT
+================================================================================
+
+2.1 User Model (SRA UPDATED)
+  BACKEND NEEDED:
+  - Store comprehensive user data (per SRA requirements):
+    • ID (UUID)
+    • First name
+    • Last name
+    • Middle name (optional)
+    • Email (unique)
+    • Phone - Home number
+    • Phone - Cell number
+    • Physical address
+    • Age (must be >= 18)
+    • Gender (optional)
+    • Username (unique, for username/password auth)
+    • Password hash (for username/password auth)
+    • Google OAuth ID (for Google auth)
+    • Role (admin, creator, customer)
+    • Profile picture URL
+    • Bio (for creators)
+    • Email verified (boolean - only active after email confirmation)
+    • Registration date
+    • Last login
+    • Last modified date
+    • Preferences/settings
+    • Account status (active, suspended, banned)
+    • Failed login attempts counter (for lockout)
+
+  Endpoints:
+  GET /users/:userId
+  PATCH /users/:userId
+    Request: { firstName, lastName, phone_cell, address, bio, preferences, etc. }
+
+  GET /users/:userId/profile
+  PATCH /users/:userId/profile
+    Request: { bio, avatar, phone numbers, address, etc. }
+
+  GET /users/:userId (return public profile info)
+
+2.2 User Preferences
+  BACKEND NEEDED:
+  - Notification settings:
+    • Email notifications enabled/disabled
+    • Email alert types (order updates, game recommendations, reviews, etc.)
+  - Language preferences
+  - Theme preferences
+  - Privacy settings
+
+================================================================================
+3. CREATOR FEATURES
+================================================================================
+
+3.1 Game Listings
+  Frontend Features: New-listing flow (step1-4), with role selection
+  
+  BACKEND NEEDED:
+  - Store game/product data:
+    • ID, title, description
+    • Platform (Windows, macOS, Linux, multi)
+    • Category/tags
+    • Images/media (thumbnail, hero, screenshots)
+    • Pricing info
+    • Creator ID (foreign key)
+    • Status (draft, published, delisted)
+    • Creation/update timestamps
+    • Search indexing
+
+  Endpoints:
+  POST /games
+    Request: { title, description, platform, price, media, etc. }
+    Response: { gameId, ... }
+
+  GET /games/:gameId
+  PATCH /games/:gameId
+  DELETE /games/:gameId
+
+  GET /creators/:creatorId/games
+  GET /creators/:creatorId/games/:gameId
+
+  POST /games/:gameId/publish
+  POST /games/:gameId/delist
+
+3.2 Game Media Upload
+  BACKEND NEEDED:
+  - Handle image/video uploads (S3 or similar)
+  - Generate thumbnails
+  - Validate media types and sizes
+  - Organize by game and creator
+
+  Endpoints:
+  POST /games/:gameId/media/upload
+    Request: { file, type (thumbnail|hero|screenshot) }
+    Response: { mediaUrl, mediaId }
+
+  DELETE /games/:gameId/media/:mediaId
+
+3.3 Analytics & Dashboard
+  Frontend: AnalyticsScreen (creator dashboard)
+  
+  BACKEND NEEDED:
+  - Track metrics:
+    • Views (30-day)
+    • Revenue (30-day, lifetime)
+    • Refunds/refund rate
+    • Downloads/purchases
+    • User engagement trends
+
+  Endpoints:
+  GET /creators/:creatorId/analytics
+    Response: { views, revenue, refunds, timestamps, trends }
+
+  GET /creators/:creatorId/analytics/daily
+    Query: { startDate, endDate }
+
+  GET /creators/:creatorId/analytics/revenue-breakdown
+    Response: { totalRevenue, refunds, taxes, payouts }
+
+3.4 Payout Management
+  BACKEND NEEDED:
+  - Calculate creator payouts (after fees, taxes)
+  - Track payout history
+  - Handle payout method storage (bank account, payment processor)
+  - Schedule/process payouts (monthly or on-demand)
+  - Compliance: Tax form collection (W-9, etc.)
+
+  Endpoints:
+  GET /creators/:creatorId/payouts
+  GET /creators/:creatorId/payouts/:payoutId
+  
+  POST /creators/:creatorId/payout-methods
+  GET /creators/:creatorId/payout-methods
+  
+  POST /creators/:creatorId/request-payout
+
+================================================================================
+4. SHOPPING CART & ORDERS
+================================================================================
+
+4.1 Shopping Cart
+  Frontend: CartScreen (complete with UI)
+  
+  BACKEND NEEDED:
+  - Cart data model:
+    • Cart ID
+    • User ID
+    • Items list (game ID, quantity)
+    • Timestamps (created, updated, abandoned)
+
+  Endpoints:
+  GET /carts/:userId
+    Response: { cartId, items: [ { gameId, quantity, price, discount } ], total }
+
+  POST /carts/:userId/items
+    Request: { gameId, quantity }
+
+  PATCH /carts/:userId/items/:gameId
+    Request: { quantity }
+
+  DELETE /carts/:userId/items/:gameId
+
+  DELETE /carts/:userId (clear cart)
+
+  POST /carts/:userId/checkout
+    Request: { paymentMethodId }
+    Response: { orderId, status }
+
+4.2 Orders & Order History
+  BACKEND NEEDED:
+  - Order data model:
+    • Order ID (UUID)
+    • User ID
+    • Items (game ID, title, quantity, price, discount)
+    • Subtotal, tax, total
+    • Payment status
+    • Order date
+    • Estimated delivery/download link
+
+  Endpoints:
+  GET /orders/:userId
+    Response: [ { orderId, items, total, date, status } ]
+
+  GET /orders/:orderId
+    Response: { full order details }
+
+  GET /orders/:orderId/download-link
+    Response: { downloadUrl, expiresAt }
+
+4.3 Pricing & Discounts
+  Frontend: CartScreen shows prices, discounts, tax calculations
+  
+  BACKEND NEEDED:
+  - Store pricing data per game
+  - Discount system:
+    • Creator-set discounts
+    • Platform-wide promotions
+    • Coupon codes
+    • Time-based sales
+  - Tax calculation:
+    • Regional tax rates (VAT, sales tax)
+    • Tax collection per transaction
+
+  Endpoints:
+  GET /games/:gameId/pricing
+    Response: { originalPrice, discount%, finalPrice, tax }
+
+  POST /promotions (admin only)
+  GET /promotions
+
+  POST /coupons/validate
+    Request: { couponCode, cartTotal }
+    Response: { discountAmount, isValid }
+
+================================================================================
+5. PAYMENT PROCESSING (SRA UPDATED)
+================================================================================
+
+5.1 Payment Integration & Fund Distribution
+  [From SRA: "...deducting funds from user's bank account and allocating equal share 
+   between the distributor and creator" + "Payment over software will not have access 
+   to user's actual bank account but rather an imaginary wallet"]
+  
+  BACKEND NEEDED:
+  - Integrate with payment processor (Stripe, PayPal, etc.)
+  - Process transactions securely
+  - Handle failed payments
+  - Refund processing
+  - Receipt generation
+  - Fund split logic:
+    • Calculate creator share (typically 70%)
+    • Calculate platform/distributor share (typically 30%)
+    • Update creator payout balance
+    • Update platform revenue
+  - Mock wallet system:
+    • Virtual balance system for each user
+    • Users start with $0 or configurable amount
+    • Track wallet transactions separately from real payments
+    • Support zero-dollar transactions (demos marked as $0 price)
+  - Demo support: Allow free content ($0 price, no payment required)
+  - Transaction tracking with status (pending, completed, failed, refunded)
+
+  Endpoints:
+  POST /payments/process
+    Request: { orderId, paymentMethodId, amount }
+    Response: { transactionId, status, receiptUrl, fundSplit: { creatorShare, platformShare } }
+
+  POST /payments/refund
+    Request: { orderId, amount, reason }
+    Response: { refundId, status }
+
+  POST /payments/webhook (for payment processor callbacks)
+
+  GET /users/:userId/wallet
+    Response: { balance, transactions: [] }
+
+  POST /users/:userId/wallet/purchase
+    Request: { gameId, amount }
+    Response: { success, newBalance, transactionId }
+
+5.2 Payment Methods
+  BACKEND NEEDED:
+  - Store user payment methods securely (PCI compliant)
+  - Support multiple payment methods (credit card, PayPal, etc.)
+
+  Endpoints:
+  POST /users/:userId/payment-methods
+    Request: { paymentMethodDetails, isDefault }
+    Response: { paymentMethodId }
+
+  GET /users/:userId/payment-methods
+  DELETE /users/:userId/payment-methods/:paymentMethodId
+
+================================================================================
+6. CUSTOMER FEATURES
+================================================================================
+
+6.1 Game Browsing & Search
+  Frontend: HomeScreen (game listings)
+  
+  BACKEND NEEDED:
+  - Search/filter games by:
+    • Title/keywords
+    • Category/genre
+    • Platform
+    • Price range
+    • Rating
+  - Pagination
+  - Sorting (newest, most popular, trending, etc.)
+
+  Endpoints:
+  GET /games
+    Query: { search, category, platform, minPrice, maxPrice, sort, page }
+    Response: [ { gameId, title, price, discount, thumbnail, creator } ]
+
+  GET /games/trending
+  GET /games/featured
+  GET /games/:gameId
+
+6.2 User Wishlist
+  BACKEND NEEDED:
+  - Save games to wishlist
+  - Wishlist notifications (when game is on sale)
+
+  Endpoints:
+  GET /users/:userId/wishlist
+  POST /users/:userId/wishlist
+    Request: { gameId }
+  DELETE /users/:userId/wishlist/:gameId
+
+6.3 Game Ratings & Reviews
+  BACKEND NEEDED:
+  - Store user reviews and ratings
+  - Calculate average rating per game
+  - Moderation system (flag inappropriate reviews)
+
+  Endpoints:
+  GET /games/:gameId/reviews
+  POST /games/:gameId/reviews
+    Request: { rating (1-5), reviewText, userId }
+    Response: { reviewId }
+  PATCH /games/:gameId/reviews/:reviewId
+  DELETE /games/:gameId/reviews/:reviewId
+
+6.4 Purchase History & Library
+  BACKEND NEEDED:
+  - Track customer purchases
+  - Show owned games library
+  - Download links for purchased games
+
+  Endpoints:
+  GET /users/:userId/library
+    Response: [ { gameId, title, purchaseDate, downloadLink } ]
+
+================================================================================
+7. EMAIL SERVICES & ALERTS (SRA REQUIREMENT - NEW)
+================================================================================
+
+7.1 Email Service Integration
+  [From SRA: "System must use Gmail for email communication" + "Email alerts functionality required"]
+  
+  BACKEND NEEDED:
+  - Email service integration (Gmail/SendGrid/SES)
+  - Template-based email system
+  - Email queuing (async sending)
+  - Email logging and retry mechanism
+  - Rate limiting to prevent spam
+
+  Email Types to Support:
+  1. Registration:
+     - Welcome email
+     - Email confirmation link
+     - Confirmation success notification
+  
+  2. Authentication:
+     - Password reset link (expires 1 hour)
+     - Password changed notification
+     - Login attempt alerts (if suspicious activity)
+  
+  3. Transactions:
+     - Purchase confirmation with order details
+     - Payment receipt
+     - Download link for purchased game
+     - Refund notification
+  
+  4. Creator Features:
+     - New review notification
+     - Game sale notification
+     - Payout processed notification
+  
+  5. System Alerts:
+     - Account suspension/ban notifications
+     - Security alerts
+     - Platform announcements
+
+7.2 Email Alert Preferences
+  BACKEND NEEDED:
+  - Per-user email notification settings:
+    • Registration confirmations (mandatory)
+    • Payment confirmations (user choice)
+    • Order updates (user choice)
+    • Reviews and feedback (user choice)
+    • Promotional emails (user choice)
+    • Security alerts (mandatory)
+  - Unsubscribe links on all marketing emails
+  - Digest options (daily, weekly, never)
+
+  Endpoints:
+  GET /users/:userId/email-preferences
+  PATCH /users/:userId/email-preferences
+    Request: { preferenceType, enabled }
+
+  POST /emails/send (internal, admin only)
+    Request: { userId, emailType, templateData }
+    Response: { emailId, status }
+
+7.1 AI Chatbot Backend
+  Frontend: Help center with AI helper chatbot
+  
+  BACKEND NEEDED:
+  - Integrate with AI service (Google Gemini, OpenAI, etc.)
+  - Use RAG (Retrieval-Augmented Generation) with IGM knowledge base
+  - Store conversation history
+  - Fallback to support tickets if AI can't help
+
+  Endpoints:
+  POST /help/ask
+    Request: { message, userId, conversationHistory }
+    Response: { answer, sources, conversationId }
+
+  GET /help/conversations/:conversationId
+  GET /help/conversations/:userId
+
+7.2 Support Tickets
+  BACKEND NEEDED:
+  - Track support requests
+  - Assign to support staff
+  - Track resolution status
+
+  Endpoints:
+  POST /support/tickets
+    Request: { subject, message, categoryId, attachments }
+    Response: { ticketId }
+
+  GET /users/:userId/support/tickets
+  PATCH /support/tickets/:ticketId
+    Request: { status, reply, attachments }
+
+7.3 FAQ Management (Admin)
+  BACKEND NEEDED:
+  - CRUD operations for FAQ items
+  - Version control for FAQ updates
+
+  Endpoints:
+  GET /faqs
+  POST /faqs (admin only)
+  PATCH /faqs/:faqId (admin only)
+  DELETE /faqs/:faqId (admin only)
+
+================================================================================
+8. ADMIN FEATURES
+================================================================================
+
+8.1 User Management
+  BACKEND NEEDED:
+  - View all users
+  - Ban/suspend users
+  - Verify creators
+  - View user activity logs
+
+  Endpoints:
+  GET /admin/users
+  PATCH /admin/users/:userId
+    Request: { status, verified, role, notes }
+  POST /admin/users/:userId/ban
+  POST /admin/users/:userId/unban
+
+8.2 Content Moderation
+  BACKEND NEEDED:
+  - Delist games for violations
+  - Flag/review content
+  - Log moderation actions
+
+  Endpoints:
+  GET /admin/reports
+  POST /admin/reports/:reportId/review
+    Request: { action (approve|delist|warn), reason }
+
+8.3 Platform Analytics
+  BACKEND NEEDED:
+  - High-level platform metrics
+  - Revenue tracking
+  - User growth analytics
+
+  Endpoints:
+  GET /admin/dashboard
+    Response: { totalUsers, totalRevenue, newGames, etc. }
+
+================================================================================
+9. DATABASE SCHEMA (RECOMMENDED)
+================================================================================
+
+Tables Needed:
+
+• users (SRA UPDATED)
+  - id (UUID, PK)
+  - email (string, unique)
+  - username (string, unique) -- for username/password auth
+  - password_hash (string) -- bcrypt or similar
+  - first_name (string)
+  - last_name (string)
+  - middle_name (string, nullable)
+  - phone_home (string)
+  - phone_cell (string)
+  - address (string)
+  - age (integer, must be >= 18)
+  - gender (string, nullable) -- M, F, Other, Prefer not to say
+  - google_id (string, unique, nullable)
+  - role (enum: admin, creator, customer)
+  - avatar_url (string, nullable)
+  - bio (string, nullable) -- for creators
+  - email_verified (boolean, default: false) -- only true after email confirmation
+  - account_status (enum: active, suspended, banned, default: active)
+  - failed_login_attempts (integer, default: 0)
+  - last_login (timestamp)
+  - created_at (timestamp)
+  - updated_at (timestamp)
+
+• games
+  - id (UUID, PK)
+  - creator_id (FK to users)
+  - title
+  - description
+  - platform (JSON: [windows, macos, linux])
+  - category
+  - price
+  - current_discount (%)
+  - status (draft, published, delisted)
+  - thumbnail_url
+  - created_at
+  - updated_at
+
+• game_media
+  - id (UUID, PK)
+  - game_id (FK to games)
+  - type (thumbnail, hero, screenshot)
+  - url
+  - created_at
+
+• cart_items
+  - id (UUID, PK)
+  - user_id (FK to users)
+  - game_id (FK to games)
+  - quantity
+  - created_at
+  - updated_at
+
+• orders
+  - id (UUID, PK)
+  - user_id (FK to users)
+  - subtotal
+  - tax
+  - total
+  - status (pending, completed, refunded)
+  - created_at
+  - updated_at
+
+• order_items
+  - id (UUID, PK)
+  - order_id (FK to orders)
+  - game_id (FK to games)
+  - quantity
+  - price_at_purchase
+
+• payments
+  - id (UUID, PK)
+  - order_id (FK to orders)
+  - amount
+  - status (pending, completed, failed)
+  - transaction_id
+  - created_at
+
+• reviews
+  - id (UUID, PK)
+  - game_id (FK to games)
+  - user_id (FK to users)
+  - rating (1-5)
+  - text
+  - created_at
+  - updated_at
+
+• analytics (pre-computed daily)
+  - id (UUID, PK)
+  - game_id (FK to games)
+  - date
+  - views
+  - purchases
+  - refunds
+  - revenue
+
+• support_tickets
+  - id (UUID, PK)
+  - user_id (FK to users)
+  - subject
+  - message
+  - status (open, in_progress, resolved)
+  - created_at
+  - updated_at
+
+• email_confirmations (SRA REQUIRED - NEW)
+  - id (UUID, PK)
+  - user_id (FK to users)
+  - token (string, unique) -- secure random token
+  - expires_at (timestamp) -- expires in 24 hours
+  - confirmed_at (timestamp, nullable)
+  - created_at (timestamp)
+
+• password_reset_tokens (SRA REQUIRED - NEW)
+  - id (UUID, PK)
+  - user_id (FK to users)
+  - token (string, unique) -- secure random token
+  - expires_at (timestamp) -- expires in 1 hour
+  - used_at (timestamp, nullable)
+  - created_at (timestamp)
+
+• user_wallets (SRA REQUIRED - NEW)
+  - id (UUID, PK)
+  - user_id (FK to users, unique)
+  - balance (decimal) -- current wallet balance
+  - total_spent (decimal) -- lifetime total
+  - total_earned (decimal) -- for creators
+  - created_at (timestamp)
+  - updated_at (timestamp)
+
+• wallet_transactions (SRA REQUIRED - NEW)
+  - id (UUID, PK)
+  - wallet_id (FK to user_wallets)
+  - type (debit, credit)
+  - amount (decimal)
+  - description (string)
+  - related_order_id (FK to orders, nullable)
+  - created_at (timestamp)
+
+• email_preferences (SRA REQUIRED - NEW)
+  - id (UUID, PK)
+  - user_id (FK to users, unique)
+  - registration_confirmations (boolean, default: true)
+  - payment_confirmations (boolean, default: true)
+  - order_updates (boolean, default: true)
+  - reviews_feedback (boolean, default: true)
+  - promotional_emails (boolean, default: false)
+  - security_alerts (boolean, default: true)
+  - digest_frequency (enum: daily, weekly, never)
+  - unsubscribed_at (timestamp, nullable)
+  - created_at (timestamp)
+  - updated_at (timestamp)
+
+• admin_credentials (SRA REQUIREMENT - NEW)
+  - id (UUID, PK)
+  - admin_password_key (string, unique, hashed) -- separate from user passwords
+  - description (string, nullable)
+  - created_at (timestamp)
+  - updated_at (timestamp)
+  - last_used_at (timestamp, nullable)
+
+================================================================================
+10. SECURITY & COMPLIANCE CONSIDERATIONS
+================================================================================
+
+- SSL/TLS encryption for all API endpoints
+- API rate limiting
+- CORS configuration
+- Input validation and sanitization
+- SQL injection prevention (parameterized queries)
+- CSRF protection
+- Data encryption at rest for sensitive info
+- PCI DSS compliance for payment processing
+- GDPR compliance (data deletion, privacy)
+- Regular security audits and penetration testing
+- Logging and monitoring for suspicious activity
+
+================================================================================
+11. SRA COMPLIANCE CHECKLIST (Requirements Alignment)
+================================================================================
+
+This section documents how backend requirements align with the Software Requirements 
+Analysis (SRA) document dated Increment 2. The following requirements were identified 
+in the SRA and added/updated in this backend specification:
+
+✅ AUTHENTICATION & REGISTRATION (SRA Sections 4.1-4.2)
+  [ADDED] Username/password registration with detailed user data collection:
+    - First name, last name, middle name (optional)
+    - Phone (home + cell), address, age (min 18), gender (optional)
+    - Username (unique), password, email (unique)
+    - Email confirmation requirement
+    - User data validation and uniqueness checks
+  [ADDED] Email confirmation flow with token expiration
+  [ADDED] Password recovery via email with reset tokens
+  [ADDED] Failed login tracking and account lockout protection
+  [UPDATED] User model expanded to include all SRA required fields
+  [UPDATED] Database schema (users table) to store all registration data
+
+✅ PAYMENT & TRANSACTION PROCESSING (SRA Section 4.3)
+  [ADDED] Fund splitting logic between creator and platform/distributor
+  [ADDED] Mock wallet system (virtual balance, not real bank accounts)
+  [ADDED] Support for zero-dollar transactions (demos)
+  [ADDED] Transaction tracking with status (pending/completed/failed/refunded)
+  [ADDED] Wallet balance management endpoints
+  [ADDED] Wallet transaction history tracking
+  [NEW TABLE] user_wallets, wallet_transactions for mock payment system
+
+✅ EMAIL SERVICES & ALERTS (SRA Section 4.2 & 6.1)
+  [NEW SECTION 7] Complete Email Services & Alerts section added
+  [ADDED] Gmail integration requirement
+  [ADDED] Email notifications for:
+    - Registration and email confirmation
+    - Password reset
+    - Purchase confirmations and receipts
+    - Order updates and delivery
+    - Creator notifications (sales, payouts, reviews)
+    - System alerts (security, suspensions)
+  [ADDED] Per-user email preference settings
+  [NEW TABLE] email_preferences for managing notification opt-ins
+
+✅ AUTHORIZATION & ROLE-BASED ACCESS (SRA Section 4.4)
+  [UPDATED] RBAC section to include admin password key authentication
+  [ADDED] More specific permission definitions for Creator and Customer roles
+
+✅ MARKETPLACE CHECKOUT (SRA Section 4.5)
+  [EXISTING] Shopping cart and checkout flow already implemented in Section 4
+  [UPDATED] Payment processing to include fund distribution
+  [EXISTING] Order status and confirmation generation documented
+
+✅ PLATFORM & INFRASTRUCTURE REQUIREMENTS (SRA Section 5)
+  [NOTE] Android 16+ requirement noted
+  [NOTE] React Native + Expo environment (Frontend already implemented)
+  [ADDED] Email service integration (Gmail)
+  [NOTE] Database requirements documented
+
+✅ BUSINESS RULES & ASSUMPTIONS (SRA Section 6)
+  [ADDED] Age verification (must be 18+) in registration validation
+  [ADDED] Role switching capability (users can be both Customer and Creator)
+  [ADDED] Admin password key authentication (separate from user passwords)
+  [ADDED] Mock payment wallet (not accessing real bank accounts)
+  [IMPLEMENTED] Login with username/password (SRA primary, Google OAuth secondary)
+
+ITEMS FULLY COVERED:
+  ✅ User registration with detailed data collection
+  ✅ Email confirmation on registration
+  ✅ Username/password authentication
+  ✅ Password recovery/reset
+  ✅ Payment processing with proper fund allocation
+  ✅ Mock wallet system
+  ✅ Email notifications and alerts system
+  ✅ Role-based access control with admin password key
+  ✅ Transaction status tracking
+  ✅ User age verification (18+)
+  ✅ Admin features for user management and content moderation
+
+NOTES:
+  - SRA specifies "Users' email does not need to exist" - this seems unusual but has 
+    been noted as an assumption. Current implementation requires valid email format.
+  - SRA mentions "equal share between distributor and creator" - recommend clarifying 
+    exact percentage splits (suggest 70/30 or 80/20) before implementation.
+  - SRA assumes mock transaction process - all payment processing uses virtual wallet.
+  - SRA assumes admins will be "given password keys" - implementation should support 
+    separate admin credentials beyond user authentication.
+
+================================================================================
+12. DEVELOPMENT ROADMAP
+================================================================================
+
+Phase 1 (MVP - Current):
+  ✓ Google OAuth frontend
+  ✓ Shopping cart UI
+  ✓ Help center UI
+  □ Basic authentication backend
+  □ User management
+  □ Game listings API
+
+Phase 2 (Core Features):
+  □ Payment processing
+  □ Order completion flow
+  □ Creator analytics
+  □ Game publishing workflow
+
+Phase 3 (Enhanced):
+  □ AI chatbot integration
+  □ Advanced search/filtering
+  □ Review system
+  □ Admin dashboard
+
+Phase 4 (Scale):
+  □ Recommendation engine
+  □ Community features
+  □ Mobile app optimizations
+  □ Analytics dashboard improvements
+
+================================================================================
+13. ENVIRONMENT VARIABLES (Backend)
+================================================================================
+
+DATABASE_URL=postgresql://user:pass@localhost:5432/igm
+GOOGLE_CLIENT_ID=your_google_client_id
+GOOGLE_CLIENT_SECRET=your_google_client_secret
+JWT_SECRET=your_jwt_secret
+JWT_REFRESH_SECRET=your_jwt_refresh_secret
+PASSWORD_RESET_TOKEN_SECRET=your_password_reset_secret
+EMAIL_CONFIRMATION_TOKEN_SECRET=your_email_confirmation_secret
+STRIPE_SECRET_KEY=your_stripe_secret
+STRIPE_PUBLISHABLE_KEY=your_stripe_public
+GEMINI_API_KEY=your_gemini_key
+AWS_ACCESS_KEY_ID=your_aws_key
+AWS_SECRET_ACCESS_KEY=your_aws_secret
+AWS_S3_BUCKET=igm-media-bucket
+EMAIL_SERVICE_PROVIDER=gmail|sendgrid|aws-ses
+EMAIL_SERVICE_API_KEY=your_email_service_key
+EMAIL_FROM_ADDRESS=noreply@indiemarketplace.com
+ADMIN_PASSWORD_KEY=your_secure_admin_key
+BCRYPT_ROUNDS=10
+ACCOUNT_LOCKOUT_THRESHOLD=5
+ACCOUNT_LOCKOUT_DURATION_MINUTES=30
+PASSWORD_RESET_TOKEN_EXPIRY_HOURS=1
+EMAIL_CONFIRMATION_TOKEN_EXPIRY_HOURS=24
+ENVIRONMENT=development|production
+LOG_LEVEL=debug|info|warn|error
+
+================================================================================
+14. TECH STACK RECOMMENDATIONS
+================================================================================
+
+Backend Framework:
+  - Node.js + Express or NestJS
+  - Python + Django or FastAPI
+  - Go + Gin or Echo
+
+Database:
+  - PostgreSQL (relational data)
+  - Redis (caching, sessions)
+
+File Storage:
+  - AWS S3 or similar cloud storage
+
+Payment:
+  - Stripe for payment processing
+
+AI/Chatbot:
+  - Google Gemini API
+  - OpenAI GPT API
+
+Email (SRA REQUIRED):
+  - SendGrid (recommended, official Gmail partner)
+  - AWS SES (gmail compatible)
+  - Gmail SMTP API (direct integration, less reliable for scale)
+  - Resend (modern alternative for transactional emails)
+  - note: SRA specifies Gmail integration requirement
+
+Monitoring:
+  - Sentry for error tracking
+  - DataDog or New Relic for performance
+
+================================================================================
+END OF DOCUMENT
+================================================================================

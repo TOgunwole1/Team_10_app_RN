@@ -104,6 +104,11 @@ function BottomNav({ activeTab = "store", role }) {
       router.push({ pathname: "/help", params: { role } });
       return;
     }
+
+    if (item.key === "bag") {
+      router.push({ pathname: "/cart", params: { role } });
+      return;
+    }
   };
 
   const content = navItems.map((item) => {

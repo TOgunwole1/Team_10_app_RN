@@ -1,6 +1,6 @@
 import { Ionicons, MaterialIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { memo, useMemo } from "react";
 import {
     Alert,
@@ -11,6 +11,7 @@ import {
     Text,
     View,
 } from "react-native";
+import BottomNav from "../../components/BottomNav";
 
 const faqItems = [
   {
@@ -47,6 +48,7 @@ const FAQItem = memo(function FAQItem({ item }) {
 
 export default function HelpScreen() {
   const router = useRouter();
+  const { role = "Customer" } = useLocalSearchParams();
   const lastUpdated = useMemo(() => "March 31, 2026", []);
 
   const handleChatbotPress = () => {
@@ -72,9 +74,6 @@ export default function HelpScreen() {
           contentContainerStyle={styles.scrollContent}
         >
           <View style={styles.headerRow}>
-            <Pressable style={styles.iconButton} onPress={() => router.back()}>
-              <Ionicons name="arrow-back" size={18} color="#dfe7ff" />
-            </Pressable>
             <View style={styles.headerTextCol}>
               <Text style={styles.title}>Help centre</Text>
               <Text style={styles.subtitle}>FAQs and customer service</Text>
@@ -108,7 +107,7 @@ export default function HelpScreen() {
                 <Ionicons
                   name="chatbubbles-outline"
                   size={16}
-                  color="#0b1022"
+                  color="#fff"
                 />
                 <Text style={styles.chatButtonText}>Open AI helper</Text>
               </Pressable>
@@ -116,6 +115,9 @@ export default function HelpScreen() {
           </View>
         </ScrollView>
       </View>
+
+      {/* Bottom Navigation */}
+      <BottomNav activeTab="help" role={role} />
     </SafeAreaView>
   );
 }
@@ -137,17 +139,9 @@ const styles = StyleSheet.create({
   headerRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
     paddingHorizontal: 18,
     paddingTop: 10,
     paddingBottom: 6,
-  },
-  iconButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    padding: 8,
-    borderRadius: 12,
-    backgroundColor: "rgba(223,231,255,0.08)",
   },
   headerTextCol: {
     flex: 1,
@@ -232,7 +226,7 @@ const styles = StyleSheet.create({
   chatButton: {
     marginTop: 4,
     alignSelf: "flex-start",
-    backgroundColor: "#8ad4a3",
+    backgroundColor: "#1D61E7",
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 10,
@@ -241,7 +235,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   chatButtonText: {
-    color: "#0b1022",
+    color: "#fff",
     fontSize: 13,
     fontWeight: "800",
   },
