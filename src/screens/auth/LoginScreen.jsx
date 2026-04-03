@@ -3,17 +3,17 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { useMemo, useRef, useState } from "react";
 import {
-  Animated,
-  Easing,
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
+    Animated,
+    Easing,
+    KeyboardAvoidingView,
+    Modal,
+    Platform,
+    Pressable,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TextInput,
+    View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Logo from "../../components/Logo";
@@ -255,9 +255,7 @@ export default function LoginScreen() {
               </Modal>
 
               <Pressable style={styles.forgotWrap}>
-                <Text style={styles.forgotText}>
-                  Forgot Your Password ?
-                </Text>
+                <Text style={styles.forgotText}>Forgot Your Password ?</Text>
               </Pressable>
 
               <GradientButton
@@ -274,7 +272,14 @@ export default function LoginScreen() {
               </View>
 
               <View style={styles.socialRow}>
-                <Pressable style={styles.socialButton}>
+                <Pressable
+                  style={styles.socialButton}
+                  onPress={() =>
+                    router.push({
+                      pathname: "/google-login",
+                    })
+                  }
+                >
                   <Ionicons name="logo-google" color="#edf3ff" size={18} />
                   <Text style={styles.socialText}>Google</Text>
                 </Pressable>
