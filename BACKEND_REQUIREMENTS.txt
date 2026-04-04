@@ -1,4 +1,4 @@
-﻿================================================================================
+================================================================================
                     INDIE GAME MARKETPLACE (IGM) APP
                          BACKEND REQUIREMENTS
 ================================================================================
@@ -11,7 +11,7 @@ Current Status: Frontend MVP with Navigation, Google OAuth, Cart, Help Center
 ================================================================================
 
 1.1 Google OAuth Integration
-  Γ£ô FRONTEND COMPLETE: Google OAuth with role selection (Admin, Creator, Customer)
+  ✓ FRONTEND COMPLETE: Google OAuth with role selection (Admin, Creator, Customer)
   
   BACKEND NEEDED:
   - Handle Google OAuth token exchange
@@ -40,18 +40,18 @@ Current Status: Frontend MVP with Navigation, Google OAuth, Cart, Help Center
   
   BACKEND NEEDED:
   - User registration endpoint with data collection:
-    ΓÇó First name (required)
-    ΓÇó Last name (required)
-    ΓÇó Middle name (optional)
-    ΓÇó Email (required, should be unique)
-    ΓÇó Phone - Home number (required)
-    ΓÇó Phone - Cell number (required)
-    ΓÇó Physical address (required)
-    ΓÇó Age (required, must be 18+)
-    ΓÇó Gender (optional)
-    ΓÇó Username (required, must be unique)
-    ΓÇó Password (required, must meet security requirements)
-    ΓÇó Role selection (Customer or Creator)
+    • First name (required)
+    • Last name (required)
+    • Middle name (optional)
+    • Email (required, should be unique)
+    • Phone - Home number (required)
+    • Phone - Cell number (required)
+    • Physical address (required)
+    • Age (required, must be 18+)
+    • Gender (optional)
+    • Username (required, must be unique)
+    • Password (required, must meet security requirements)
+    • Role selection (Customer or Creator)
   
   BACKEND VALIDATION:
   - Username uniqueness check (return error if exists)
@@ -61,10 +61,10 @@ Current Status: Frontend MVP with Navigation, Google OAuth, Cart, Help Center
   - Phone number format validation
   - Email format validation
   - Email confirmation flow:
-    ΓÇó Send confirmation email with verification link
-    ΓÇó User clicks link to confirm email
-    ΓÇó User account becomes active only after email confirmation
-    ΓÇó Rate limit email resend attempts (max 3 per hour)
+    • Send confirmation email with verification link
+    • User clicks link to confirm email
+    • User account becomes active only after email confirmation
+    • Rate limit email resend attempts (max 3 per hour)
 
   Endpoints:
   POST /auth/register
@@ -122,9 +122,9 @@ Current Status: Frontend MVP with Navigation, Google OAuth, Cart, Help Center
 1.5 Role-Based Access Control (RBAC)
   BACKEND NEEDED:
   - Implement permission checks for each role:
-    ΓÇó Admin: Full platform access, user management, content moderation, analytics, password key authentication
-    ΓÇó Creator: Game listings, analytics, payout management, view customer reviews
-    ΓÇó Customer: Browse games, shopping cart, purchase history, leave reviews
+    • Admin: Full platform access, user management, content moderation, analytics, password key authentication
+    • Creator: Game listings, analytics, payout management, view customer reviews
+    • Customer: Browse games, shopping cart, purchase history, leave reviews
   - Middleware to validate role on protected endpoints
   - Audit logs for admin actions
   - Admin login via password key (separate from user auth)
@@ -136,29 +136,29 @@ Current Status: Frontend MVP with Navigation, Google OAuth, Cart, Help Center
 2.1 User Model (SRA UPDATED)
   BACKEND NEEDED:
   - Store comprehensive user data (per SRA requirements):
-    ΓÇó ID (UUID)
-    ΓÇó First name
-    ΓÇó Last name
-    ΓÇó Middle name (optional)
-    ΓÇó Email (unique)
-    ΓÇó Phone - Home number
-    ΓÇó Phone - Cell number
-    ΓÇó Physical address
-    ΓÇó Age (must be >= 18)
-    ΓÇó Gender (optional)
-    ΓÇó Username (unique, for username/password auth)
-    ΓÇó Password hash (for username/password auth)
-    ΓÇó Google OAuth ID (for Google auth)
-    ΓÇó Role (admin, creator, customer)
-    ΓÇó Profile picture URL
-    ΓÇó Bio (for creators)
-    ΓÇó Email verified (boolean - only active after email confirmation)
-    ΓÇó Registration date
-    ΓÇó Last login
-    ΓÇó Last modified date
-    ΓÇó Preferences/settings
-    ΓÇó Account status (active, suspended, banned)
-    ΓÇó Failed login attempts counter (for lockout)
+    • ID (UUID)
+    • First name
+    • Last name
+    • Middle name (optional)
+    • Email (unique)
+    • Phone - Home number
+    • Phone - Cell number
+    • Physical address
+    • Age (must be >= 18)
+    • Gender (optional)
+    • Username (unique, for username/password auth)
+    • Password hash (for username/password auth)
+    • Google OAuth ID (for Google auth)
+    • Role (admin, creator, customer)
+    • Profile picture URL
+    • Bio (for creators)
+    • Email verified (boolean - only active after email confirmation)
+    • Registration date
+    • Last login
+    • Last modified date
+    • Preferences/settings
+    • Account status (active, suspended, banned)
+    • Failed login attempts counter (for lockout)
 
   Endpoints:
   GET /users/:userId
@@ -174,8 +174,8 @@ Current Status: Frontend MVP with Navigation, Google OAuth, Cart, Help Center
 2.2 User Preferences
   BACKEND NEEDED:
   - Notification settings:
-    ΓÇó Email notifications enabled/disabled
-    ΓÇó Email alert types (order updates, game recommendations, reviews, etc.)
+    • Email notifications enabled/disabled
+    • Email alert types (order updates, game recommendations, reviews, etc.)
   - Language preferences
   - Theme preferences
   - Privacy settings
@@ -189,15 +189,15 @@ Current Status: Frontend MVP with Navigation, Google OAuth, Cart, Help Center
   
   BACKEND NEEDED:
   - Store game/product data:
-    ΓÇó ID, title, description
-    ΓÇó Platform (Windows, macOS, Linux, multi)
-    ΓÇó Category/tags
-    ΓÇó Images/media (thumbnail, hero, screenshots)
-    ΓÇó Pricing info
-    ΓÇó Creator ID (foreign key)
-    ΓÇó Status (draft, published, delisted)
-    ΓÇó Creation/update timestamps
-    ΓÇó Search indexing
+    • ID, title, description
+    • Platform (Windows, macOS, Linux, multi)
+    • Category/tags
+    • Images/media (thumbnail, hero, screenshots)
+    • Pricing info
+    • Creator ID (foreign key)
+    • Status (draft, published, delisted)
+    • Creation/update timestamps
+    • Search indexing
 
   Endpoints:
   POST /games
@@ -233,11 +233,11 @@ Current Status: Frontend MVP with Navigation, Google OAuth, Cart, Help Center
   
   BACKEND NEEDED:
   - Track metrics:
-    ΓÇó Views (30-day)
-    ΓÇó Revenue (30-day, lifetime)
-    ΓÇó Refunds/refund rate
-    ΓÇó Downloads/purchases
-    ΓÇó User engagement trends
+    • Views (30-day)
+    • Revenue (30-day, lifetime)
+    • Refunds/refund rate
+    • Downloads/purchases
+    • User engagement trends
 
   Endpoints:
   GET /creators/:creatorId/analytics
@@ -275,10 +275,10 @@ Current Status: Frontend MVP with Navigation, Google OAuth, Cart, Help Center
   
   BACKEND NEEDED:
   - Cart data model:
-    ΓÇó Cart ID
-    ΓÇó User ID
-    ΓÇó Items list (game ID, quantity)
-    ΓÇó Timestamps (created, updated, abandoned)
+    • Cart ID
+    • User ID
+    • Items list (game ID, quantity)
+    • Timestamps (created, updated, abandoned)
 
   Endpoints:
   GET /carts/:userId
@@ -301,13 +301,13 @@ Current Status: Frontend MVP with Navigation, Google OAuth, Cart, Help Center
 4.2 Orders & Order History
   BACKEND NEEDED:
   - Order data model:
-    ΓÇó Order ID (UUID)
-    ΓÇó User ID
-    ΓÇó Items (game ID, title, quantity, price, discount)
-    ΓÇó Subtotal, tax, total
-    ΓÇó Payment status
-    ΓÇó Order date
-    ΓÇó Estimated delivery/download link
+    • Order ID (UUID)
+    • User ID
+    • Items (game ID, title, quantity, price, discount)
+    • Subtotal, tax, total
+    • Payment status
+    • Order date
+    • Estimated delivery/download link
 
   Endpoints:
   GET /orders/:userId
@@ -325,13 +325,13 @@ Current Status: Frontend MVP with Navigation, Google OAuth, Cart, Help Center
   BACKEND NEEDED:
   - Store pricing data per game
   - Discount system:
-    ΓÇó Creator-set discounts
-    ΓÇó Platform-wide promotions
-    ΓÇó Coupon codes
-    ΓÇó Time-based sales
+    • Creator-set discounts
+    • Platform-wide promotions
+    • Coupon codes
+    • Time-based sales
   - Tax calculation:
-    ΓÇó Regional tax rates (VAT, sales tax)
-    ΓÇó Tax collection per transaction
+    • Regional tax rates (VAT, sales tax)
+    • Tax collection per transaction
 
   Endpoints:
   GET /games/:gameId/pricing
@@ -360,15 +360,15 @@ Current Status: Frontend MVP with Navigation, Google OAuth, Cart, Help Center
   - Refund processing
   - Receipt generation
   - Fund split logic:
-    ΓÇó Calculate creator share (typically 70%)
-    ΓÇó Calculate platform/distributor share (typically 30%)
-    ΓÇó Update creator payout balance
-    ΓÇó Update platform revenue
+    • Calculate creator share (typically 70%)
+    • Calculate platform/distributor share (typically 30%)
+    • Update creator payout balance
+    • Update platform revenue
   - Mock wallet system:
-    ΓÇó Virtual balance system for each user
-    ΓÇó Users start with $0 or configurable amount
-    ΓÇó Track wallet transactions separately from real payments
-    ΓÇó Support zero-dollar transactions (demos marked as $0 price)
+    • Virtual balance system for each user
+    • Users start with $0 or configurable amount
+    • Track wallet transactions separately from real payments
+    • Support zero-dollar transactions (demos marked as $0 price)
   - Demo support: Allow free content ($0 price, no payment required)
   - Transaction tracking with status (pending, completed, failed, refunded)
 
@@ -412,11 +412,11 @@ Current Status: Frontend MVP with Navigation, Google OAuth, Cart, Help Center
   
   BACKEND NEEDED:
   - Search/filter games by:
-    ΓÇó Title/keywords
-    ΓÇó Category/genre
-    ΓÇó Platform
-    ΓÇó Price range
-    ΓÇó Rating
+    • Title/keywords
+    • Category/genre
+    • Platform
+    • Price range
+    • Rating
   - Pagination
   - Sorting (newest, most popular, trending, etc.)
 
@@ -508,12 +508,12 @@ Current Status: Frontend MVP with Navigation, Google OAuth, Cart, Help Center
 7.2 Email Alert Preferences
   BACKEND NEEDED:
   - Per-user email notification settings:
-    ΓÇó Registration confirmations (mandatory)
-    ΓÇó Payment confirmations (user choice)
-    ΓÇó Order updates (user choice)
-    ΓÇó Reviews and feedback (user choice)
-    ΓÇó Promotional emails (user choice)
-    ΓÇó Security alerts (mandatory)
+    • Registration confirmations (mandatory)
+    • Payment confirmations (user choice)
+    • Order updates (user choice)
+    • Reviews and feedback (user choice)
+    • Promotional emails (user choice)
+    • Security alerts (mandatory)
   - Unsubscribe links on all marketing emails
   - Digest options (daily, weekly, never)
 
@@ -614,7 +614,7 @@ Current Status: Frontend MVP with Navigation, Google OAuth, Cart, Help Center
 
 Tables Needed:
 
-ΓÇó users (SRA UPDATED)
+• users (SRA UPDATED)
   - id (UUID, PK)
   - email (string, unique)
   - username (string, unique) -- for username/password auth
@@ -638,7 +638,7 @@ Tables Needed:
   - created_at (timestamp)
   - updated_at (timestamp)
 
-ΓÇó games
+• games
   - id (UUID, PK)
   - creator_id (FK to users)
   - title
@@ -652,14 +652,14 @@ Tables Needed:
   - created_at
   - updated_at
 
-ΓÇó game_media
+• game_media
   - id (UUID, PK)
   - game_id (FK to games)
   - type (thumbnail, hero, screenshot)
   - url
   - created_at
 
-ΓÇó cart_items
+• cart_items
   - id (UUID, PK)
   - user_id (FK to users)
   - game_id (FK to games)
@@ -667,7 +667,7 @@ Tables Needed:
   - created_at
   - updated_at
 
-ΓÇó orders
+• orders
   - id (UUID, PK)
   - user_id (FK to users)
   - subtotal
@@ -677,14 +677,14 @@ Tables Needed:
   - created_at
   - updated_at
 
-ΓÇó order_items
+• order_items
   - id (UUID, PK)
   - order_id (FK to orders)
   - game_id (FK to games)
   - quantity
   - price_at_purchase
 
-ΓÇó payments
+• payments
   - id (UUID, PK)
   - order_id (FK to orders)
   - amount
@@ -692,7 +692,7 @@ Tables Needed:
   - transaction_id
   - created_at
 
-ΓÇó reviews
+• reviews
   - id (UUID, PK)
   - game_id (FK to games)
   - user_id (FK to users)
@@ -701,7 +701,7 @@ Tables Needed:
   - created_at
   - updated_at
 
-ΓÇó analytics (pre-computed daily)
+• analytics (pre-computed daily)
   - id (UUID, PK)
   - game_id (FK to games)
   - date
@@ -710,7 +710,7 @@ Tables Needed:
   - refunds
   - revenue
 
-ΓÇó support_tickets
+• support_tickets
   - id (UUID, PK)
   - user_id (FK to users)
   - subject
@@ -719,7 +719,7 @@ Tables Needed:
   - created_at
   - updated_at
 
-ΓÇó email_confirmations (SRA REQUIRED - NEW)
+• email_confirmations (SRA REQUIRED - NEW)
   - id (UUID, PK)
   - user_id (FK to users)
   - token (string, unique) -- secure random token
@@ -727,7 +727,7 @@ Tables Needed:
   - confirmed_at (timestamp, nullable)
   - created_at (timestamp)
 
-ΓÇó password_reset_tokens (SRA REQUIRED - NEW)
+• password_reset_tokens (SRA REQUIRED - NEW)
   - id (UUID, PK)
   - user_id (FK to users)
   - token (string, unique) -- secure random token
@@ -735,7 +735,7 @@ Tables Needed:
   - used_at (timestamp, nullable)
   - created_at (timestamp)
 
-ΓÇó user_wallets (SRA REQUIRED - NEW)
+• user_wallets (SRA REQUIRED - NEW)
   - id (UUID, PK)
   - user_id (FK to users, unique)
   - balance (decimal) -- current wallet balance
@@ -744,7 +744,7 @@ Tables Needed:
   - created_at (timestamp)
   - updated_at (timestamp)
 
-ΓÇó wallet_transactions (SRA REQUIRED - NEW)
+• wallet_transactions (SRA REQUIRED - NEW)
   - id (UUID, PK)
   - wallet_id (FK to user_wallets)
   - type (debit, credit)
@@ -753,7 +753,7 @@ Tables Needed:
   - related_order_id (FK to orders, nullable)
   - created_at (timestamp)
 
-ΓÇó email_preferences (SRA REQUIRED - NEW)
+• email_preferences (SRA REQUIRED - NEW)
   - id (UUID, PK)
   - user_id (FK to users, unique)
   - registration_confirmations (boolean, default: true)
@@ -767,7 +767,7 @@ Tables Needed:
   - created_at (timestamp)
   - updated_at (timestamp)
 
-ΓÇó admin_credentials (SRA REQUIREMENT - NEW)
+• admin_credentials (SRA REQUIREMENT - NEW)
   - id (UUID, PK)
   - admin_password_key (string, unique, hashed) -- separate from user passwords
   - description (string, nullable)
@@ -799,7 +799,7 @@ This section documents how backend requirements align with the Software Requirem
 Analysis (SRA) document dated Increment 2. The following requirements were identified 
 in the SRA and added/updated in this backend specification:
 
-Γ£à AUTHENTICATION & REGISTRATION (SRA Sections 4.1-4.2)
+✅ AUTHENTICATION & REGISTRATION (SRA Sections 4.1-4.2)
   [ADDED] Username/password registration with detailed user data collection:
     - First name, last name, middle name (optional)
     - Phone (home + cell), address, age (min 18), gender (optional)
@@ -812,7 +812,7 @@ in the SRA and added/updated in this backend specification:
   [UPDATED] User model expanded to include all SRA required fields
   [UPDATED] Database schema (users table) to store all registration data
 
-Γ£à PAYMENT & TRANSACTION PROCESSING (SRA Section 4.3)
+✅ PAYMENT & TRANSACTION PROCESSING (SRA Section 4.3)
   [ADDED] Fund splitting logic between creator and platform/distributor
   [ADDED] Mock wallet system (virtual balance, not real bank accounts)
   [ADDED] Support for zero-dollar transactions (demos)
@@ -821,7 +821,7 @@ in the SRA and added/updated in this backend specification:
   [ADDED] Wallet transaction history tracking
   [NEW TABLE] user_wallets, wallet_transactions for mock payment system
 
-Γ£à EMAIL SERVICES & ALERTS (SRA Section 4.2 & 6.1)
+✅ EMAIL SERVICES & ALERTS (SRA Section 4.2 & 6.1)
   [NEW SECTION 7] Complete Email Services & Alerts section added
   [ADDED] Gmail integration requirement
   [ADDED] Email notifications for:
@@ -834,22 +834,22 @@ in the SRA and added/updated in this backend specification:
   [ADDED] Per-user email preference settings
   [NEW TABLE] email_preferences for managing notification opt-ins
 
-Γ£à AUTHORIZATION & ROLE-BASED ACCESS (SRA Section 4.4)
+✅ AUTHORIZATION & ROLE-BASED ACCESS (SRA Section 4.4)
   [UPDATED] RBAC section to include admin password key authentication
   [ADDED] More specific permission definitions for Creator and Customer roles
 
-Γ£à MARKETPLACE CHECKOUT (SRA Section 4.5)
+✅ MARKETPLACE CHECKOUT (SRA Section 4.5)
   [EXISTING] Shopping cart and checkout flow already implemented in Section 4
   [UPDATED] Payment processing to include fund distribution
   [EXISTING] Order status and confirmation generation documented
 
-Γ£à PLATFORM & INFRASTRUCTURE REQUIREMENTS (SRA Section 5)
+✅ PLATFORM & INFRASTRUCTURE REQUIREMENTS (SRA Section 5)
   [NOTE] Android 16+ requirement noted
   [NOTE] React Native + Expo environment (Frontend already implemented)
   [ADDED] Email service integration (Gmail)
   [NOTE] Database requirements documented
 
-Γ£à BUSINESS RULES & ASSUMPTIONS (SRA Section 6)
+✅ BUSINESS RULES & ASSUMPTIONS (SRA Section 6)
   [ADDED] Age verification (must be 18+) in registration validation
   [ADDED] Role switching capability (users can be both Customer and Creator)
   [ADDED] Admin password key authentication (separate from user passwords)
@@ -857,17 +857,17 @@ in the SRA and added/updated in this backend specification:
   [IMPLEMENTED] Login with username/password (SRA primary, Google OAuth secondary)
 
 ITEMS FULLY COVERED:
-  Γ£à User registration with detailed data collection
-  Γ£à Email confirmation on registration
-  Γ£à Username/password authentication
-  Γ£à Password recovery/reset
-  Γ£à Payment processing with proper fund allocation
-  Γ£à Mock wallet system
-  Γ£à Email notifications and alerts system
-  Γ£à Role-based access control with admin password key
-  Γ£à Transaction status tracking
-  Γ£à User age verification (18+)
-  Γ£à Admin features for user management and content moderation
+  ✅ User registration with detailed data collection
+  ✅ Email confirmation on registration
+  ✅ Username/password authentication
+  ✅ Password recovery/reset
+  ✅ Payment processing with proper fund allocation
+  ✅ Mock wallet system
+  ✅ Email notifications and alerts system
+  ✅ Role-based access control with admin password key
+  ✅ Transaction status tracking
+  ✅ User age verification (18+)
+  ✅ Admin features for user management and content moderation
 
 NOTES:
   - SRA specifies "Users' email does not need to exist" - this seems unusual but has 
@@ -883,30 +883,30 @@ NOTES:
 ================================================================================
 
 Phase 1 (MVP - Current):
-  Γ£ô Google OAuth frontend
-  Γ£ô Shopping cart UI
-  Γ£ô Help center UI
-  Γûí Basic authentication backend
-  Γûí User management
-  Γûí Game listings API
+  ✓ Google OAuth frontend
+  ✓ Shopping cart UI
+  ✓ Help center UI
+  □ Basic authentication backend
+  □ User management
+  □ Game listings API
 
 Phase 2 (Core Features):
-  Γûí Payment processing
-  Γûí Order completion flow
-  Γûí Creator analytics
-  Γûí Game publishing workflow
+  □ Payment processing
+  □ Order completion flow
+  □ Creator analytics
+  □ Game publishing workflow
 
 Phase 3 (Enhanced):
-  Γûí AI chatbot integration
-  Γûí Advanced search/filtering
-  Γûí Review system
-  Γûí Admin dashboard
+  □ AI chatbot integration
+  □ Advanced search/filtering
+  □ Review system
+  □ Admin dashboard
 
 Phase 4 (Scale):
-  Γûí Recommendation engine
-  Γûí Community features
-  Γûí Mobile app optimizations
-  Γûí Analytics dashboard improvements
+  □ Recommendation engine
+  □ Community features
+  □ Mobile app optimizations
+  □ Analytics dashboard improvements
 
 ================================================================================
 13. ENVIRONMENT VARIABLES (Backend)
@@ -974,4 +974,3 @@ Monitoring:
 ================================================================================
 END OF DOCUMENT
 ================================================================================
-

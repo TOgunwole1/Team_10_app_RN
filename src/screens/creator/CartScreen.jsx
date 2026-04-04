@@ -1,4 +1,4 @@
-﻿import { Ionicons } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import {
@@ -33,7 +33,7 @@ const mockCartItems = [
   },
   {
     id: "3",
-    title: "Battlefield 4Γäó",
+    title: "Battlefield 4™",
     platform: "Windows",
     image: "https://via.placeholder.com/72",
     originalPrice: 35,
@@ -97,7 +97,7 @@ export default function CartScreen() {
               style={styles.quantityButton}
               onPress={() => handleQuantityChange(item.id, -1)}
             >
-              <Text style={styles.quantityButtonText}>ΓêÆ</Text>
+              <Text style={styles.quantityButtonText}>−</Text>
             </Pressable>
             <Text style={styles.quantityText}>{item.quantity}</Text>
             <Pressable
@@ -386,4 +386,3 @@ const styles = StyleSheet.create({
     color: "#fff",
   },
 });
-
