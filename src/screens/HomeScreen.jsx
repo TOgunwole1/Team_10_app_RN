@@ -4,12 +4,12 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams } from "expo-router";
 import { memo, useCallback, useMemo, useState } from "react";
 import {
-  FlatList,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
+    FlatList,
+    Pressable,
+    StyleSheet,
+    Text,
+    TextInput,
+    View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import BottomNav from "../components/BottomNav";
@@ -203,7 +203,7 @@ export default function HomeScreen() {
   const keyExtractor = useCallback((item) => item.id, []);
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={["top", "bottom"]}>
+    <SafeAreaView style={styles.safeArea} edges={["top"]}>
       <View style={styles.backgroundLayer} pointerEvents="none">
         <Image
           source="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1600&q=80"
@@ -252,9 +252,8 @@ export default function HomeScreen() {
           nestedScrollEnabled={false}
         />
       </View>
-      <View style={styles.navWrapper}>
-        <BottomNav role={role} />
-      </View>
+      {/* Bottom Navigation - Fixed absolute positioning */}
+      <BottomNav role={role} />
     </SafeAreaView>
   );
 }
@@ -425,12 +424,6 @@ const styles = StyleSheet.create({
   },
   listContent: {
     paddingBottom: 120,
-  },
-  navWrapper: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    bottom: 0,
   },
   sectionTitle: {
     color: "#f0f4ff",

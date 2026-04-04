@@ -90,7 +90,7 @@ export default function CreatorScreen() {
   const router = useRouter();
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={["top", "bottom"]}>
+    <SafeAreaView style={styles.safeArea} edges={["top"]}>
       <View style={styles.backgroundLayer} pointerEvents="none">
         <LinearGradient
           colors={["#0b101f", "#0d1126"]}
@@ -176,9 +176,8 @@ export default function CreatorScreen() {
           </View>
         </ScrollView>
       </View>
-      <View style={styles.navWrapper}>
-        <BottomNav role="creator" activeTab="rocket" />
-      </View>
+      {/* Bottom Navigation - Fixed absolute positioning */}
+      <BottomNav role="creator" activeTab="rocket" />
     </SafeAreaView>
   );
 }
@@ -454,11 +453,5 @@ const styles = StyleSheet.create({
     color: "#dfe7ff",
     fontSize: 13,
     fontWeight: "700",
-  },
-  navWrapper: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    bottom: 0,
   },
 });

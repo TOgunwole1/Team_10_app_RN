@@ -1,7 +1,7 @@
 import { FontAwesome5, Ionicons, MaterialIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
-import { SymbolView } from "expo-symbols";
 import { useRouter } from "expo-router";
+import { SymbolView } from "expo-symbols";
 import { memo } from "react";
 import { Platform, Pressable, StyleSheet, View } from "react-native";
 
@@ -128,11 +128,7 @@ function BottomNav({ activeTab = "store", role }) {
                   size={18}
                   tintColor="#fff"
                   fallback={
-                    <MaterialIcons
-                      name="smart-toy"
-                      size={20}
-                      color="#fff"
-                    />
+                    <MaterialIcons name="smart-toy" size={20} color="#fff" />
                   }
                 />
               ) : (
@@ -167,8 +163,14 @@ export default MemoizedBottomNav;
 
 const styles = StyleSheet.create({
   container: {
+    position: "absolute",
+    bottom: 0,
+    left: 0,
+    right: 0,
     backgroundColor: "#12141c",
     paddingBottom: 8,
+    borderTopColor: "rgba(255, 255, 255, 0.1)",
+    borderTopWidth: 1,
   },
   navbar: {
     backgroundColor: "#12141c",

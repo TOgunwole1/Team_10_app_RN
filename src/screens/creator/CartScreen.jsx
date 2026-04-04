@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import {
+  ActivityIndicator,
   FlatList,
   Image,
   Pressable,
@@ -46,6 +47,15 @@ export default function CartScreen() {
   const router = useRouter();
   const { role = "Customer" } = useLocalSearchParams();
   const [items, setItems] = useState(mockCartItems);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleCheckout = async () => {
+    setIsLoading(true);
+    // Simulate loading for 1.5 seconds
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    setIsLoading(false);
+    router.push({ pathname: "/checkout", params: { role } });
+  };
 
   const calculatePrice = (originalPrice, discountPercent) => {
     return originalPrice * (1 - discountPercent / 100);
@@ -120,9 +130,7 @@ export default function CartScreen() {
           <View style={styles.priceContainer}>
             {item.discountPercent > 0 && (
               <>
-                <Text style={styles.originalPrice}>
-                  ${item.originalPrice}
-                </Text>
+                <Text style={styles.originalPrice}>${item.originalPrice}</Text>
                 <View style={styles.discountBadge}>
                   <Text style={styles.discountText}>
                     -{item.discountPercent}%
@@ -138,7 +146,7 @@ export default function CartScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView style={styles.safeArea} edges={["top"]}>
       <View style={styles.container}>
         {/* Header */}
         <View style={styles.header}>
@@ -179,11 +187,21 @@ export default function CartScreen() {
 
         {/* Checkout Button */}
         <Pressable
-          style={styles.checkoutButton}
-          onPress={() => router.push("/creator")}
+          style={[styles.checkoutButton, isLoading && styles.buttonLoading]}
+          onPress={handleCheckout}
+          disabled={isLoading}
         >
-          <Ionicons name="lock-closed-outline" size={18} color="#fff" />
-          <Text style={styles.checkoutButtonText}>Proceed to Checkout</Text>
+          {isLoading ? (
+            <>
+              <ActivityIndicator size="small" color="#fff" />
+              <Text style={styles.checkoutButtonText}>Processing...</Text>
+            </>
+          ) : (
+            <>
+              <Ionicons name="lock-closed-outline" size={18} color="#fff" />
+              <Text style={styles.checkoutButtonText}>Proceed to Checkout</Text>
+            </>
+          )}
         </Pressable>
       </View>
 
@@ -201,7 +219,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#0f1117",
-    paddingBottom: 20,
+    paddingBottom: 90,
   },
   header: {
     flexDirection: "row",
@@ -379,6 +397,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
+  },
+  buttonLoading: {
+    opacity: 0.7,
   },
   checkoutButtonText: {
     fontSize: 16,

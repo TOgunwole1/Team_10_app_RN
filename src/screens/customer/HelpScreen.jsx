@@ -3,13 +3,13 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { memo, useMemo } from "react";
 import {
-    Alert,
-    Pressable,
-    SafeAreaView,
-    ScrollView,
-    StyleSheet,
-    Text,
-    View,
+  Alert,
+  Pressable,
+  SafeAreaView,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
 } from "react-native";
 import BottomNav from "../../components/BottomNav";
 
@@ -59,7 +59,7 @@ export default function HelpScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={["top", "bottom"]}>
+    <SafeAreaView style={styles.safeArea} edges={["top"]}>
       <View style={styles.backgroundLayer} pointerEvents="none">
         <LinearGradient
           colors={["#0b101f", "#0d1126"]}
@@ -104,11 +104,7 @@ export default function HelpScreen() {
                 style={styles.chatButton}
                 onPress={() => router.push("/help/chat")}
               >
-                <Ionicons
-                  name="chatbubbles-outline"
-                  size={16}
-                  color="#fff"
-                />
+                <Ionicons name="chatbubbles-outline" size={16} color="#fff" />
                 <Text style={styles.chatButtonText}>Open AI helper</Text>
               </Pressable>
             </View>
@@ -116,7 +112,7 @@ export default function HelpScreen() {
         </ScrollView>
       </View>
 
-      {/* Bottom Navigation */}
+      {/* Bottom Navigation - Fixed absolute positioning */}
       <BottomNav activeTab="help" role={role} />
     </SafeAreaView>
   );
