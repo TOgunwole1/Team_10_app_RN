@@ -1,3 +1,5 @@
-import CartScreen from "../src/screens/creator/CartScreen";
+import CheckoutScreen from "../src/screens/customer/CheckoutScreen";
 
-export default CartScreen;
+export default function CartRoute() {
+  return <CheckoutScreen />;
+}

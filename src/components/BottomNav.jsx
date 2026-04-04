@@ -6,12 +6,20 @@ import { memo, useContext } from "react";
 import { Platform, Pressable, StyleSheet, View } from "react-native";
 import { CartContext } from "../context/CartContext";
 
+// Try to import native navbar, fallback if not available
+let NativeNavbar = null;
+try {
+  NativeNavbar = require("../../../modules/native-navbar").default;
+} catch (e) {
+  // Native module not available, will use fallback
+}
+
 // Centralized Material Icon → SF Symbol mapping
 const MATERIAL_TO_SF = {
   article: "doc.text",
   "person-outline": "person",
   store: "storefront",
-  "rocket-launch": "flame",
+  "rocket-launch": "rocket",
   "grid-view": "square.grid.2x2",
   "sports-esports": "gamecontroller",
   group: "person.2",
@@ -118,7 +126,7 @@ function BottomNav({ activeTab = "store", role }) {
     return (
       <Pressable
         key={item.key}
-        style={styles.tabButton}
+        style={[styles.tabButton, isActive && styles.tabButtonActive]}
         onPress={() => handlePress(item)}
       >
         <View style={styles.iconContainer}>
@@ -147,8 +155,21 @@ function BottomNav({ activeTab = "store", role }) {
 
   return (
     <View style={styles.container}>
-      {isIos ? (
-        // iOS: BlurView with Glass Morphism effect
+      {isIos && NativeNavbar ? (
+        // iOS: Use native Swift implementation
+        <NativeNavbar
+          activeTab={activeTab}
+          items={navItems}
+          onTabPressed={(tabKey) => {
+            const item = navItems.find((i) => i.key === tabKey);
+            if (item) {
+              handlePress(item);
+            }
+          }}
+          style={styles.nativeNavbar}
+        />
+      ) : isIos ? (
+        // iOS: BlurView with Glass Morphism effect (fallback if native not available)
         <BlurView intensity={90} tint="dark" style={styles.iosBlurContainer}>
           <View style={[styles.navbar, styles.iosGlassBar]}>{content}</View>
         </BlurView>
@@ -174,33 +195,33 @@ const styles = StyleSheet.create({
     borderTopColor: "rgba(255, 255, 255, 0.1)",
     borderTopWidth: 1,
   },
-  navbar: {
-    backgroundColor: "#12141c",
-    flexDirection: "row",
-    justifyContent: "space-around",
-    alignItems: "center",
-    paddingTop: 12,
-    paddingBottom: 10,
+  nativeNavbar: {
+    flex: 1,
   },
   iosBlurContainer: {
-    overflow: "hidden",
+    paddingBottom: 8,
+  },
+  navbar: {
+    flexDirection: "row",
+    justifyContent: "space-around",
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    backgroundColor: "#12141c",
   },
   iosGlassBar: {
-    backgroundColor: "rgba(18, 20, 28, 0.5)",
-    borderTopColor: "rgba(255, 255, 255, 0.15)",
-    borderTopWidth: 1,
-    backdropFilter: "blur(20px)",
+    backgroundColor: "transparent",
   },
   tabButton: {
-    flex: 1,
     alignItems: "center",
     justifyContent: "center",
     paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 20,
+  },
+  tabButtonActive: {
+    backgroundColor: "rgba(29, 97, 231, 0.2)",
   },
   iconContainer: {
-    position: "relative",
-    width: 32,
-    height: 32,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -208,7 +229,7 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: "#1D61E7",
+    backgroundColor: "#1d61e7",
     alignItems: "center",
     justifyContent: "center",
   },
