@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
-import { useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { memo, useCallback, useContext, useMemo, useState } from "react";
 import {
     FlatList,
@@ -205,6 +205,7 @@ const ListHeader = memo(function ListHeader({
 
 export default function HomeScreen() {
   const params = useLocalSearchParams();
+  const router = useRouter();
   const { showNotification, hideNotification, notificationMessage } =
     useContext(CartContext);
   const roleParam = Array.isArray(params.role) ? params.role[0] : params.role;
@@ -249,9 +250,18 @@ export default function HomeScreen() {
     setSelectedCategory(category);
   }, []);
 
+  const handleGamePress = useCallback(
+    (gameId) => {
+      router.push({ pathname: "/game-description", params: { gameId } });
+    },
+    [router],
+  );
+
   const renderGameItem = useCallback(
-    ({ item }) => <GameCard game={item} onPress={() => {}} />,
-    [],
+    ({ item }) => (
+      <GameCard game={item} onPress={() => handleGamePress(item.id)} />
+    ),
+    [handleGamePress],
   );
 
   const keyExtractor = useCallback((item) => item.id, []);

@@ -2,9 +2,10 @@ import { FontAwesome5, Ionicons, MaterialIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
-import { memo, useContext } from "react";
+import { memo, useContext, useState } from "react";
 import { Platform, Pressable, StyleSheet, View } from "react-native";
 import { CartContext } from "../context/CartContext";
+import ProfileModal from "./ProfileModal";
 
 // Try to import native navbar, fallback if not available
 let NativeNavbar = null;
@@ -93,10 +94,11 @@ function BottomNav({ activeTab = "store", role }) {
   const navItems = getNavItemsForRole(role);
   const router = useRouter();
   const { openCart } = useContext(CartContext);
+  const [isProfileModalVisible, setIsProfileModalVisible] = useState(false);
 
   const handlePress = (item) => {
     if (item.isAvatar) {
-      // TODO: Navigate to full AI helper flow when implemented
+      setIsProfileModalVisible(true);
       return;
     }
 
@@ -177,6 +179,12 @@ function BottomNav({ activeTab = "store", role }) {
         // Android: Standard solid navbar
         <View style={styles.navbar}>{content}</View>
       )}
+
+      {/* Profile Modal */}
+      <ProfileModal
+        visible={isProfileModalVisible}
+        onClose={() => setIsProfileModalVisible(false)}
+      />
     </View>
   );
 }
