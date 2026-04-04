@@ -130,6 +130,7 @@ function BottomNav({ activeTab = "store", role }) {
         key={item.key}
         style={[styles.tabButton, isActive && styles.tabButtonActive]}
         onPress={() => handlePress(item)}
+        hitSlop={12}
       >
         <View style={styles.iconContainer}>
           {item.isAvatar ? (
@@ -222,8 +223,8 @@ const styles = StyleSheet.create({
   tabButton: {
     alignItems: "center",
     justifyContent: "center",
-    paddingVertical: 8,
-    paddingHorizontal: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
     borderRadius: 20,
   },
   tabButtonActive: {

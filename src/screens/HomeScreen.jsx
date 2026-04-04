@@ -55,7 +55,7 @@ const mockCartItems = [
   },
 ];
 
-const GameofTheWeekBanner = memo(function HeroBanner() {
+const GameofTheWeekBanner = memo(function HeroBanner({ onPress }) {
   return (
     <View style={styles.hero}>
       <Image
@@ -90,7 +90,7 @@ const GameofTheWeekBanner = memo(function HeroBanner() {
         Curated hand-picked titles, cozy worlds, and weird mechanics.
       </Text>
       <View style={styles.heroActionsRow}>
-        <Pressable style={styles.heroButtonPrimary}>
+        <Pressable style={styles.heroButtonPrimary} onPress={() => onPress("featured-1")}>
           <Text style={styles.heroButtonPrimaryText}>Shop the drop</Text>
           <Ionicons name="arrow-forward" size={16} color="#ffffff" />
         </Pressable>
@@ -173,16 +173,17 @@ const ListHeader = memo(function ListHeader({
   carouselTab,
   onChangeCarouselTab,
   carouselData,
+  onPressGame,
 }) {
   return (
     <>
       <Header />
       <SearchBar />
-      <GameofTheWeekBanner />
+      <GameofTheWeekBanner onPress={onPressGame} />
       <StatBar />
       <FeaturedSection
         data={carouselData}
-        onPressGame={() => {}}
+        onPressGame={onPressGame}
         title={carouselTab === "Featured" ? "Featured Today" : "Listings"}
         subtitle={
           carouselTab === "Featured"
@@ -298,6 +299,7 @@ export default function HomeScreen() {
               carouselTab={carouselTab}
               onChangeCarouselTab={setCarouselTab}
               carouselData={carouselData}
+              onPressGame={handleGamePress}
             />
           }
           ListEmptyComponent={

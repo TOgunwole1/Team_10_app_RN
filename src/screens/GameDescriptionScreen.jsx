@@ -1,17 +1,16 @@
-import { Ionicons, MaterialIcons } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { memo, useCallback, useContext, useState } from "react";
 import {
-  Dimensions,
-  FlatList,
-  Pressable,
-  SafeAreaView,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
+    FlatList,
+    Pressable,
+    SafeAreaView,
+    ScrollView,
+    StyleSheet,
+    Text,
+    View
 } from "react-native";
 import { CartContext } from "../context/CartContext";
 import { allGames, featuredGames } from "../data/mockData";
@@ -20,9 +19,61 @@ import { allGames, featuredGames } from "../data/mockData";
 const getGameDetails = (gameId) => {
   const allGamesList = [...featuredGames, ...allGames];
   const game = allGamesList.find((g) => g.id === gameId);
-  
+
   if (!game) return null;
 
+  // Special details for Ghost of Tsushima
+  if (gameId === "featured-1") {
+    return {
+      ...game,
+      description:
+        "Rise up as Jin, a samurai warrior fighting to reclaim his home. Experience an epic journey through stunning Japanese landscapes filled with honor, tradition, and breathtaking combat.",
+      longDescription:
+        "In the late 1200s, the Mongol Empire has invaded Tsushima. As Lord Shimazu's samurai warrior, you must protect your people and your homeland. Balance the samurai code with unorthodox tactics to drive back the invasion. Explore a vast open world, master deadly swordsmanship, and uncover the mysteries of the Ghost.",
+      platform: "PlayStation 4, PlayStation 5, PC",
+      releaseDate: "July 17, 2020",
+      developer: "Sucker Punch Productions",
+      publisher: "Sony Interactive Entertainment",
+      features: [
+        "Sprawling open world",
+        "Epic samurai combat",
+        "Stealth gameplay options",
+        "Stunning cinematic experience",
+        "Photo mode with filters",
+        "Multiple difficulty modes",
+      ],
+      reviews: [
+        {
+          id: "review-1",
+          author: "SamuraiSlayer_88",
+          date: "20 March 2024",
+          rating: 5,
+          text: "Absolutely phenomenal! The combat is fluid, the story is gripping, and the world is breathtaking. A masterpiece!",
+        },
+        {
+          id: "review-2",
+          author: "EpicGamer_42",
+          date: "18 March 2024",
+          rating: 5,
+          text: "One of the best action games ever made. The samurai combat is incredibly satisfying and the story will grip you till the end.",
+        },
+        {
+          id: "review-3",
+          author: "HistoryNerd",
+          date: "16 March 2024",
+          rating: 5,
+          text: "The setting, the atmosphere, the music - everything is perfect. A true work of art in gaming.",
+        },
+      ],
+      screenshots: [
+        game.image,
+        "https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=1200&q=80",
+      ],
+    };
+  }
+
+  // Default generic details for other games
   return {
     ...game,
     description:
@@ -107,7 +158,9 @@ function GameDescriptionScreen() {
   const router = useRouter();
   const { addToCart, showNotification } = useContext(CartContext);
 
-  const gameId = Array.isArray(params.gameId) ? params.gameId[0] : params.gameId;
+  const gameId = Array.isArray(params.gameId)
+    ? params.gameId[0]
+    : params.gameId;
   const game = getGameDetails(gameId);
 
   const [selectedScreenshot, setSelectedScreenshot] = useState(0);
@@ -168,7 +221,11 @@ function GameDescriptionScreen() {
             cachePolicy="memory-disk"
           />
           <LinearGradient
-            colors={["transparent", "rgba(13,17,32,0.6)", "rgba(13,17,32,0.95)"]}
+            colors={[
+              "transparent",
+              "rgba(13,17,32,0.6)",
+              "rgba(13,17,32,0.95)",
+            ]}
             style={styles.heroGradient}
           />
           <View style={styles.priceTag}>

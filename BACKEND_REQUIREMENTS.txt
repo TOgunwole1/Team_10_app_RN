@@ -3,8 +3,8 @@
                          BACKEND REQUIREMENTS
 ================================================================================
 
-Last Updated: April 3, 2026
-Current Status: Frontend MVP with Navigation, Google OAuth, Cart, Help Center
+Last Updated: April 4, 2026
+Current Status: Frontend MVP with Navigation, Google OAuth, Cart, Help Center, Game Description, Profile Modal
 
 ================================================================================
 1. AUTHENTICATION & AUTHORIZATION
@@ -570,7 +570,231 @@ Current Status: Frontend MVP with Navigation, Google OAuth, Cart, Help Center
   DELETE /faqs/:faqId (admin only)
 
 ================================================================================
-8. ADMIN FEATURES
+8. GAME DISCOVERY & MARKETPLACE (NEW - FRONTEND COMPLETE, BACKEND NEEDED)
+================================================================================
+
+8.1 Featured Games & Game of the Week
+  ✓ FRONTEND COMPLETE:
+  - Game of the Week banner with hero image and "Shop the Drop" button
+  - Featured Today carousel (manual horizontal scroll, no auto-scroll)
+  - Featured games with price, rating, category
+  - Listings tab to show alternate featured games
+  
+  BACKEND NEEDED:
+  - Featured games management (admin-set)
+  - Rotation schedule for Game of the Week
+  - Featured games API endpoint
+  - Caching for performance (games don't change frequently)
+
+  Endpoints:
+  GET /games/featured
+    Response: {
+      featuredGames: [
+        {
+          id, title, category, price, rating, image, accent (colors),
+          featured: true, featuredRank: 1
+        }
+      ]
+    }
+
+  GET /games/game-of-week
+    Response: {
+      id, title, description, price, rating, image, category, 
+      releaseDate, developer, platform
+    }
+
+  POST /admin/featured-games (admin only)
+    Request: { gameIds: [], gameOfWeekId }
+
+8.2 Game Details & Description
+  ✓ FRONTEND COMPLETE:
+  - Full game description page
+  - Hero image with gradient overlay and price tag positioning
+  - Game title, category, and star rating display
+  - About section with short and long descriptions
+  - Quick info cards (Platform, Release Date, Developer)
+  - Screenshots gallery with thumbnail selector
+  - Player reviews section with author, date, rating
+  - Add to Cart button with gradient styling
+  - Back navigation
+  
+  BACKEND NEEDED:
+  - Complete game details endpoint with all metadata
+  - Screenshot URL storage and management
+  - Screenshot ordering/sequencing
+  - Additional game metadata storage:
+    • Publisher
+    • Release Date (full date)
+    • Developer (company/team)
+    • Platforms (multi-select: Windows, macOS, Linux, PlayStation, Xbox, etc.)
+    • Full description/longDescription
+    • System requirements
+    • Language support
+
+  Endpoints:
+  GET /games/:gameId/details
+    Response: {
+      id, title, category, price, rating,
+      image, description, longDescription,
+      platform, releaseDate, developer, publisher,
+      screenshots: [ { url, order } ],
+      reviews: [ { id, author, date, rating (1-5), text } ],
+      accent: [color1, color2]
+    }
+
+  GET /games/:gameId/screenshots
+    Response: [ { id, url, order } ]
+
+  POST /games/:gameId/screenshots (admin/creator only)
+  DELETE /games/:gameId/screenshots/:screenshotId (admin/creator only)
+
+8.3 Game Reviews & Ratings
+  ✓ FRONTEND COMPLETE:
+  - Player reviews display with author name, date, rating, text
+  - Average rating calculation and display
+  - Review sorting/pagination ready for implementation
+  
+  BACKEND NEEDED:
+  - Review storage and retrieval
+  - Validated ratings (1-5 star scale)
+  - User authentication check (only verified purchasers can review)
+  - Review moderation/flagging system
+  - Helpful votes on reviews (upvote/downvote)
+  - Spam prevention (rate limit reviews per user)
+
+  Endpoints:
+  GET /games/:gameId/reviews
+    Query: { page, limit, sort (newest|helpful|rating) }
+    Response: {
+      reviews: [
+        {
+          id, author (username), date, rating (1-5),
+          text, helpfulCount, userId
+        }
+      ],
+      totalCount, page, averageRating
+    }
+
+  POST /games/:gameId/reviews (authenticated users only)
+    Request: { rating (1-5), text }
+    Response: { reviewId, created }
+    Validation:
+    - User must have purchased this game
+    - User can only submit one review per game
+    - Rate limit: max 10 reviews per user per day
+
+  PATCH /games/:gameId/reviews/:reviewId (review author or admin only)
+    Request: { rating, text }
+
+  DELETE /games/:gameId/reviews/:reviewId (review author or admin only)
+
+  POST /games/:gameId/reviews/:reviewId/helpful (authenticated)
+    Request: { helpful (boolean) }
+    - Track helpful votes, update helpfulCount
+    - One vote per user per review
+
+8.4 Search & Filtering
+  ✓ FRONTEND READY: Search bar UI in place, awaiting backend
+  
+  BACKEND NEEDED (already in section 6.1, but emphasizing here):
+  - Real-time search indexing
+  - Fuzzy search support
+  - Filter combinations (category + price range + platform + rating)
+  - Search analytics (popular searches, no-result searches)
+
+  Endpoints:
+  GET /games/search
+    Query: {
+      q (search term),
+      category, platform, minPrice, maxPrice, minRating,
+      sort (relevance|popularity|newest|rating),
+      page, limit
+    }
+    Response: {
+      games: [ { id, title, price, rating, thumbnail, category } ],
+      totalCount, page, filters (available for this search)
+    }
+
+8.5 Recommendations & Related Games
+  BACKEND NEEDED (Future Enhancement):
+  - Related games based on category/tags
+  - Personalized recommendations based on purchase history
+  - "Customers who bought X also bought Y" logic
+
+  Endpoints:
+  GET /games/:gameId/related
+    Response: [ { gameId, title, price, rating, thumbnail } ]
+
+  GET /users/:userId/recommendations
+    Response: [ { gameId, title, price, rating, reason } ]
+
+8.6 User Profiles
+  ✓ FRONTEND COMPLETE:
+  - Profile modal accessible from navbar avatar
+  - Displays: Username, full description (subtitle), email, location, join date
+  - Profile picture with game controller badge overlay
+  - Edit Profile button (navigation ready)
+  - Favorite Games section (shows user's favorite games)
+  - Styled with blue-purple gradient card background
+  - Proper icon usage (email, location, calendar, game controller)
+  
+  BACKEND NEEDED:
+  - User profile endpoint returning all profile fields
+  - Update profile endpoint
+  - Profile picture upload/storage
+  - User visibility settings (public/private profile)
+  - Bio/description text storage
+
+  Endpoints:
+  GET /users/:userId/profile
+    Response: {
+      username, email (if own profile), bio, location, joinDate (createdAt),
+      profileImage, description, subtitle, 
+      favoriteGames: [ { id, title, image } ]
+    }
+
+  PATCH /users/:userId/profile (authenticated, own profile only)
+    Request: {
+      bio, location, profileImage (URL or upload), description, subtitle
+    }
+    Response: { updated profile data }
+
+  POST /users/:userId/profile-picture/upload
+    Request: { file (image) }
+    Response: { profileImageUrl }
+
+8.7 User Favorite Games
+  ✓ FRONTEND COMPLETE:
+  - Favorite Games section in profile modal
+  - Shows game cards with images, titles
+  - "View All" link for full favorites list
+  - Integrated with profile display
+  
+  BACKEND NEEDED:
+  - Favorite games storage per user
+  - Add/remove from favorites
+  - Retrieve user's favorite games list
+
+  Endpoints:
+  GET /users/:userId/favorites
+    Query: { page, limit }
+    Response: {
+      favorites: [ { gameId, title, category, image, addedDate } ],
+      totalCount
+    }
+
+  POST /users/:userId/favorites
+    Request: { gameId }
+    Response: { success, favorite: { gameId, title } }
+
+  DELETE /users/:userId/favorites/:gameId
+    Response: { success }
+
+  GET /users/:userId/favorites/:gameId
+    Response: { isFavorite: boolean }
+
+================================================================================
+9. ADMIN FEATURES
 ================================================================================
 
 8.1 User Management
@@ -609,7 +833,7 @@ Current Status: Frontend MVP with Navigation, Google OAuth, Cart, Help Center
     Response: { totalUsers, totalRevenue, newGames, etc. }
 
 ================================================================================
-9. DATABASE SCHEMA (RECOMMENDED)
+10. DATABASE SCHEMA (RECOMMENDED)
 ================================================================================
 
 Tables Needed:

@@ -3,13 +3,13 @@ import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { memo, useState } from "react";
 import {
-  FlatList,
-  Modal,
-  Pressable,
-  SafeAreaView,
-  StyleSheet,
-  Text,
-  View,
+    FlatList,
+    Modal,
+    Pressable,
+    SafeAreaView,
+    StyleSheet,
+    Text,
+    View,
 } from "react-native";
 
 // Mock user data - replace with real data from context/state
@@ -26,22 +26,26 @@ const mockUserData = {
     {
       id: "game_1",
       title: "Epic Adventure",
-      image: "https://images.unsplash.com/photo-1579546929662-711aa06e148f?auto=format&fit=crop&w=150&q=80",
+      image:
+        "https://images.unsplash.com/photo-1579546929662-711aa06e148f?auto=format&fit=crop&w=150&q=80",
     },
     {
       id: "game_2",
       title: "Cyber Racing",
-      image: "https://images.unsplash.com/photo-1552820728-8ac41f1ce891?auto=format&fit=crop&w=150&q=80",
+      image:
+        "https://images.unsplash.com/photo-1552820728-8ac41f1ce891?auto=format&fit=crop&w=150&q=80",
     },
     {
       id: "game_3",
       title: "Space Quest",
-      image: "https://images.unsplash.com/photo-1538481143235-5d630892d4b6?auto=format&fit=crop&w=150&q=80",
+      image:
+        "https://images.unsplash.com/photo-1538481143235-5d630892d4b6?auto=format&fit=crop&w=150&q=80",
     },
     {
       id: "game_4",
       title: "Fantasy Realm",
-      image: "https://images.unsplash.com/photo-1552605632-5fefe8c9ef14?auto=format&fit=crop&w=150&q=80",
+      image:
+        "https://images.unsplash.com/photo-1552605632-5fefe8c9ef14?auto=format&fit=crop&w=150&q=80",
     },
   ],
 };

@@ -1,8 +1,7 @@
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useMemo, useRef } from "react";
 import { FlatList, StyleSheet, Text, View } from "react-native";
 import GameCard from "./GameCard";
 
-const AUTO_INTERVAL_MS = 3600;
 const ITEM_WIDTH = 304; // featured card width (~290) + spacing
 
 function FeaturedSection({
@@ -17,7 +16,7 @@ function FeaturedSection({
     ({ item }) => (
       <GameCard
         game={item}
-        onPress={() => onPressGame(item)}
+        onPress={() => onPressGame(item.id)}
         variant="featured"
       />
     ),
@@ -25,34 +24,6 @@ function FeaturedSection({
   );
 
   const listRef = useRef(null);
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const canAutoScroll = useMemo(() => (data?.length || 0) > 1, [data]);
-
-  useEffect(() => {
-    if (!canAutoScroll) return undefined;
-
-    const id = setInterval(() => {
-      setCurrentIndex((prev) => {
-        const length = data.length;
-        if (!length) return prev;
-        const next = (prev + 1) % length;
-        listRef.current?.scrollToOffset({
-          offset: next * ITEM_WIDTH,
-          animated: true,
-        });
-        return next;
-      });
-    }, AUTO_INTERVAL_MS);
-
-    return () => clearInterval(id);
-  }, [canAutoScroll, data]);
-
-  useEffect(() => {
-    setCurrentIndex(0);
-    if (listRef.current) {
-      listRef.current.scrollToOffset({ offset: 0, animated: false });
-    }
-  }, [data]);
 
   return (
     <View style={styles.container}>
