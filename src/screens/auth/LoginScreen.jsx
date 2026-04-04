@@ -274,7 +274,10 @@ export default function LoginScreen() {
               </View>
 
               <View style={styles.socialRow}>
-                <Pressable style={styles.socialButton}>
+                <Pressable
+                  style={styles.socialButton}
+                  onPress={() => router.push("/google-login")}
+                >
                   <Ionicons name="logo-google" color="#edf3ff" size={18} />
                   <Text style={styles.socialText}>Google</Text>
                 </Pressable>

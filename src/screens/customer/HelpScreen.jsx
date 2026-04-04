@@ -1,6 +1,6 @@
 import { Ionicons, MaterialIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { memo, useMemo } from "react";
 import {
     Alert,
@@ -11,6 +11,7 @@ import {
     Text,
     View,
 } from "react-native";
+import BottomNav from "../../components/BottomNav";
 
 const faqItems = [
   {
@@ -47,6 +48,7 @@ const FAQItem = memo(function FAQItem({ item }) {
 
 export default function HelpScreen() {
   const router = useRouter();
+  const { role } = useLocalSearchParams();
   const lastUpdated = useMemo(() => "March 31, 2026", []);
 
   const handleChatbotPress = () => {
@@ -116,6 +118,7 @@ export default function HelpScreen() {
           </View>
         </ScrollView>
       </View>
+      <BottomNav activeTab="help" role={role} />
     </SafeAreaView>
   );
 }
@@ -232,7 +235,7 @@ const styles = StyleSheet.create({
   chatButton: {
     marginTop: 4,
     alignSelf: "flex-start",
-    backgroundColor: "#8ad4a3",
+    backgroundColor: "#1D61E7",
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 10,
