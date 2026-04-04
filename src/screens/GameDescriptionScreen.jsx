@@ -10,7 +10,7 @@ import {
     ScrollView,
     StyleSheet,
     Text,
-    View
+    View,
 } from "react-native";
 import { CartContext } from "../context/CartContext";
 import { allGames, featuredGames } from "../data/mockData";

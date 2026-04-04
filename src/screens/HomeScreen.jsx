@@ -90,7 +90,10 @@ const GameofTheWeekBanner = memo(function HeroBanner({ onPress }) {
         Curated hand-picked titles, cozy worlds, and weird mechanics.
       </Text>
       <View style={styles.heroActionsRow}>
-        <Pressable style={styles.heroButtonPrimary} onPress={() => onPress("featured-1")}>
+        <Pressable
+          style={styles.heroButtonPrimary}
+          onPress={() => onPress("featured-1")}
+        >
           <Text style={styles.heroButtonPrimaryText}>Shop the drop</Text>
           <Ionicons name="arrow-forward" size={16} color="#ffffff" />
         </Pressable>

@@ -7,12 +7,14 @@ This folder contains organized media for all game titles in the app.
 Each game has its own subfolder containing all media assets:
 
 ### Featured Games
+
 - **ghost-of-tsushima/** - Hero image, screenshots, promotional assets
 - **neon-hollow/** - Hero image, screenshots, promotional assets
 - **starforge-valley/** - Hero image, screenshots, promotional assets
 - **signal-bloom/** - Hero image, screenshots, promotional assets
 
 ### All Games
+
 - **paper-orbit/** - Hero image, screenshots, promotional assets
 - **cinder-trials/** - Hero image, screenshots, promotional assets
 - **mosslight/** - Hero image, screenshots, promotional assets
@@ -25,6 +27,7 @@ Each game has its own subfolder containing all media assets:
 ## File Naming Convention
 
 For each game folder:
+
 - `hero.jpg` - Main game hero/cover image
 - `thumbnail.jpg` - Smaller thumbnail for listings
 - `screenshot-1.jpg`, `screenshot-2.jpg`, etc. - In-game screenshots

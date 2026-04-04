@@ -21,24 +21,26 @@ assets/item-media/
 ## Game Mapping
 
 ### Featured Games
-| Game ID | Title | Folder | Current Image Source |
-|---------|-------|--------|----------------------|
-| featured-1 | Ghost Of Tsushima | ghost-of-tsushima | Unsplash (external) |
-| featured-2 | Neon Hollow | neon-hollow | Unsplash (external) |
-| featured-3 | Starforge Valley | starforge-valley | Unsplash (external) |
-| featured-4 | Signal Bloom | signal-bloom | Unsplash (external) |
+
+| Game ID    | Title             | Folder            | Current Image Source |
+| ---------- | ----------------- | ----------------- | -------------------- |
+| featured-1 | Ghost Of Tsushima | ghost-of-tsushima | Unsplash (external)  |
+| featured-2 | Neon Hollow       | neon-hollow       | Unsplash (external)  |
+| featured-3 | Starforge Valley  | starforge-valley  | Unsplash (external)  |
+| featured-4 | Signal Bloom      | signal-bloom      | Unsplash (external)  |
 
 ### All Games (Regular Games)
-| Game ID | Title | Folder | Current Image Source |
-|---------|-------|--------|----------------------|
-| game-1 | Paper Orbit | paper-orbit | Unsplash (external) |
-| game-2 | Cinder Trials | cinder-trials | Unsplash (external) |
-| game-3 | Mosslight | mosslight | Unsplash (external) |
-| game-4 | Void Relay | void-relay | Unsplash (external) |
-| game-5 | Crate & Rune | crate-and-rune | Unsplash (external) |
-| game-6 | Night Echoes | night-echoes | Unsplash (external) |
-| game-7 | Tiny Overclock | tiny-overclock | Unsplash (external) |
-| game-8 | Sea of Sparks | sea-of-sparks | Unsplash (external) |
+
+| Game ID | Title          | Folder         | Current Image Source |
+| ------- | -------------- | -------------- | -------------------- |
+| game-1  | Paper Orbit    | paper-orbit    | Unsplash (external)  |
+| game-2  | Cinder Trials  | cinder-trials  | Unsplash (external)  |
+| game-3  | Mosslight      | mosslight      | Unsplash (external)  |
+| game-4  | Void Relay     | void-relay     | Unsplash (external)  |
+| game-5  | Crate & Rune   | crate-and-rune | Unsplash (external)  |
+| game-6  | Night Echoes   | night-echoes   | Unsplash (external)  |
+| game-7  | Tiny Overclock | tiny-overclock | Unsplash (external)  |
+| game-8  | Sea of Sparks  | sea-of-sparks  | Unsplash (external)  |
 
 ## File Naming Convention
 
@@ -60,14 +62,18 @@ Each game folder should contain:
 ### In Code (mockData.js)
 
 ```javascript
-import { mediaFolders, getGameMediaPath, getLocalImagePath } from './mockData.js';
+import {
+  mediaFolders,
+  getGameMediaPath,
+  getLocalImagePath,
+} from "./mockData.js";
 
 // Get folder path for a game
-const ghostPath = getGameMediaPath('featured-1');  
+const ghostPath = getGameMediaPath("featured-1");
 // Returns: "assets/item-media/ghost-of-tsushima"
 
 // Get specific image path when using local assets
-const heroImage = getLocalImagePath('featured-1', 'hero');
+const heroImage = getLocalImagePath("featured-1", "hero");
 // Returns: "assets/item-media/ghost-of-tsushima/hero.jpg"
 ```
 

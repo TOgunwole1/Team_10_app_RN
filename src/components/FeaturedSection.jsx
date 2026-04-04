@@ -1,4 +1,4 @@
-import { memo, useCallback, useMemo, useRef } from "react";
+import { memo, useCallback, useRef } from "react";
 import { FlatList, StyleSheet, Text, View } from "react-native";
 import GameCard from "./GameCard";
 
