@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams } from "expo-router";
-import { memo, useCallback, useMemo, useState } from "react";
+import { memo, useCallback, useContext, useMemo, useState } from "react";
 import {
     FlatList,
     Pressable,
@@ -13,14 +13,47 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import BottomNav from "../components/BottomNav";
+import CartModal from "../components/CartModal";
 import CategoryScroll from "../components/CategoryScroll";
 import FeaturedSection from "../components/FeaturedSection";
 import GameCard from "../components/GameCard";
 import Header from "../components/Header";
+import SuccessModal from "../components/SuccessModal";
+import { CartContext } from "../context/CartContext";
 import { allGames, categories, featuredGames } from "../data/mockData";
 
 const CAROUSEL_TABS = ["Featured", "Listings"];
 const GRID_COLUMNS = 2;
+
+const mockCartItems = [
+  {
+    id: "1",
+    title: "Grand Theft Auto V",
+    platform: "Windows",
+    image: "https://via.placeholder.com/72",
+    originalPrice: 20,
+    discountPercent: 50,
+    quantity: 1,
+  },
+  {
+    id: "2",
+    title: "Dead by Daylight",
+    platform: "Windows",
+    image: "https://via.placeholder.com/72",
+    originalPrice: 18,
+    discountPercent: 70,
+    quantity: 1,
+  },
+  {
+    id: "3",
+    title: "Battlefield 4™",
+    platform: "Windows",
+    image: "https://via.placeholder.com/72",
+    originalPrice: 35,
+    discountPercent: 0,
+    quantity: 1,
+  },
+];
 
 const GameofTheWeekBanner = memo(function HeroBanner() {
   return (
@@ -172,10 +205,31 @@ const ListHeader = memo(function ListHeader({
 
 export default function HomeScreen() {
   const params = useLocalSearchParams();
+  const { showNotification, hideNotification, notificationMessage } =
+    useContext(CartContext);
   const roleParam = Array.isArray(params.role) ? params.role[0] : params.role;
   const role = roleParam || "";
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [carouselTab, setCarouselTab] = useState("Featured");
+  const [cartItems, setCartItems] = useState(mockCartItems);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleCheckout = async () => {
+    setIsLoading(true);
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    setIsLoading(false);
+    // Don't navigate - the modal will handle showing the notification
+  };
+
+  const handleQuantityChange = (itemId, change) => {
+    setCartItems((prevItems) =>
+      prevItems.map((item) =>
+        item.id === itemId
+          ? { ...item, quantity: Math.max(1, item.quantity + change) }
+          : item,
+      ),
+    );
+  };
 
   const listingGames = useMemo(() => allGames.slice(0, 6), []);
   const carouselData = useMemo(
@@ -252,6 +306,15 @@ export default function HomeScreen() {
           nestedScrollEnabled={false}
         />
       </View>
+      {/* Cart Modal - displays when opened */}
+      <CartModal
+        items={cartItems}
+        onCheckout={handleCheckout}
+        onQuantityChange={handleQuantityChange}
+        isLoading={isLoading}
+      />
+      {/* Success Modal */}
+      <SuccessModal />
       {/* Bottom Navigation - Fixed absolute positioning */}
       <BottomNav role={role} />
     </SafeAreaView>

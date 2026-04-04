@@ -2,8 +2,9 @@ import { FontAwesome5, Ionicons, MaterialIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
-import { memo } from "react";
+import { memo, useContext } from "react";
 import { Platform, Pressable, StyleSheet, View } from "react-native";
+import { CartContext } from "../context/CartContext";
 
 // Centralized Material Icon → SF Symbol mapping
 const MATERIAL_TO_SF = {
@@ -83,6 +84,7 @@ function NavIcon({ item, isActive }) {
 function BottomNav({ activeTab = "store", role }) {
   const navItems = getNavItemsForRole(role);
   const router = useRouter();
+  const { openCart } = useContext(CartContext);
 
   const handlePress = (item) => {
     if (item.isAvatar) {
@@ -106,7 +108,7 @@ function BottomNav({ activeTab = "store", role }) {
     }
 
     if (item.key === "bag") {
-      router.push({ pathname: "/cart", params: { role } });
+      openCart();
       return;
     }
   };

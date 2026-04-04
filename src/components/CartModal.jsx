@@ -1,16 +1,16 @@
 import { Feather, Ionicons } from "@expo/vector-icons";
-import { useContext, useState } from "react";
+import { useContext } from "react";
 import {
-  ActivityIndicator,
-  Dimensions,
-  FlatList,
-  Image,
-  Modal,
-  Pressable,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
+    ActivityIndicator,
+    Dimensions,
+    FlatList,
+    Image,
+    Modal,
+    Pressable,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
 } from "react-native";
 import { CartContext } from "../context/CartContext";
 
@@ -22,7 +22,17 @@ export default function CartModal({
   onQuantityChange = () => {},
   isLoading = false,
 }) {
-  const { isCartModalVisible, closeCart } = useContext(CartContext);
+  const { isCartModalVisible, closeCart, showSuccessNotification } =
+    useContext(CartContext);
+
+  const handleCheckoutPress = async () => {
+    await onCheckout();
+    // After checkout completes
+    setTimeout(() => {
+      closeCart();
+      showSuccessNotification("Thank you for your order!");
+    }, 100);
+  };
 
   const calculatePrice = (originalPrice, discountPercent) => {
     return originalPrice * (1 - discountPercent / 100);
@@ -61,7 +71,9 @@ export default function CartModal({
 
           <View style={styles.priceRow}>
             <Text style={styles.currencySymbol}>$</Text>
-            <Text style={styles.productPrice}>{discountedPrice.toFixed(2)}</Text>
+            <Text style={styles.productPrice}>
+              {discountedPrice.toFixed(2)}
+            </Text>
             {item.discountPercent > 0 && (
               <Text style={styles.offerText}>{item.discountPercent}% Off</Text>
             )}
@@ -134,8 +146,11 @@ export default function CartModal({
             </View>
 
             <TouchableOpacity
-              style={[styles.checkoutButton, isLoading && styles.checkoutDisabled]}
-              onPress={onCheckout}
+              style={[
+                styles.checkoutButton,
+                isLoading && styles.checkoutDisabled,
+              ]}
+              onPress={handleCheckoutPress}
               disabled={isLoading}
             >
               {isLoading ? (
@@ -144,11 +159,7 @@ export default function CartModal({
                 <>
                   <Text style={styles.checkoutText}>Checkout</Text>
                   <View style={styles.checkoutIconContainer}>
-                    <Ionicons
-                      name="cart-outline"
-                      size={16}
-                      color="#1D61E7"
-                    />
+                    <Ionicons name="cart-outline" size={16} color="#1D61E7" />
                   </View>
                 </>
               )}

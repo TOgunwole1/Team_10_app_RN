@@ -3,11 +3,9 @@ import * as Google from "expo-auth-session/providers/google";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { useEffect, useState } from "react";
-import { Modal, Pressable, SafeAreaView, StyleSheet, Text, View } from "react-native";
+a import { Pressable, SafeAreaView, StyleSheet, Text, View } from "react-native";
 
 WebBrowser.maybeCompleteAuthSession();
-
-const ROLE_OPTIONS = ["Admin", "Creator", "Customer"];
 
 function GoogleLoginSetupMissing({ router }) {
   return (
@@ -31,9 +29,8 @@ function GoogleLoginSetupMissing({ router }) {
 
 export default function GoogleLoginRoute() {
   const router = useRouter();
-  const [selectedRole, setSelectedRole] = useState("");
-  const [roleModalOpen, setRoleModalOpen] = useState(false);
-  const [status, setStatus] = useState("Select your role to continue");
+  const { role = "Customer" } = useLocalSearchParams();
+  const [status, setStatus] = useState("Starting Google sign-in...");
 
   const webClientId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID;
 
@@ -60,8 +57,8 @@ export default function GoogleLoginRoute() {
   });
 
   useEffect(() => {
-    if (request && selectedRole) {
-      console.log("Starting Google OAuth flow for role:", selectedRole);
+    if (request) {
+      console.log("Starting Google OAuth flow...");
       console.log("Request object:", request ? "✓ Ready" : "✗ Not ready");
       promptAsync()
         .then((result) => {
@@ -74,7 +71,7 @@ export default function GoogleLoginRoute() {
           );
         });
     }
-  }, [request, promptAsync, selectedRole]);
+  }, [request, promptAsync]);
 
   useEffect(() => {
     const finishGoogleSignIn = async () => {
@@ -119,7 +116,7 @@ export default function GoogleLoginRoute() {
 
         const userInfo = await userInfoResponse.json();
         console.log("User info:", userInfo);
-        router.replace({ pathname: "/home", params: { role: selectedRole } });
+        router.replace({ pathname: "/home", params: { role } });
       } catch (error) {
         console.error("Google sign-in error:", error);
         setStatus(
@@ -129,97 +126,15 @@ export default function GoogleLoginRoute() {
     };
 
     finishGoogleSignIn();
-  }, [response, selectedRole, router]);
+  }, [response, role, router]);
 
   return (
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.container}>
         <View style={styles.card}>
           <Ionicons name="logo-google" size={30} color="#f6f8ff" />
-          <Text style={styles.title}>Google Sign-In</Text>
-
-          {/* Role Selection */}
-          <View style={styles.roleSection}>
-            <Text style={styles.roleLabel}>Select your role:</Text>
-            <Pressable
-              style={styles.roleButton}
-              onPress={() => setRoleModalOpen(true)}
-            >
-              <Text
-                style={[
-                  styles.roleButtonText,
-                  !selectedRole && styles.rolePlaceholder,
-                ]}
-              >
-                {selectedRole || "Choose a role"}
-              </Text>
-              <Ionicons
-                name={roleModalOpen ? "chevron-up" : "chevron-down"}
-                size={18}
-                color="#93a4c4"
-              />
-            </Pressable>
-
-            <Modal
-              transparent
-              visible={roleModalOpen}
-              animationType="fade"
-              onRequestClose={() => setRoleModalOpen(false)}
-            >
-              <Pressable
-                style={styles.modalBackdrop}
-                onPress={() => setRoleModalOpen(false)}
-              >
-                <View style={styles.modalContent}>
-                  <Text style={styles.modalTitle}>Select Role</Text>
-                  {ROLE_OPTIONS.map((option) => (
-                    <Pressable
-                      key={option}
-                      style={[
-                        styles.roleOption,
-                        selectedRole === option && styles.roleOptionActive,
-                      ]}
-                      onPress={() => {
-                        setSelectedRole(option);
-                        setRoleModalOpen(false);
-                        setStatus("Starting Google sign-in...");
-                      }}
-                    >
-                      <Text
-                        style={[
-                          styles.roleOptionText,
-                          selectedRole === option &&
-                            styles.roleOptionTextActive,
-                        ]}
-                      >
-                        {option}
-                      </Text>
-                      {selectedRole === option && (
-                        <Ionicons name="checkmark" size={20} color="#7b53ff" />
-                      )}
-                    </Pressable>
-                  ))}
-                </View>
-              </Pressable>
-            </Modal>
-          </View>
-
+          <Text style={styles.title}>Google sign-in</Text>
           <Text style={styles.subtitle}>{status}</Text>
-
-          {/* Google Sign-In Button */}
-          <Pressable
-            style={[
-              styles.googleButton,
-              !selectedRole && styles.googleButtonDisabled,
-            ]}
-            onPress={() => promptAsync()}
-            disabled={!selectedRole}
-          >
-            <Ionicons name="logo-google" color="#fff" size={18} />
-            <Text style={styles.googleButtonText}>Sign in with Google</Text>
-          </Pressable>
-
-          {/* Back Button */}
           <Pressable style={styles.backButton} onPress={() => router.back()}>
             <Text style={styles.backButtonText}>Back to login</Text>
           </Pressable>
@@ -258,112 +173,18 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     color: "#cbd4f1",
-    fontSize: 12,
-    fontWeight: "500",
-    textAlign: "center",
-  },
-  roleSection: {
-    width: "100%",
-    gap: 8,
-  },
-  roleLabel: {
-    color: "#cbd4f1",
-    fontSize: 13,
-    fontWeight: "600",
-  },
-  roleButton: {
-    backgroundColor: "#2a2f40",
-    borderColor: "rgba(255,255,255,0.1)",
-    borderRadius: 12,
-    borderWidth: 1,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-  },
-  roleButtonText: {
-    color: "#cbd4f1",
-    fontSize: 14,
-    fontWeight: "500",
-  },
-  rolePlaceholder: {
-    color: "#7f8ba3",
-  },
-  modalBackdrop: {
-    flex: 1,
-    backgroundColor: "rgba(0, 0, 0, 0.5)",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  modalContent: {
-    backgroundColor: "#1a1f2e",
-    borderRadius: 16,
-    padding: 16,
-    width: "80%",
-    maxWidth: 300,
-    gap: 8,
-  },
-  modalTitle: {
-    color: "#f6f8ff",
-    fontSize: 16,
-    fontWeight: "800",
-    marginBottom: 8,
-    textAlign: "center",
-  },
-  roleOption: {
-    backgroundColor: "#2a2f40",
-    borderRadius: 12,
-    paddingHorizontal: 12,
-    paddingVertical: 12,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  roleOptionActive: {
-    backgroundColor: "#7b53ff",
-    borderColor: "#7b53ff",
-    borderWidth: 1,
-  },
-  roleOptionText: {
-    color: "#cbd4f1",
     fontSize: 14,
     fontWeight: "600",
-  },
-  roleOptionTextActive: {
-    color: "#fff",
-  },
-  googleButton: {
-    backgroundColor: "#1D61E7",
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    width: "100%",
-  },
-  googleButtonDisabled: {
-    backgroundColor: "#4a5568",
-    opacity: 0.6,
-  },
-  googleButtonText: {
-    color: "#fff",
-    fontWeight: "800",
-    fontSize: 14,
+    textAlign: "center",
   },
   backButton: {
-    backgroundColor: "transparent",
-    borderColor: "#1D61E7",
+    backgroundColor: "#1D61E7",
     borderRadius: 12,
-    borderWidth: 1,
     paddingHorizontal: 14,
     paddingVertical: 10,
   },
   backButtonText: {
-    color: "#1D61E7",
+    color: "#fff",
     fontWeight: "800",
-    fontSize: 13,
   },
 });
