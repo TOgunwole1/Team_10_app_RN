@@ -1,4 +1,4 @@
-import { Ionicons } from "@expo/vector-icons";
+import { Ionicons, MaterialIcons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -164,6 +164,7 @@ function GameDescriptionScreen() {
   const game = getGameDetails(gameId);
 
   const [selectedScreenshot, setSelectedScreenshot] = useState(0);
+  const [isFavorite, setIsFavorite] = useState(false);
 
   const handleAddToCart = useCallback(() => {
     if (game) {
@@ -177,6 +178,10 @@ function GameDescriptionScreen() {
       showNotification(`${game.title} added to cart!`);
     }
   }, [game, addToCart, showNotification]);
+
+  const handleToggleFavorite = useCallback(() => {
+    setIsFavorite((prev) => !prev);
+  }, []);
 
   const handleBack = useCallback(() => {
     router.back();
@@ -209,7 +214,13 @@ function GameDescriptionScreen() {
           <Text style={styles.headerTitle} numberOfLines={2}>
             {game.title}
           </Text>
-          <View style={{ width: 28 }} />
+          <Pressable onPress={handleToggleFavorite} hitSlop={8}>
+            <MaterialIcons
+              name={isFavorite ? "favorite" : "favorite-outline"}
+              size={28}
+              color={isFavorite ? "#ff6b6b" : "#f6f7fb"}
+            />
+          </Pressable>
         </View>
 
         {/* Hero Image with Gradient Overlay */}

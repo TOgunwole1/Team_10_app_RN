@@ -3,8 +3,8 @@
                          BACKEND REQUIREMENTS
 ================================================================================
 
-Last Updated: April 4, 2026
-Current Status: Frontend MVP with Navigation, Google OAuth, Cart, Help Center, Game Description, Profile Modal
+Last Updated: April 5, 2026
+Current Status: Frontend MVP with Navigation, Google OAuth, Cart, Game Library, Favorites, Game Description, Profile Modal
 
 ================================================================================
 1. AUTHENTICATION & AUTHORIZATION
@@ -467,6 +467,44 @@ Current Status: Frontend MVP with Navigation, Google OAuth, Cart, Help Center, G
   Endpoints:
   GET /users/:userId/library
     Response: [ { gameId, title, purchaseDate, downloadLink } ]
+
+6.5 User Favorites / Game Library (NEW)
+  Frontend: LibraryScreen for displaying user's library with favorites
+  Frontend: GameDescriptionScreen favorite button in header for quick favoriting
+  
+  FRONTEND COMPLETE:
+  - LibraryScreen: Toggle favorites on game cards
+  - LibraryScreen: Filter by all games or favorites only
+  - GameDescriptionScreen: Favorite button in header (filled red heart when favorited)
+  - Dynamic heart icon showing favorite status
+  
+  BACKEND NEEDED:
+  - Persistent favorites system:
+    • User ID
+    • Game ID
+    • Favorite status (boolean)
+    • Timestamps (added, updated)
+  - Favorites filtering and retrieval
+  - Sync between sessions
+
+  Endpoints:
+  GET /users/:userId/favorites
+    Response: [ { gameId, title, developer, genre, isFavorite, purchaseDate, image } ]
+
+  POST /users/:userId/favorites/:gameId
+    Request: { isFavorite }
+    Response: { success, gameId, isFavorite }
+
+  PATCH /users/:userId/favorites/:gameId
+    Request: { isFavorite }
+    Response: { success, isFavorite }
+
+  DELETE /users/:userId/favorites/:gameId
+    Response: { success }
+
+  GET /users/:userId/library/filtered
+    Query: { tab (all|favorites), searchText }
+    Response: [ filtered games list ]
 
 ================================================================================
 7. EMAIL SERVICES & ALERTS (SRA REQUIREMENT - NEW)

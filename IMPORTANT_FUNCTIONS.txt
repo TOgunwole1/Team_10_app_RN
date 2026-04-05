@@ -97,6 +97,73 @@ Logo() in src/components/Logo.jsx
   - Fallback: Uses Ionicons for unsupported platforms
   Color changes based on active tab state (#f6f7fb active, #718099 inactive)
 
+Library Screen Components
+-------------------------
+- LibraryScreen() in app/library.jsx
+  Memoized top-level component that wraps LibraryScreenContent with SafeAreaView and BottomNav navigation.
+
+- LibraryScreenContent() in app/library.jsx
+  Main library manager handling game filtering, search, and favorites toggle.
+  State: library (games data), activeTab (all/favorites), searchText (search query)
+
+- handleGamePress(gameId) inside LibraryScreenContent
+  Navigates to /game-description screen with gameId and gameTitle params.
+  Uses Expo Router to push with params object.
+
+- handleToggleFavorite(gameId) inside LibraryScreenContent
+  Updates library state to toggle isFavorite status for a game.
+  Immediately reflects in UI (heart icon fills/empties).
+
+- GameCard() for Library in app/library.jsx
+  Pressable game card with:
+  - onPress: Navigate to game description
+  - Image container with game thumbnail
+  - Favorite badge (top-left, pressable, prevents navigation)
+  - Discount badge (top-right)
+  - Game info: title, developer, genre, playtime
+
+- Favorite Badge in GameCard
+  Pressable overlay that toggles favorite without navigating.
+  Shows filled red heart (#ff6b6b) when favorited, outline when not.
+  Uses event.stopPropagation() to prevent card navigation.
+
+- Tabs Navigation (all/favorites)
+  Toggle filtering between all games and favorited games.
+  Favorites tab shows dynamic heart icon (filled when viewing favorites, outline when not).
+  Heart icon color: red (#ff6b6b) when active, gray (#718099) when inactive.
+
+
+Game Description Screen Components
+----------------------------------
+- GameDescriptionScreen() in src/screens/GameDescriptionScreen.jsx
+  Main game detail view with hero image, reviews, screenshots, and actions.
+
+- handleAddToCart() inside GameDescriptionScreen
+  Adds game to cart via CartContext, shows success notification.
+
+- handleToggleFavorite() inside GameDescriptionScreen
+  Toggles isFavorite state for the current game.
+  Updates UI: filled red heart when favorited, outline when not.
+
+- Favorite Button in Header
+  Pressable heart icon (top-right of header).
+  Dynamic: filled #ff6b6b for favorited, outline #f6f7fb for not favorited.
+  No navigation; pure state toggle.
+
+- ReviewCard() inside GameDescriptionScreen
+  Renders individual review with author, date, rating, and review text.
+
+- ScreenshotThumbnail() inside GameDescriptionScreen
+  Pressable thumbnail that sets main screenshot on press.
+  Selected state indicated by border color change.
+
+- getGameDetails(gameId)
+  Helper function that returns enriched game object with:
+  - Full description, features list, platform, release date, developer
+  - Review data (author, date, rating, text)
+  - Multiple screenshots for gallery view
+  - Handles special cases (e.g., Ghost of Tsushima) vs generic fallback
+
 Creator / Listing Flow
 ----------------------
 - CreatorScreen() in src/screens/creator/CreatorScreen.jsx

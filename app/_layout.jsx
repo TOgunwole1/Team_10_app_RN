@@ -31,6 +31,7 @@ export default function RootLayout() {
         <Stack.Screen name="signup" />
         <Stack.Screen name="google-login" />
         <Stack.Screen name="home" />
+        <Stack.Screen name="library" />
         <Stack.Screen name="game-description" />
         <Stack.Screen name="cart" />
         <Stack.Screen name="checkout" />

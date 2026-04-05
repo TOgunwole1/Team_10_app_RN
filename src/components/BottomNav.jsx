@@ -99,12 +99,17 @@ function BottomNav({ activeTab = "store", role }) {
       return;
     }
 
+    if (item.key === "list") {
+      router.push({ pathname: "/library", params: { role } });
+      return;
+    }
+
     if (item.key === "user") {
       router.push({ pathname: "/profile" });
       return;
     }
 
-    if (item.key === "store" || item.key === "list") {
+    if (item.key === "store") {
       router.push({ pathname: "/home", params: { role } });
       return;
     }
