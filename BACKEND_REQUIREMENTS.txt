@@ -169,6 +169,10 @@ Current Status: Frontend MVP with Navigation, Google OAuth, Cart, Help Center, G
   PATCH /users/:userId/profile
     Request: { bio, avatar, phone numbers, address, etc. }
 
+  POST /users/:userId/profile-picture
+    Request: { file (image) }
+    Response: { profilePictureUrl, success }
+
   GET /users/:userId (return public profile info)
 
 2.2 User Preferences

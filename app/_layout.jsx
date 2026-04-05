@@ -35,6 +35,7 @@ export default function RootLayout() {
         <Stack.Screen name="cart" />
         <Stack.Screen name="checkout" />
         <Stack.Screen name="help" />
+        <Stack.Screen name="profile" />
         <Stack.Screen name="creator" />
         <Stack.Screen name="analytics" />
         <Stack.Screen name="creator/new-listing/step1" />
