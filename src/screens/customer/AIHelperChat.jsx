@@ -13,9 +13,6 @@ import {
 } from "react-native";
 import { aiHelperKnowledge } from "../../../assets/training_docs/ai_helper_knowledge";
 
-const GROQ_MODEL = "llama-3.1-8b-instant";
-const GROQ_TIMEOUT_MS = 5000;
-
 const QuickAnswer = ({ item, onSelect }) => (
   <Pressable style={styles.qaCard} onPress={() => onSelect(item)}>
     <View style={styles.qaHeader}>
@@ -35,7 +32,7 @@ export default function AIHelperChat() {
   const [messages, setMessages] = useState([
     {
       role: "assistant",
-      text: "Hi! I'm the AI helper. Ask about login, registration, purchase, listings, or moderation, and I'll reply using our training docs plus Groq.",
+      text: "Hi! I'm the AI helper. Ask about login, registration, purchase, listings, or moderation, and I'll reply using our training docs.",
     },
   ]);
 
@@ -46,7 +43,7 @@ export default function AIHelperChat() {
     const flows = Object.values(aiHelperKnowledge.flows)
       .slice(0, 4)
       .join(" | ");
-    return `Roles → ${roles}. Core flows → ${flows}. Source → IGM training docs + Groq for general reasoning.`;
+    return `Roles → ${roles}. Core flows → ${flows}. Source → IGM training docs.`;
   }, []);
 
   const findLocalAnswer = (question) => {
@@ -59,76 +56,6 @@ export default function AIHelperChat() {
         qa.a.toLowerCase().includes(query),
       );
     return match?.a || null;
-  };
-
-  const getGroqAnswer = async (question, history) => {
-    const apiKey = process.env.EXPO_PUBLIC_GROQ_API_KEY;
-    if (!apiKey) {
-      throw new Error("Missing Groq API key (EXPO_PUBLIC_GROQ_API_KEY)");
-    }
-
-    const recentHistory = history.slice(-6);
-    const historyText = recentHistory
-      .map((m) => `${m.role.toUpperCase()}: ${m.text}`)
-      .join("\n");
-
-    const prompt = [
-      "You are the IGM AI helper.",
-      "Use the provided knowledge first.",
-      knowledgeSummary,
-      "Recent conversation:",
-      historyText,
-      `User question: ${question}`,
-      "Answer in 2-4 short sentences.",
-    ].join("\n");
-
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), GROQ_TIMEOUT_MS);
-
-    let response;
-    try {
-      response = await fetch(
-        "https://api.groq.com/openai/v1/chat/completions",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${apiKey}`,
-          },
-          signal: controller.signal,
-          body: JSON.stringify({
-            model: GROQ_MODEL,
-            messages: [
-              {
-                role: "system",
-                content:
-                  "You are the IGM AI helper. Use provided knowledge first.",
-              },
-              {
-                role: "user",
-                content: prompt,
-              },
-            ],
-            temperature: 0.3,
-            max_tokens: 180,
-          }),
-        },
-      );
-    } finally {
-      clearTimeout(timeoutId);
-    }
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(errorText || "Groq request failed");
-    }
-
-    const data = await response.json();
-    const candidate = data?.choices?.[0]?.message?.content;
-    if (!candidate) {
-      throw new Error("Empty Groq response");
-    }
-    return candidate.trim();
   };
 
   const handleQuick = (item) => {
@@ -157,21 +84,17 @@ export default function AIHelperChat() {
     }
 
     setIsSending(true);
-
-    try {
-      const answer = await getGroqAnswer(question, nextMessages);
-      setMessages((prev) => [...prev, { role: "assistant", text: answer }]);
-    } catch {
-      setMessages((prev) => [
-        ...prev,
-        {
-          role: "assistant",
-          text: "Groq is taking too long right now. Ask about login, registration, purchase, listing, or admin moderation and I can answer instantly from the built-in training docs.",
-        },
-      ]);
-    } finally {
-      setIsSending(false);
-    }
+    const answer = findLocalAnswer(question);
+    setMessages((prev) => [
+      ...prev,
+      {
+        role: "assistant",
+        text:
+          answer ||
+          "I can answer from the built-in training docs. Try asking about login, registration, purchase, listing, or moderation.",
+      },
+    ]);
+    setIsSending(false);
   };
 
   return (
@@ -196,7 +119,7 @@ export default function AIHelperChat() {
             <View style={styles.headerTextCol}>
               <Text style={styles.title}>AI helper</Text>
               <Text style={styles.subtitle}>
-                Instant answers from IGM knowledge + Groq
+                Instant answers from IGM knowledge
               </Text>
             </View>
             <Ionicons name="sparkles" size={18} color="#8ad4a3" />
@@ -272,8 +195,8 @@ export default function AIHelperChat() {
               </Pressable>
             </View>
             <Text style={styles.disclaimer}>
-              Powered by Groq with the IGM training docs for context. If Groq is
-              unavailable, answers fall back to the embedded knowledge base.
+              Powered by the IGM training docs. Answers are fully local and do
+              not require an external AI key.
             </Text>
           </View>
         </ScrollView>

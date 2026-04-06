@@ -20,6 +20,7 @@ export default function CartModal({
   items = [],
   onCheckout = () => {},
   onQuantityChange = () => {},
+  onRemoveItem = () => {},
   isLoading = false,
 }) {
   const { isCartModalVisible, closeCart, showSuccessNotification } =
@@ -62,9 +63,17 @@ export default function CartModal({
 
         {/* Product Details */}
         <View style={styles.detailsContainer}>
-          <Text style={styles.productTitle} numberOfLines={2}>
-            {item.title}
-          </Text>
+          <View style={styles.titleRow}>
+            <Text style={styles.productTitle} numberOfLines={2}>
+              {item.title}
+            </Text>
+            <TouchableOpacity
+              style={styles.removeButton}
+              onPress={() => onRemoveItem(item.id)}
+            >
+              <Feather name="x" size={14} color="#f6f8ff" />
+            </TouchableOpacity>
+          </View>
           <TouchableOpacity>
             <Text style={styles.viewDetailsText}>View details</Text>
           </TouchableOpacity>
@@ -84,16 +93,16 @@ export default function CartModal({
         <View style={styles.quantityContainer}>
           <TouchableOpacity
             style={styles.qtyButton}
-            onPress={() => onQuantityChange(item.id, -1)}
+            onPress={() => onQuantityChange(item.id, 1)}
           >
-            <Feather name="minus" size={14} color="#666" />
+            <Feather name="plus" size={14} color="#666" />
           </TouchableOpacity>
           <Text style={styles.qtyText}>{item.quantity}</Text>
           <TouchableOpacity
             style={styles.qtyButton}
-            onPress={() => onQuantityChange(item.id, 1)}
+            onPress={() => onQuantityChange(item.id, -1)}
           >
-            <Feather name="plus" size={14} color="#666" />
+            <Feather name="minus" size={14} color="#666" />
           </TouchableOpacity>
         </View>
       </View>
@@ -248,11 +257,26 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
   },
+  titleRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    justifyContent: "space-between",
+    gap: 8,
+  },
   productTitle: {
     fontSize: 13,
     fontWeight: "600",
     color: "#f6f8ff",
     marginBottom: 4,
+    flex: 1,
+  },
+  removeButton: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: "#303649",
+    alignItems: "center",
+    justifyContent: "center",
   },
   viewDetailsText: {
     fontSize: 11,

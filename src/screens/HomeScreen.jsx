@@ -4,12 +4,12 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { memo, useCallback, useContext, useMemo, useState } from "react";
 import {
-  FlatList,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
+    FlatList,
+    Pressable,
+    StyleSheet,
+    Text,
+    TextInput,
+    View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import BottomNav from "../components/BottomNav";
@@ -24,36 +24,6 @@ import { allGames, categories, featuredGames } from "../data/mockData";
 
 const CAROUSEL_TABS = ["Featured", "Listings"];
 const GRID_COLUMNS = 2;
-
-const mockCartItems = [
-  {
-    id: "1",
-    title: "Grand Theft Auto V",
-    platform: "Windows",
-    image: "https://via.placeholder.com/72",
-    originalPrice: 20,
-    discountPercent: 50,
-    quantity: 1,
-  },
-  {
-    id: "2",
-    title: "Dead by Daylight",
-    platform: "Windows",
-    image: "https://via.placeholder.com/72",
-    originalPrice: 18,
-    discountPercent: 70,
-    quantity: 1,
-  },
-  {
-    id: "3",
-    title: "Battlefield 4™",
-    platform: "Windows",
-    image: "https://via.placeholder.com/72",
-    originalPrice: 35,
-    discountPercent: 0,
-    quantity: 1,
-  },
-];
 
 const GameofTheWeekBanner = memo(function HeroBanner({ onPress }) {
   return (
@@ -210,13 +180,12 @@ const ListHeader = memo(function ListHeader({
 export default function HomeScreen() {
   const params = useLocalSearchParams();
   const router = useRouter();
-  const { showNotification, hideNotification, notificationMessage } =
+  const { cartItems, updateCartQuantity, removeFromCart } =
     useContext(CartContext);
   const roleParam = Array.isArray(params.role) ? params.role[0] : params.role;
   const role = roleParam || "";
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [carouselTab, setCarouselTab] = useState("Featured");
-  const [cartItems, setCartItems] = useState(mockCartItems);
   const [isLoading, setIsLoading] = useState(false);
 
   const handleCheckout = async () => {
@@ -227,13 +196,11 @@ export default function HomeScreen() {
   };
 
   const handleQuantityChange = (itemId, change) => {
-    setCartItems((prevItems) =>
-      prevItems.map((item) =>
-        item.id === itemId
-          ? { ...item, quantity: Math.max(1, item.quantity + change) }
-          : item,
-      ),
-    );
+    updateCartQuantity(itemId, change);
+  };
+
+  const handleRemoveItem = (itemId) => {
+    removeFromCart(itemId);
   };
 
   const listingGames = useMemo(() => allGames.slice(0, 6), []);
@@ -256,9 +223,9 @@ export default function HomeScreen() {
 
   const handleGamePress = useCallback(
     (gameId) => {
-      router.push({ pathname: "/game-description", params: { gameId } });
+      router.push({ pathname: "/game-description", params: { gameId, role } });
     },
-    [router],
+    [role, router],
   );
 
   const renderGameItem = useCallback(
@@ -326,6 +293,7 @@ export default function HomeScreen() {
         items={cartItems}
         onCheckout={handleCheckout}
         onQuantityChange={handleQuantityChange}
+        onRemoveItem={handleRemoveItem}
         isLoading={isLoading}
       />
       {/* Success Modal */}

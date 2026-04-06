@@ -29,7 +29,6 @@ export default function RootLayout() {
       >
         <Stack.Screen name="login" />
         <Stack.Screen name="signup" />
-        <Stack.Screen name="google-login" />
         <Stack.Screen name="home" />
         <Stack.Screen name="library" />
         <Stack.Screen name="game-description" />
@@ -38,6 +37,7 @@ export default function RootLayout() {
         <Stack.Screen name="help" />
         <Stack.Screen name="profile" />
         <Stack.Screen name="creator" />
+        <Stack.Screen name="creator/profile" />
         <Stack.Screen name="analytics" />
         <Stack.Screen name="creator/new-listing/step1" />
         <Stack.Screen name="creator/new-listing/step2" />

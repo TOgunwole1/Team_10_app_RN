@@ -95,6 +95,7 @@ export default function CartScreen() {
         items={items}
         onCheckout={handleCheckout}
         onQuantityChange={handleQuantityChange}
+        onRemoveItem={handleRemoveItem}
         isLoading={isLoading}
       />
 

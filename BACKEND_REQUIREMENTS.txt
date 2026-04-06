@@ -4,7 +4,7 @@
 ================================================================================
 
 Last Updated: April 6, 2026
-Current Status: Frontend MVP with Navigation, Google OAuth, Cart, Game Library, Favorites, Game Description, Profile Modal
+Current Status: Frontend MVP with Navigation, Backend-Managed Auth, Cart, Game Library, Favorites, Game Description, Customer Profile, Creator Profile, Demo-as-$0 Trial in Cart, Item Removal (X)
 
 ================================================================================
 GAME CATALOG & FOLDER NAMING REFERENCE
@@ -49,9 +49,7 @@ FILE LOCATIONS WHERE GAME NAMES APPEAR:
 1. AUTHENTICATION & AUTHORIZATION
 ================================================================================
 
-1.1 Google OAuth Integration
-  ✓ FRONTEND COMPLETE: Google OAuth with role selection (Admin, Creator, Customer)
-  
+1.1 Backend-Managed OAuth / External Auth Provider Integration
   BACKEND NEEDED:
   - Handle Google OAuth token exchange
   - Validate access tokens from Google
@@ -60,10 +58,17 @@ FILE LOCATIONS WHERE GAME NAMES APPEAR:
   - Generate app-specific JWT tokens for session management
   - Implement token refresh logic
   - Handle logout (token invalidation)
+  - Store Google OAuth credentials securely on the backend:
+    • Google Web Client ID
+    • Google Android Client ID
+    • Google iOS Client ID
+    • Google OAuth Client Secret
+    • Google redirect URI / callback URL
+  - Frontend should only send provider-issued tokens; secrets stay backend-only
 
   Endpoints:
   POST /auth/google
-    Request: { googleToken, role }
+    Request: { externalToken, role }
     Response: { userId, jwt, refreshToken, role, email, name }
 
   POST /auth/refresh
@@ -75,7 +80,7 @@ FILE LOCATIONS WHERE GAME NAMES APPEAR:
     Response: { success }
 
 1.2 Username/Password Registration (SRA REQUIREMENT - NEW)
-  [From SRA: Users required to register with username/password, not just Google OAuth]
+  [From SRA: Users required to register with username/password]
   
   BACKEND NEEDED:
   - User registration endpoint with data collection:
@@ -187,7 +192,7 @@ FILE LOCATIONS WHERE GAME NAMES APPEAR:
     • Gender (optional)
     • Username (unique, for username/password auth)
     • Password hash (for username/password auth)
-    • Google OAuth ID (for Google auth)
+    • External OAuth ID (if backend auth providers are enabled)
     • Role (admin, creator, customer)
     • Profile picture URL
     • Bio (for creators)
@@ -315,12 +320,18 @@ FILE LOCATIONS WHERE GAME NAMES APPEAR:
 
 4.1 Shopping Cart
   Frontend: CartScreen (complete with UI)
+  Frontend Behavior (April 2026 updates):
+  - Cart item quantity controls are vertical (+ on top, - on bottom)
+  - Each cart row has an X remove button for item deletion
+  - Demo trial entries are added to cart as standalone $0.00 items
+    with short-version labeling and can checkout together with paid games
   
   BACKEND NEEDED:
   - Cart data model:
     • Cart ID
     • User ID
-    • Items list (game ID, quantity)
+    • Items list (game ID, quantity, itemType: full|demo)
+    • Demo metadata (isDemo, trialDuration, accessScope)
     • Timestamps (created, updated, abandoned)
 
   Endpoints:
@@ -328,18 +339,28 @@ FILE LOCATIONS WHERE GAME NAMES APPEAR:
     Response: { cartId, items: [ { gameId, quantity, price, discount } ], total }
 
   POST /carts/:userId/items
-    Request: { gameId, quantity }
+    Request: { gameId, quantity, itemType }
+
+  POST /carts/:userId/items/demo
+    Request: { gameId }
+    Response: { cartItemId, title: "<Game> (Demo - Short Version)", price: 0.00 }
 
   PATCH /carts/:userId/items/:gameId
     Request: { quantity }
 
   DELETE /carts/:userId/items/:gameId
+    Purpose: Remove a cart item when user taps X on cart row
 
   DELETE /carts/:userId (clear cart)
 
   POST /carts/:userId/checkout
     Request: { paymentMethodId }
-    Response: { orderId, status }
+    Response: { orderId, status, includesDemoItems }
+
+  Checkout Rules:
+  - Mixed carts are allowed (paid full games + $0 demo items)
+  - Demo items should be fulfilled as trial entitlements, not full ownership
+  - Paid items should follow normal order/license fulfillment
 
 4.2 Orders & Order History
   BACKEND NEEDED:
@@ -1159,7 +1180,7 @@ in the SRA and added/updated in this backend specification:
   [ADDED] Role switching capability (users can be both Customer and Creator)
   [ADDED] Admin password key authentication (separate from user passwords)
   [ADDED] Mock payment wallet (not accessing real bank accounts)
-  [IMPLEMENTED] Login with username/password (SRA primary, Google OAuth secondary)
+  [IMPLEMENTED] Login with username/password (SRA primary)
 
 ITEMS FULLY COVERED:
   ✅ User registration with detailed data collection
@@ -1188,7 +1209,7 @@ NOTES:
 ================================================================================
 
 Phase 1 (MVP - Current):
-  ✓ Google OAuth frontend
+  [REMOVED] Google OAuth frontend is not implemented in the client; auth is backend-owned
   ✓ Shopping cart UI
   ✓ Help center UI
   □ Basic authentication backend
@@ -1218,12 +1239,15 @@ Phase 4 (Scale):
 ================================================================================
 
 DATABASE_URL=postgresql://user:pass@localhost:5432/igm
-GOOGLE_CLIENT_ID=your_google_client_id
-GOOGLE_CLIENT_SECRET=your_google_client_secret
 JWT_SECRET=your_jwt_secret
 JWT_REFRESH_SECRET=your_jwt_refresh_secret
 PASSWORD_RESET_TOKEN_SECRET=your_password_reset_secret
 EMAIL_CONFIRMATION_TOKEN_SECRET=your_email_confirmation_secret
+GOOGLE_WEB_CLIENT_ID=your_google_web_client_id
+GOOGLE_ANDROID_CLIENT_ID=your_google_android_client_id
+GOOGLE_IOS_CLIENT_ID=your_google_ios_client_id
+GOOGLE_CLIENT_SECRET=your_google_client_secret
+GOOGLE_REDIRECT_URI=your_google_redirect_uri
 STRIPE_SECRET_KEY=your_stripe_secret
 STRIPE_PUBLISHABLE_KEY=your_stripe_public
 GEMINI_API_KEY=your_gemini_key
@@ -1275,6 +1299,91 @@ Email (SRA REQUIRED):
 Monitoring:
   - Sentry for error tracking
   - DataDog or New Relic for performance
+
+================================================================================
+15. FRONTEND COMPONENT COVERAGE MAP (PROJECT SCAN)
+================================================================================
+
+This section lists the reusable UI components and screen shells found in the
+project that do not require new standalone backend endpoints. They are included
+here so the backend spec fully accounts for the actual frontend implementation.
+
+15.1 App Shell & Navigation
+  Frontend Components:
+  - app/_layout.jsx (route stack)
+  - app/index.jsx, app/login.jsx, app/signup.jsx, app/home.jsx, app/profile.jsx
+  - app/library.jsx, app/game-description.jsx, app/cart.jsx, app/checkout.jsx
+  - app/help.jsx, app/analytics.jsx, app/creator.jsx
+  - app/creator/profile.jsx and app/creator/new-listing/step1-4.jsx
+  - BottomNav() in src/components/BottomNav.jsx
+  - Header() in src/components/Header.jsx
+  - Logo() in src/components/Logo.jsx
+
+  Backend Touchpoints:
+  - Route wrappers are frontend-only and rely on the auth, profile, cart,
+    creator, and help endpoints already documented in sections 1, 4, 6, 7, 8.
+  - Bottom navigation uses role-aware routing, but no additional API endpoints.
+
+15.2 Auth UI Components
+  Frontend Components:
+  - LoginScreen() and SignupScreen() in src/screens/auth/
+  - InputField() in src/components/auth/InputField.jsx
+  - GradientButton() in src/components/auth/GradientButton.jsx
+
+  Backend Touchpoints:
+  - These components are presentation-only and map to the auth endpoints in
+    section 1 (register, login, Google OAuth, password recovery, email confirm).
+
+15.3 Marketplace Browse & Discovery UI
+  Frontend Components:
+  - HomeScreen() in src/screens/HomeScreen.jsx
+  - GameofTheWeekBanner(), ListHeader(), SearchBar(), CarouselTabs()
+  - FeaturedSection(), CategoryScroll(), GameCard()
+  - GameDescriptionScreen() in src/screens/GameDescriptionScreen.jsx
+
+  Backend Touchpoints:
+  - Covered by sections 6 and 8 (featured games, search/filtering, game details,
+    reviews, recommendations, favorites, wishlists, and library).
+
+15.4 Cart, Checkout, and Notifications UI
+  Frontend Components:
+  - CartModal() in src/components/CartModal.jsx
+  - SuccessModal() in src/components/SuccessModal.jsx
+  - SuccessNotification() in src/components/SuccessNotification.jsx
+  - CheckoutScreen() in src/screens/customer/CheckoutScreen.jsx
+
+  Backend Touchpoints:
+  - Cart item CRUD, checkout, payment, order history, and confirmation emails are
+    already documented in sections 4 and 5.
+  - The cart modal X remove button and quantity controls are UI behaviors that
+    map to existing cart item delete/update endpoints.
+
+15.5 Creator Flow UI
+  Frontend Components:
+  - CreatorScreen() in src/screens/creator/CreatorScreen.jsx
+  - CreatorProfileScreen() in src/screens/creator/CreatorProfileScreen.jsx
+  - StepHeader() in src/components/newListing/StepHeader.jsx
+  - src/screens/creator/newListingStyles.js
+
+  Backend Touchpoints:
+  - Uses creator listing, creator profile, analytics, media upload, payout, and
+    publish/delist endpoints already documented in sections 3 and 8.6.
+  - Creator live listings and profile metrics are backed by creator games,
+    analytics, and profile endpoints.
+
+15.6 Help & Support UI
+  Frontend Components:
+  - HelpScreen() in src/screens/customer/HelpScreen.jsx
+  - AIHelperChat() in src/screens/customer/AIHelperChat.jsx
+
+  Backend Touchpoints:
+  - Covered by help/AI chatbot, support tickets, FAQ, and email alert sections.
+
+15.7 Reusable UI Notes
+  - These UI components are intentionally backend-light; they mostly render data,
+    manage local state, or call endpoints already specified elsewhere.
+  - No additional backend API surface is required unless new data fields are added
+    to the screens they render.
 
 ================================================================================
 END OF DOCUMENT

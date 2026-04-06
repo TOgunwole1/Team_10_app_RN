@@ -1,155 +1,205 @@
 import { Ionicons, MaterialIcons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
-import { memo, useState } from "react";
+import { memo } from "react";
 import {
-  FlatList,
-  Pressable,
-  SafeAreaView,
-  StyleSheet,
-  Text,
-  View,
+    Pressable,
+    SafeAreaView,
+    ScrollView,
+    StyleSheet,
+    Text,
+    View,
 } from "react-native";
 import BottomNav from "../src/components/BottomNav";
 
-const mockUserData = {
-  id: "user_1",
+const mockUser = {
   username: "PixelMaster",
-  subtitle: "Passionate gamer and game creator 🎮",
+  subtitle: "Curating great games one session at a time",
   email: "pixelmaster@email.com",
   location: "San Francisco, CA",
   joinedDate: "March 2020",
   profileImage: require("../assets/images/1fb0d10ea9472f892528ed4602837e27.jpg"),
-  favoriteGames: [
-    {
-      id: "game_1",
-      title: "Epic Adventure\nQuest",
-      image:
-        "https://images.unsplash.com/photo-1579546929662-711aa06e148f?auto=format&fit=crop&w=150&q=80",
-    },
-    {
-      id: "game_2",
-      title: "Cyber Racing\n2077",
-      image:
-        "https://images.unsplash.com/photo-1552820728-8ac41f1ce891?auto=format&fit=crop&w=150&q=80",
-    },
-  ],
 };
 
-function GameCard({ game }) {
+const favoriteGames = [
+  {
+    id: "game_1",
+    title: "Epic Adventure Quest",
+    category: "RPG",
+    image:
+      "https://images.unsplash.com/photo-1579546929662-711aa06e148f?auto=format&fit=crop&w=320&q=80",
+  },
+  {
+    id: "game_2",
+    title: "Cyber Racing 2077",
+    category: "Action",
+    image:
+      "https://images.unsplash.com/photo-1552820728-8ac41f1ce891?auto=format&fit=crop&w=320&q=80",
+  },
+  {
+    id: "game_3",
+    title: "Mosslight",
+    category: "Platformer",
+    image:
+      "https://images.unsplash.com/photo-1603481546579-65d935ba9cdd?auto=format&fit=crop&w=320&q=80",
+  },
+];
+
+const ownedGames = [
+  {
+    id: "owned_1",
+    title: "Ghost Of Tsushima",
+    category: "Action",
+    image:
+      "https://images.unsplash.com/photo-1538481143235-5d630892d4b6?auto=format&fit=crop&w=320&q=80",
+  },
+  {
+    id: "owned_2",
+    title: "Sea of Sparks",
+    category: "RPG",
+    image:
+      "https://images.unsplash.com/photo-1605899435973-ca2d1a8861cf?auto=format&fit=crop&w=320&q=80",
+  },
+  {
+    id: "owned_3",
+    title: "Night Echoes",
+    category: "Narrative",
+    image:
+      "https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=320&q=80",
+  },
+];
+
+function GameCard({ game, showOwnedBadge = false }) {
   return (
     <View style={styles.gameCard}>
-      <View style={styles.gameImageWithIcon}>
-        <Image
-          source={game.image}
-          style={styles.gameImage}
-          contentFit="cover"
-        />
-        <View style={styles.gameIcon}>
-          <MaterialIcons name="sports-esports" size={24} color="#1d61e7" />
+      <Image source={game.image} style={styles.gameImage} contentFit="cover" />
+      <LinearGradient
+        colors={["transparent", "rgba(9,12,24,0.82)"]}
+        style={StyleSheet.absoluteFillObject}
+      />
+      {showOwnedBadge ? (
+        <View style={styles.ownedBadge}>
+          <Text style={styles.ownedBadgeText}>OWNED</Text>
         </View>
-      </View>
-      <Text style={styles.gameTitle}>{game.title}</Text>
-      <View style={styles.gameActionButton}>
-        <Ionicons name="add" size={20} color="#fff" />
+      ) : null}
+      <View style={styles.gameInfoWrap}>
+        <View style={styles.gameCategoryPill}>
+          <Text style={styles.gameCategoryText}>{game.category}</Text>
+        </View>
+        <Text style={styles.gameTitle} numberOfLines={1}>
+          {game.title}
+        </Text>
       </View>
     </View>
   );
 }
 
-function ProfileScreenContent({ userData = mockUserData }) {
-  const [user] = useState(userData);
+function ProfileScreenContent() {
+  const user = mockUser;
 
   return (
-    <View style={styles.contentContainer}>
-      <FlatList
-        data={user.favoriteGames}
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-        ListHeaderComponent={
-          <>
-            {/* Header */}
-            <View style={styles.header} />
+    <ScrollView
+      contentContainerStyle={styles.scrollContent}
+      showsVerticalScrollIndicator={false}
+    >
+      <View style={styles.headerRow}>
+        <Text style={styles.headerTitle}>Customer Profile</Text>
+        <View style={styles.rolePill}>
+          <Ionicons name="person" size={14} color="#dfe7ff" />
+          <Text style={styles.rolePillText}>CUSTOMER</Text>
+        </View>
+      </View>
 
-            {/* Profile Card with Gradient Background */}
-            <LinearGradient
-              colors={["#5b7cff", "#c962ff"]}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={styles.profileCardBg}
-            >
-              <View style={styles.profileImageSection}>
-                <Image
-                  source={user.profileImage}
-                  style={styles.profileImage}
-                  contentFit="cover"
-                />
-              </View>
-            </LinearGradient>
+      <View style={styles.profileCard}>
+        <Image
+          source={user.profileImage}
+          style={styles.profileImage}
+          contentFit="cover"
+        />
+        <Text style={styles.username}>{user.username}</Text>
+        <Text style={styles.subtitle}>{user.subtitle}</Text>
 
-            {/* User Info */}
-            <View style={styles.userInfoSection}>
-              <View style={styles.userNameRow}>
-                <Text style={styles.username}>{user.username}</Text>
-                <View style={styles.userBadge}>
-                  <Text style={styles.userBadgeText}>USER</Text>
-                </View>
-              </View>
+        <View style={styles.contactCard}>
+          <View style={styles.contactRow}>
+            <MaterialIcons name="email" size={15} color="#a9bde8" />
+            <Text style={styles.contactText}>{user.email}</Text>
+          </View>
+          <View style={styles.contactRow}>
+            <MaterialIcons name="location-on" size={15} color="#a9bde8" />
+            <Text style={styles.contactText}>{user.location}</Text>
+          </View>
+          <View style={styles.contactRow}>
+            <MaterialIcons name="calendar-today" size={14} color="#a9bde8" />
+            <Text style={styles.contactText}>Joined {user.joinedDate}</Text>
+          </View>
+        </View>
 
-              <Text style={styles.subtitle}>{user.subtitle}</Text>
+        <View style={styles.metricsRow}>
+          <View style={styles.metricItem}>
+            <Text style={styles.metricValue}>24</Text>
+            <Text style={styles.metricLabel}>Owned</Text>
+          </View>
+          <View style={styles.metricItem}>
+            <Text style={styles.metricValue}>7</Text>
+            <Text style={styles.metricLabel}>Wishlist</Text>
+          </View>
+          <View style={styles.metricItem}>
+            <Text style={styles.metricValue}>142h</Text>
+            <Text style={styles.metricLabel}>Playtime</Text>
+          </View>
+        </View>
 
-              {/* Contact Info */}
-              <View style={styles.contactInfo}>
-                <View style={styles.contactItem}>
-                  <MaterialIcons name="email" size={16} color="#9eb1d6" />
-                  <Text style={styles.contactText}>{user.email}</Text>
-                </View>
-                <View style={styles.contactItem}>
-                  <MaterialIcons name="location-on" size={16} color="#9eb1d6" />
-                  <Text style={styles.contactText}>{user.location}</Text>
-                </View>
-                <View style={styles.contactItem}>
-                  <MaterialIcons
-                    name="calendar-today"
-                    size={16}
-                    color="#9eb1d6"
-                  />
-                  <Text style={styles.contactText}>
-                    Joined {user.joinedDate}
-                  </Text>
-                </View>
-              </View>
+        <Pressable style={styles.actionButton}>
+          <MaterialIcons name="edit" size={18} color="#f6f8ff" />
+          <Text style={styles.actionText}>Edit Profile</Text>
+        </Pressable>
+      </View>
 
-              {/* Edit Profile Button */}
-              <Pressable style={styles.editButton}>
-                <MaterialIcons name="edit" size={18} color="#f6f7fb" />
-                <Text style={styles.editButtonText}>Edit Profile</Text>
-              </Pressable>
+      <View style={styles.sectionHeader}>
+        <Text style={styles.sectionTitle}>Favorite Games</Text>
+        <Pressable>
+          <Text style={styles.viewAllLink}>View All</Text>
+        </Pressable>
+      </View>
 
-              {/* Favorite Games Header */}
-              <View style={styles.sectionHeader}>
-                <Text style={styles.sectionTitle}>Favorite Games</Text>
-                <Pressable>
-                  <Text style={styles.viewAllLink}>View All</Text>
-                </Pressable>
-              </View>
-            </View>
-          </>
-        }
-        renderItem={({ item }) => <GameCard game={item} />}
-        keyExtractor={(item) => item.id}
-        numColumns={2}
-        columnWrapperStyle={styles.gameGrid}
-      />
-    </View>
+      <View style={styles.gamesGrid}>
+        {favoriteGames.map((item) => (
+          <GameCard key={item.id} game={item} />
+        ))}
+      </View>
+
+      <View style={styles.sectionHeaderSecondary}>
+        <Text style={styles.sectionTitle}>Owned Games</Text>
+        <Pressable>
+          <Text style={styles.viewAllLink}>View All</Text>
+        </Pressable>
+      </View>
+
+      <View style={styles.gamesGrid}>
+        {ownedGames.map((item) => (
+          <GameCard key={item.id} game={item} showOwnedBadge />
+        ))}
+      </View>
+    </ScrollView>
   );
 }
 
 function ProfileScreen() {
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.backgroundLayer} />
-      <ProfileScreenContent />
+      <View style={styles.backgroundLayer} pointerEvents="none">
+        <LinearGradient
+          colors={["#0b101f", "#0d1126"]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={StyleSheet.absoluteFillObject}
+        />
+      </View>
+
+      <View style={styles.contentContainer}>
+        <ProfileScreenContent />
+      </View>
+
       <BottomNav activeTab="user" role="customer" />
     </SafeAreaView>
   );
@@ -164,206 +214,205 @@ const styles = StyleSheet.create({
     backgroundColor: "#0d1120",
   },
   backgroundLayer: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: "#0d1120",
+    ...StyleSheet.absoluteFillObject,
   },
   contentContainer: {
     flex: 1,
+    paddingHorizontal: 18,
+    paddingTop: 14,
   },
   scrollContent: {
-    paddingBottom: 100,
+    paddingBottom: 118,
   },
-  header: {
+  headerRow: {
     flexDirection: "row",
+    alignItems: "center",
     justifyContent: "space-between",
-    alignItems: "center",
-    paddingHorizontal: 20,
-    paddingTop: 16,
-    paddingBottom: 20,
-  },
-  headerButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    backgroundColor: "rgba(255, 255, 255, 0.08)",
-    justifyContent: "center",
-    alignItems: "center",
+    marginBottom: 14,
   },
   headerTitle: {
-    fontSize: 18,
-    fontWeight: "600",
-    color: "#f6f7fb",
+    color: "#f6f8ff",
+    fontSize: 22,
+    fontWeight: "800",
   },
-  profileCardBg: {
-    marginHorizontal: 20,
-    borderRadius: 20,
-    padding: 24,
-    marginBottom: 24,
-    minHeight: 240,
-    justifyContent: "center",
+  rolePill: {
+    flexDirection: "row",
     alignItems: "center",
+    gap: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 999,
+    backgroundColor: "rgba(223, 231, 255, 0.12)",
+    borderWidth: 1,
+    borderColor: "rgba(223, 231, 255, 0.25)",
   },
-  profileImageSection: {
+  rolePillText: {
+    color: "#dfe7ff",
+    fontSize: 11,
+    fontWeight: "700",
+    letterSpacing: 0.4,
+  },
+  profileCard: {
+    backgroundColor: "rgba(255, 255, 255, 0.06)",
+    borderRadius: 22,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.1)",
     alignItems: "center",
-    justifyContent: "center",
+    marginBottom: 18,
   },
   profileImage: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
+    width: 98,
+    height: 98,
+    borderRadius: 49,
+    marginBottom: 12,
     borderWidth: 2,
-    borderColor: "rgba(255, 255, 255, 0.3)",
-  },
-  gameControllerBadge: {
-    position: "absolute",
-    bottom: -12,
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: "#0d1120",
-    justifyContent: "center",
-    alignItems: "center",
-    borderWidth: 2,
-    borderColor: "#0d1120",
-  },
-  actionButtons: {
-    flexDirection: "row",
-    gap: 12,
-    justifyContent: "center",
-  },
-  actionButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
-    backgroundColor: "#0d1120",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  userInfoSection: {
-    paddingHorizontal: 20,
-  },
-  userNameRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    marginBottom: 8,
+    borderColor: "rgba(255, 255, 255, 0.24)",
   },
   username: {
-    fontSize: 28,
-    fontWeight: "700",
-    color: "#f6f7fb",
-  },
-  userBadge: {
-    backgroundColor: "#ffa500",
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 6,
-  },
-  userBadgeText: {
-    fontSize: 12,
-    fontWeight: "700",
-    color: "#fff",
+    color: "#f6f8ff",
+    fontSize: 21,
+    fontWeight: "800",
   },
   subtitle: {
-    fontSize: 14,
-    color: "#9eb1d6",
-    marginBottom: 16,
+    color: "#cbd4f1",
+    marginTop: 6,
+    marginBottom: 14,
+    fontSize: 13,
+    textAlign: "center",
   },
-  contactInfo: {
-    gap: 12,
-    marginBottom: 20,
+  contactCard: {
+    width: "100%",
+    backgroundColor: "rgba(29, 97, 231, 0.12)",
+    borderRadius: 12,
+    padding: 10,
+    gap: 8,
+    marginBottom: 12,
   },
-  contactItem: {
+  contactRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 10,
+    gap: 8,
   },
   contactText: {
-    fontSize: 13,
-    color: "#9eb1d6",
+    color: "#dce6ff",
+    fontSize: 12,
   },
-  editButton: {
+  metricsRow: {
+    width: "100%",
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginBottom: 14,
+    gap: 8,
+  },
+  metricItem: {
+    flex: 1,
+    backgroundColor: "rgba(255, 255, 255, 0.06)",
+    borderRadius: 12,
+    paddingVertical: 10,
+    paddingHorizontal: 8,
+    alignItems: "center",
+  },
+  metricValue: {
+    color: "#f6f8ff",
+    fontSize: 15,
+    fontWeight: "800",
+    marginBottom: 4,
+  },
+  metricLabel: {
+    color: "#9db1db",
+    fontSize: 11,
+    textAlign: "center",
+  },
+  actionButton: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "rgba(255, 255, 255, 0.08)",
-    borderRadius: 12,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
     gap: 8,
-    marginBottom: 32,
+    backgroundColor: "#1d61e7",
+    borderRadius: 12,
+    paddingVertical: 11,
+    paddingHorizontal: 14,
   },
-  editButtonText: {
+  actionText: {
+    color: "#f6f8ff",
     fontSize: 14,
-    fontWeight: "600",
-    color: "#f6f7fb",
+    fontWeight: "700",
   },
   sectionHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 16,
+    marginBottom: 12,
+  },
+  sectionHeaderSecondary: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginTop: 18,
+    marginBottom: 12,
   },
   sectionTitle: {
-    fontSize: 16,
-    fontWeight: "700",
+    fontSize: 18,
+    fontWeight: "800",
     color: "#f6f7fb",
   },
   viewAllLink: {
-    fontSize: 14,
-    color: "#1d61e7",
-    fontWeight: "600",
+    fontSize: 13,
+    color: "#8eb4ff",
+    fontWeight: "700",
   },
-  gameGrid: {
-    paddingHorizontal: 20,
+  gamesGrid: {
     gap: 12,
-    marginBottom: 16,
   },
   gameCard: {
-    flex: 1,
-    alignItems: "center",
-  },
-  gameImageWithIcon: {
-    width: "100%",
-    height: 120,
-    borderRadius: 12,
+    height: 112,
+    borderRadius: 14,
     overflow: "hidden",
-    marginBottom: 12,
-    position: "relative",
-    backgroundColor: "rgba(255, 255, 255, 0.05)",
+    backgroundColor: "rgba(255, 255, 255, 0.04)",
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.08)",
+    justifyContent: "flex-end",
+    padding: 10,
+  },
+  ownedBadge: {
+    position: "absolute",
+    top: 10,
+    right: 10,
+    backgroundColor: "rgba(48, 209, 140, 0.22)",
+    borderColor: "rgba(48, 209, 140, 0.65)",
+    borderWidth: 1,
+    borderRadius: 999,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    zIndex: 2,
+  },
+  ownedBadgeText: {
+    color: "#72f1bc",
+    fontSize: 10,
+    fontWeight: "800",
+    letterSpacing: 0.3,
   },
   gameImage: {
-    width: "100%",
-    height: "100%",
+    ...StyleSheet.absoluteFillObject,
   },
-  gameIcon: {
-    position: "absolute",
-    top: 8,
-    right: 8,
-    width: 32,
-    height: 32,
+  gameInfoWrap: {
+    gap: 4,
+  },
+  gameCategoryPill: {
+    alignSelf: "flex-start",
+    backgroundColor: "rgba(255, 255, 255, 0.18)",
     borderRadius: 8,
-    backgroundColor: "#0d1120",
-    justifyContent: "center",
-    alignItems: "center",
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+  },
+  gameCategoryText: {
+    color: "#e5eeff",
+    fontSize: 10,
+    fontWeight: "700",
   },
   gameTitle: {
-    fontSize: 13,
-    fontWeight: "600",
     color: "#f6f7fb",
-    textAlign: "center",
-    marginBottom: 8,
-  },
-  gameActionButton: {
-    width: "100%",
-    height: 36,
-    borderRadius: 8,
-    backgroundColor: "#1d61e7",
-    justifyContent: "center",
-    alignItems: "center",
+    fontSize: 14,
+    fontWeight: "700",
   },
 });

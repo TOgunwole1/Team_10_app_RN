@@ -139,7 +139,13 @@ Game Description Screen Components
   Main game detail view with hero image, reviews, screenshots, and actions.
 
 - handleAddToCart() inside GameDescriptionScreen
-  Adds game to cart via CartContext, shows success notification.
+  Adds full game item to cart via CartContext (paid item flow).
+
+- handleTryIt() inside GameDescriptionScreen
+  Adds demo entry as a $0.00 cart item (`<Game> (Demo - Short Version)`) and starts trailer/demo preview when available.
+
+- actionMessage state in GameDescriptionScreen
+  Shows short-lived feedback for cart/demo actions.
 
 - handleToggleFavorite() inside GameDescriptionScreen
   Toggles isFavorite state for the current game.
@@ -195,3 +201,30 @@ AI Helper Chat
 
 - handleQuick(item) inside AIHelperChat
   Adds a pre-canned Q&A pair from quick answers to the chat thread.
+
+
+Cart & Checkout Flow
+--------------------
+- CartProvider() in src/context/CartContext.jsx
+  Global cart and cart-modal state provider used across customer flows.
+
+- addToCart() inside CartProvider
+  Adds new item or increments quantity when same item already exists.
+
+- updateCartQuantity() inside CartProvider
+  Updates quantity with floor of 1.
+
+- removeFromCart() inside CartProvider
+  Removes a cart item by id (used by X remove button in cart UI).
+
+- clearCart() inside CartProvider
+  Empties cart after order completion or reset actions.
+
+- CartModal() in src/components/CartModal.jsx
+  Shared cart bottom-sheet modal rendering cart rows, totals, quantity controls, checkout action, and row-level X removal.
+
+- onRemoveItem callback in CartModal
+  Triggered from row X button to remove selected item from cart state.
+
+- handleQuantityChange() in src/screens/HomeScreen.jsx
+  Connects cart row +/- controls to CartContext quantity updates.

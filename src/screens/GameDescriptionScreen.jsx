@@ -1,16 +1,17 @@
 import { Ionicons, MaterialIcons } from "@expo/vector-icons";
+import { Video } from "expo-av";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { memo, useCallback, useContext, useState } from "react";
+import { memo, useCallback, useContext, useEffect, useState } from "react";
 import {
-    FlatList,
-    Pressable,
-    SafeAreaView,
-    ScrollView,
-    StyleSheet,
-    Text,
-    View,
+  FlatList,
+  Pressable,
+  SafeAreaView,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
 } from "react-native";
 import { CartContext } from "../context/CartContext";
 import { allGames, featuredGames } from "../data/mockData";
@@ -156,15 +157,52 @@ function ScreenshotThumbnail({ image, onPress }) {
 function GameDescriptionScreen() {
   const params = useLocalSearchParams();
   const router = useRouter();
-  const { addToCart, showNotification } = useContext(CartContext);
+  const { addToCart } = useContext(CartContext);
 
   const gameId = Array.isArray(params.gameId)
     ? params.gameId[0]
     : params.gameId;
+  const role = Array.isArray(params.role) ? params.role[0] : params.role;
+  const normalizedRole = String(role || "").toLowerCase();
   const game = getGameDetails(gameId);
+  const trailerUri = game?.trailerUrl;
 
   const [selectedScreenshot, setSelectedScreenshot] = useState(0);
   const [isFavorite, setIsFavorite] = useState(false);
+  const [isShowingVideo, setIsShowingVideo] = useState(false);
+  const [actionMessage, setActionMessage] = useState("");
+
+  useEffect(() => {
+    if (!actionMessage) return;
+
+    const timer = setTimeout(() => {
+      setActionMessage("");
+    }, 2200);
+
+    return () => clearTimeout(timer);
+  }, [actionMessage]);
+
+  // Auto-transition between image (6.5s) and video (8s)
+  useEffect(() => {
+    if (!trailerUri) {
+      setIsShowingVideo(false);
+      return;
+    }
+
+    let timer;
+    if (!isShowingVideo) {
+      // Show image for 6.5 seconds then switch to video
+      timer = setTimeout(() => {
+        setIsShowingVideo(true);
+      }, 6500);
+    } else {
+      // Show video for 8 seconds then switch back to image
+      timer = setTimeout(() => {
+        setIsShowingVideo(false);
+      }, 8000);
+    }
+    return () => clearTimeout(timer);
+  }, [isShowingVideo, trailerUri]);
 
   const handleAddToCart = useCallback(() => {
     if (game) {
@@ -175,9 +213,28 @@ function GameDescriptionScreen() {
         image: game.image,
         platform: game.platform,
       });
-      showNotification(`${game.title} added to cart!`);
+      setActionMessage(`${game.title} added to cart.`);
     }
-  }, [game, addToCart, showNotification]);
+  }, [game, addToCart]);
+
+  const handleTryIt = useCallback(() => {
+    if (!game) return;
+
+    addToCart({
+      id: `${game.id}-demo`,
+      title: `${game.title} (Demo - Short Version)`,
+      price: 0,
+      image: game.image,
+      platform: "Demo",
+      discountPercent: 0,
+    });
+
+    if (trailerUri) {
+      setIsShowingVideo(true);
+    }
+
+    setActionMessage(`$0.00 demo added: ${game.title} short version.`);
+  }, [game, addToCart, trailerUri]);
 
   const handleToggleFavorite = useCallback(() => {
     setIsFavorite((prev) => !prev);
@@ -223,14 +280,28 @@ function GameDescriptionScreen() {
           </Pressable>
         </View>
 
-        {/* Hero Image with Gradient Overlay */}
+        {/* Hero Image/Trailer with Gradient Overlay */}
         <View style={styles.heroContainer}>
-          <Image
-            source={game.image}
-            style={styles.heroImage}
-            contentFit="cover"
-            cachePolicy="memory-disk"
-          />
+          {!isShowingVideo || !trailerUri ? (
+            <Image
+              source={game.image}
+              style={styles.heroImage}
+              contentFit="cover"
+              cachePolicy="memory-disk"
+            />
+          ) : (
+            <Video
+              source={{ uri: trailerUri }}
+              style={styles.heroImage}
+              resizeMode="cover"
+              shouldPlay
+              isLooping={false}
+              onError={(error) => {
+                console.log("Video error:", error);
+                setIsShowingVideo(false);
+              }}
+            />
+          )}
           <LinearGradient
             colors={[
               "transparent",
@@ -320,24 +391,46 @@ function GameDescriptionScreen() {
           ))}
         </View>
 
-        {/* Add to Cart Button */}
-        <Pressable
-          style={styles.addToCartButton}
-          onPress={handleAddToCart}
-          android_ripple={{ color: "rgba(255, 255, 255, 0.1)" }}
-        >
-          <LinearGradient
-            colors={["#1d61e7", "#0d4ed8"]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 0 }}
-            style={styles.addToCartGradient}
-          >
-            <Ionicons name="add-circle" size={20} color="#fff" />
-            <Text style={styles.addToCartText}>Add to Cart</Text>
-          </LinearGradient>
-        </Pressable>
+        {/* Add to Cart Button - Only for customers */}
+        {normalizedRole !== "creator" && (
+          <>
+            <View style={styles.actionButtonsRow}>
+              <Pressable
+                style={styles.addToCartButton}
+                onPress={handleAddToCart}
+                android_ripple={{ color: "rgba(255, 255, 255, 0.1)" }}
+              >
+                <LinearGradient
+                  colors={["#1d61e7", "#0d4ed8"]}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 0 }}
+                  style={styles.addToCartGradient}
+                >
+                  <Ionicons name="add-circle" size={20} color="#fff" />
+                  <Text style={styles.addToCartText}>Add to Cart</Text>
+                </LinearGradient>
+              </Pressable>
 
-        <View style={{ height: 100 }} />
+              <Pressable
+                style={styles.tryButton}
+                onPress={handleTryIt}
+                android_ripple={{ color: "rgba(255, 255, 255, 0.08)" }}
+              >
+                <Ionicons
+                  name="play-circle-outline"
+                  size={20}
+                  color="#f6f7fb"
+                />
+                <Text style={styles.tryButtonText}>Try it</Text>
+              </Pressable>
+            </View>
+            {!!actionMessage && (
+              <Text style={styles.actionMessageText}>{actionMessage}</Text>
+            )}
+            <View style={{ height: 100 }} />
+          </>
+        )}
+        {normalizedRole === "creator" && <View style={{ height: 100 }} />}
       </ScrollView>
     </SafeAreaView>
   );
@@ -566,10 +659,16 @@ const styles = StyleSheet.create({
     lineHeight: 19,
   },
   addToCartButton: {
-    marginHorizontal: 20,
+    flex: 1,
     marginBottom: 40,
     borderRadius: 12,
     overflow: "hidden",
+  },
+  actionButtonsRow: {
+    flexDirection: "row",
+    gap: 10,
+    marginHorizontal: 20,
+    alignItems: "stretch",
   },
   addToCartGradient: {
     paddingVertical: 16,
@@ -583,5 +682,32 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: "700",
     color: "#f6f7fb",
+  },
+  tryButton: {
+    minWidth: 118,
+    marginBottom: 40,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.22)",
+    backgroundColor: "rgba(255, 255, 255, 0.06)",
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+  },
+  tryButtonText: {
+    fontSize: 15,
+    fontWeight: "700",
+    color: "#f6f7fb",
+  },
+  actionMessageText: {
+    marginHorizontal: 20,
+    marginTop: -28,
+    marginBottom: 14,
+    color: "#b7c8ee",
+    fontSize: 12,
+    fontWeight: "600",
   },
 });
