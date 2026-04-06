@@ -44,12 +44,26 @@ const metrics = [
   { id: "m4", label: "Revenue (30d)", value: "$6.9k", icon: "payments" },
 ];
 
-function ListingCard({ item }) {
+function ListingCard({ item, router }) {
   const statusStyle = useMemo(() => {
     if (item.status === "Live") return styles.statusLive;
     if (item.status === "Playtest") return styles.statusPlaytest;
     return styles.statusDraft;
   }, [item.status]);
+
+  const handleEdit = () => {
+    router.push({
+      pathname: "/creator/new-listing/step1",
+      params: { listingId: item.id, mode: "edit" },
+    });
+  };
+
+  const handleView = () => {
+    router.push({
+      pathname: "/game-description",
+      params: { gameId: item.id, gameTitle: item.title },
+    });
+  };
 
   return (
     <View style={styles.card}>
@@ -72,10 +86,10 @@ function ListingCard({ item }) {
           {item.title}
         </Text>
         <View style={styles.cardActions}>
-          <Pressable style={styles.primaryPill}>
+          <Pressable style={styles.primaryPill} onPress={handleEdit}>
             <Text style={styles.primaryPillText}>Edit</Text>
           </Pressable>
-          <Pressable style={styles.secondaryPill}>
+          <Pressable style={styles.secondaryPill} onPress={handleView}>
             <Text style={styles.secondaryPillText}>View</Text>
           </Pressable>
         </View>
@@ -161,7 +175,7 @@ export default function CreatorScreen() {
           </View>
           <View style={styles.cardsGrid}>
             {listings.map((item) => (
-              <MemoListingCard key={item.id} item={item} />
+              <MemoListingCard key={item.id} item={item} router={router} />
             ))}
           </View>
 

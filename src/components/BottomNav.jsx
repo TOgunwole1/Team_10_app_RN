@@ -4,6 +4,7 @@ import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { memo, useContext } from "react";
 import { Platform, Pressable, StyleSheet, View } from "react-native";
+import { BottomNavigation } from "react-native-paper";
 import { CartContext } from "../context/CartContext";
 
 // Try to import native navbar, fallback if not available
@@ -89,6 +90,41 @@ function NavIcon({ item, isActive }) {
   return <MaterialFallback item={item} color={color} />;
 }
 
+function AndroidM3Nav({ navItems, activeTab, handlePress }) {
+  const index = navItems.findIndex((i) => i.key === activeTab) ?? 0;
+
+  const MATERIAL3_ICON_MAP = {
+    article: "newspaper-variant-outline",
+    "person-outline": "account-outline",
+    store: "store-outline",
+    "rocket-launch": "rocket-launch-outline",
+    "grid-view": "view-grid-outline",
+    "sports-esports": "controller-classic-outline",
+    group: "account-group-outline",
+    settings: "cog-outline",
+    "shopping-bag": "shopping-outline",
+    "help-outline": "help-circle-outline",
+  };
+
+  const routes = navItems.map((item) => ({
+    key: item.key,
+    title: item.key.charAt(0).toUpperCase() + item.key.slice(1),
+    focusedIcon: MATERIAL3_ICON_MAP[item.icon] ?? "robot-outline",
+    unfocusedIcon: MATERIAL3_ICON_MAP[item.icon] ?? "robot-outline",
+  }));
+
+  return (
+    <BottomNavigation
+      navigationState={{ index: index < 0 ? 0 : index, routes }}
+      onIndexChange={(i) => handlePress(navItems[i])}
+      renderScene={() => null}
+      labeled={false}
+      compact={true}
+      barStyle={{ backgroundColor: "#12141c" }}
+    />
+  );
+}
+
 function BottomNav({ activeTab = "store", role }) {
   const navItems = getNavItemsForRole(role);
   const router = useRouter();
@@ -96,6 +132,14 @@ function BottomNav({ activeTab = "store", role }) {
   const handlePress = (item) => {
     if (item.key === "rocket") {
       router.push({ pathname: "/creator", params: { role: "creator" } });
+      return;
+    }
+
+    if (item.key === "library") {
+      router.push({
+        pathname: "/creator/library",
+        params: { role: "creator" },
+      });
       return;
     }
 
@@ -188,8 +232,12 @@ function BottomNav({ activeTab = "store", role }) {
           <View style={[styles.navbar, styles.iosGlassBar]}>{content}</View>
         </BlurView>
       ) : (
-        // Android: Standard solid navbar
-        <View style={styles.navbar}>{content}</View>
+        // Android: Material 3 Navigation Bar
+        <AndroidM3Nav
+          navItems={navItems}
+          activeTab={activeTab}
+          handlePress={handlePress}
+        />
       )}
     </View>
   );
