@@ -3,8 +3,47 @@
                          BACKEND REQUIREMENTS
 ================================================================================
 
-Last Updated: April 5, 2026
+Last Updated: April 6, 2026
 Current Status: Frontend MVP with Navigation, Google OAuth, Cart, Game Library, Favorites, Game Description, Profile Modal
+
+================================================================================
+GAME CATALOG & FOLDER NAMING REFERENCE
+================================================================================
+
+⚠️  IMPORTANT: When game names are changed, update ALL references listed below:
+
+FEATURED GAMES (4):
+┌─────────────┬──────────────────────┬────────────────────────┬─────────────────────────────┐
+│ Game ID     │ Display Title        │ Folder Name            │ Update Locations            │
+├─────────────┼──────────────────────┼────────────────────────┼─────────────────────────────┤
+│ featured-1  │ Ghost Of Tsushima    │ ghost-of-tsushima      │ • src/data/mockData.js      │
+│             │                      │                        │ • assets/item-media/        │
+│             │                      │                        │ • GAME_MEDIA_REFERENCE.md   │
+│ featured-2  │ Neon Hollow          │ neon-hollow            │ (Same locations as above)   │
+│ featured-3  │ Starforge Valley     │ starforge-valley       │ (Same locations as above)   │
+│ featured-4  │ Signal Bloom         │ signal-bloom           │ (Same locations as above)   │
+└─────────────┴──────────────────────┴────────────────────────┴─────────────────────────────┘
+
+ALL GAMES (8 additional):
+┌─────────────┬──────────────────────┬────────────────────────┬─────────────────────────────┐
+│ Game ID     │ Display Title        │ Folder Name            │ Update Locations            │
+├─────────────┼──────────────────────┼────────────────────────┼─────────────────────────────┤
+│ game-1      │ Paper Orbit          │ paper-orbit            │ • src/data/mockData.js      │
+│ game-2      │ Cinder Trials        │ cinder-trials          │ • assets/item-media/        │
+│ game-3      │ Mosslight            │ mosslight              │ • GAME_MEDIA_REFERENCE.md   │
+│ game-4      │ Void Relay           │ void-relay             │                             │
+│ game-5      │ Crate & Rune         │ crate-and-rune         │                             │
+│ game-6      │ Night Echoes         │ night-echoes           │                             │
+│ game-7      │ Tiny Overclock       │ tiny-overclock         │                             │
+│ game-8      │ Sea of Sparks        │ sea-of-sparks          │                             │
+└─────────────┴──────────────────────┴────────────────────────┴─────────────────────────────┘
+
+FILE LOCATIONS WHERE GAME NAMES APPEAR:
+  1. src/data/mockData.js (Lines ~8-120: Featured & All Games arrays, mediaFolders mapping)
+  2. assets/item-media/ (Folders: 12 directories, one per game)
+  3. assets/item-media/MEDIA_STRUCTURE.md (Documentation)
+  4. GAME_MEDIA_REFERENCE.md (Reference table)
+  5. BACKEND_REQUIREMENTS.txt (This file)
 
 ================================================================================
 1. AUTHENTICATION & AUTHORIZATION
