@@ -1,0 +1,459 @@
+
+Project:Indie Game MarketplaceTeam No.:Team 10Class:CSE 3310; Fall 2026 Module:System Requirements Analysis (SRA)Deliverable:SRA DocumentVersion:[1.0]Date:[03/02/2026]
+
+
+
+
+
+Contributors:
+Thang Doan Le
+Christian Dinh-Thien Nguyen
+Tolu Ogunwole
+Abdullahi Khalafalla
+
+
+
+Revision History: 
+
+Version numberDateOriginatorReason for changeHigh level description of changes1.0Mar 02Team 10Software and System RequirementsInitial draft, project overview and conceptual diagrams
+
+
+TABLE OF CONTENTS
+1.  INTRODUCTION AND PROJECT OVERVIEW	3
+2.  OBJECTIVES	4
+2.1 BUSINESS Objectives	4
+2.2 SYSTEM Objectives	5
+3. PROJECT CONTEXT DIAGRAM	6
+4.  SYSTEMS REQUIREMENTS	7
+4.1 “REGISTRATION” Requirements	7
+4.2 “LOGIN” Requirements	10
+4.3 “TRANSACTION” Requirements	12
+4.4 “AUTHORIZATION” Requirements	13
+4.5 “MARKETPLACE” Requirements	14
+5.  SOFTWARE PROCESSES AND INFRASTRUCTURE	15
+5.1 HARDWARE AND INFRASTRUCTURE	15
+5.2 UML DIAGRAMS	16
+5.3 TEST PLAN	21
+5.4 SCREENSHOTS	21
+6.  ASSUMPTIONS AND CONSTRAINTS	22
+6.1 ASSUMPTIONS	22
+6.2 CONSTRAINTS	22
+6.3 OUT OF SCOPE MATERIALS	22
+7.  DELIVERY AND SCHEDULE	23
+8.  STAKEHOLDER APPROVAL FORM	24
+APPENDIX:	25
+
+1.  Introduction and Project Overview
+
+The proposed project is an online marketplace dedicated to the distribution of independent digital games. It connects small-scale game developers with consumers seeking diverse, innovative, “hidden gem” gaming content. The platform addresses the limited visibility and distribution opportunities often faced by independent creators by providing a centralized environment for game discovery, promotion, and secure purchasing. 
+Its primary users include customers, creators, and administrators. Customers can browse categorized listings, access detailed product pages, try demos when available, and complete secure purchases. Creators can publish and manage their game listings by submitting required product information. Administrators maintain platform integrity by monitoring activity, enforcing marketplace policies, and removing inappropriate content or users. Role-based access control ensures that each user can only perform actions aligned with their assigned role.
+
+Major System Features:
+* Authorization: User must provide their credential information and choose their role(customer/creator) to access the main page.
+* Registration: New users are allowed to create new accounts/credentials to access the marketplace by providing necessary information.
+* Marketplace Browsing: The main page of the software will list all available products in categories. 
+* Page Access: Customer can access product pages to gain additional details as well as checkout or try a demo if applicable.
+* Product Creation: Creator can create their product page and provide required information to publish the item.
+* Product Purchase: A transaction process will guide customers to provide necessary information to complete a purchase.
+* Marketplace Management: Administrators are allowed to remove inappropriate products and transgressive users.
+
+
+2.  Objectives
+
+2.1 BUSINESS OBJECTIVES
+The following is a list of business objectives:
+
+Objective 1: Registration System will capture the following information:
+
+* Last Name, Middle Name (optional), First Name
+* Phone number – Home, Cell
+* E-mail Address
+* Physical Address
+* Age
+* Gender (Optional)
+* Username
+* Initial Password
+* Role
+
+Objective 2: Login System must have the following requirements to function properly:
+
+* User Database
+* Password Manager
+
+Objective 3: Transactions must be facilitated through with the following:
+
+* Card Number
+* Card Holder Name
+* Security Code
+* Expiration Date
+* Billing Address
+* Transaction Function
+
+Objective 4: Authorization requires the following:
+
+* Role Credentials – User, Publisher
+* Authorization Credentials 
+
+
+
+
+
+
+
+Objective 5: The Marketplace must be a general user-friendly interface that connects the user to all the objectives listed above. It must include the following:
+
+* Game Thumbnails
+* Game Price
+* Game Publisher
+* Add To Cart Function
+* Purchase Confirmation
+* Thanks for Purchasing Page
+
+2.2 SYSTEM OBJECTIVES
+The following is a list of system objectives:
+Objective 1: System will be an android application for mobile platform.
+Objective 2: System will use Gmail service for e-mail communication from the app.
+Objective 3: System will include functionality for e-mail alerts.
+3. Project Context Diagram
+
+
+
+
+ 
+4.  Systems Requirements
+
+4.1 “REGISTRATION” REQUIREMENTS 
+
+Requirement Title:
+      Registration
+Sequence No:
+1
+Short description:
+The system will display a form containing required data entry fields. Each field will be displayed next to a text field describing what should be entered. Data fields include:
+* Name: Last and First
+* Phone Number 
+* Email
+* Address
+* Role 
+* Username
+* Password: Set initial Password
+Description:
+----
+Pre-Conditions:
+The application has been booted up/ started, and the user has selected “New User? Register”
+Post Conditions:A new user is created, and their info is stored in the db.
+Other attributes:
+N/A
+
+
+
+
+
+
+
+
+
+
+
+Requirement Title:
+      Registration (Validate)
+Sequence No:
+2
+Short description:
+Validating user registration data is valid.
+Description:
+The system will verify that the required fields have been filled. It would notify the user if any additional information is needed. The system shall verify that the username being created is unique, notify the user if it is in use, and prompt the user to choose a different one.
+Pre-Conditions:
+Submission of a registration request (registration field)
+Post Conditions:
+The registration field will be redisplayed and highlight where errors occurred.
+Other attributes:
+N/A
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Requirement Title:
+      Registration (confirmation)Sequence No:
+3
+Short description:
+The user will be notified via email the successful completion of his/her registration.
+Description:
+The system will email the user with a confirmation message.
+Pre-Conditions:
+Creation of a new account.
+Post Conditions:
+N/A
+Other attributes:
+N/A
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+4.2 “LOGIN” REQUIREMENTS 
+
+Requirement Title:
+      LoginSequence No:
+1
+Short description:
+The user will be able to log in to the system using a unique username/password.
+Description:
+The system will display two text fields with entry boxes, one labeled “Username:” and the other “Password:”
+Pre-Conditions:
+The application has been booted up/ started, and the user has selected “Login.”
+Post Conditions:Successful validation will allow the user to enter the marketplace storefront of the application.Other attributes:
+N/A
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Requirement Title:
+      LoginSequence No:
+2
+Short description:
+Users would be able to recover their password if forgotten.
+Description:
+The system would display a “Forgot Password” option for the user to click if they forget their password.
+
+Input: Valid email address associated with a registered user. 
+
+Output: email sent to the address with a link for password recovery.
+Pre-Conditions:
+Email must match the one associated with the account.
+Post Conditions:Password reset link sent to user and password is updated in db.Other attributes:
+N/A
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+4.3 “TRANSACTION” REQUIREMENTS 
+
+Requirement Title:
+      TransactionSequence No:
+1
+Short description:
+User would be able to pay for demo’s ($0 for demos) and orders.
+Description:
+The system would present a form for the user to fill out (payment information, billing address, and so on), then process the transaction by deducting funds from the user's bank account and allocating an equal share between the distributor and the creator.
+Pre-Conditions:
+Users must be signed in and have items in the cart.
+Post Conditions:
+Transaction successful/declined
+Other attributes:
+N/A
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+4.4 “AUTHORIZATION” REQUIREMENTS 
+
+Requirement Title:
+      AuthorizationSequence No:
+1
+Short description:
+The user can log in with a specific role if the credentials match rows in the database.
+Description:
+The system would present a form for the user to fill out (payment information, billing address, and so on), then process the transaction by deducting funds from the user's bank account and allocating an equal share between the distributor and the creator.
+Pre-Conditions:
+Users must request sign-in through login system
+Post Conditions:
+The authorization system checks the database for credentials and grants access if the entered credentials match those in the database.
+Other attributes:
+N/A
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+4.5 “MARKETPLACE” REQUIREMENTS 
+
+Requirement Title:
+      MarketplaceSequence No:
+1
+Short description:
+Users would be able to view listings and check out.
+Description:
+The marketplace will provide a checkout interface for the user to input payment details and billing addresses. The system must interface with the transaction System to request payment. Upon successful verification, the system will generate a purchase confirmation and distribute funds between the distributor and the Creator.
+Pre-Conditions:
+The user is authenticated via the Authorization System, and they have active product listings in their digital cart.
+Post Conditions:
+Transaction status (Success/Declined) is returned to the Consumer. Purchase confirmation is generated. Access to the product is granted to the user.
+Other attributes:
+N/A
+
+5.  Software Processes and Infrastructure
+
+5.1 HARDWARE AND INFRASTRUCTURE
+* Android version: Android 16+ 
+* Android development environment: React Native, VS Code, Android Studio 
+
+
+
+
+5.2 UML DIAGRAMS
+Class diagram - System
+
+
+
+State Transition Diagram – Login & Registration
+
+
+Activity Diagram – Payment
+
+
+State Transition Diagram – Search
+
+
+Use Case Diagram – Indie Game Marketplace 
+
+
+
+
+5.3 TEST PLAN 
+	Not applicable at the time
+5.4 SCREENSHOTS
+	Not applicable at the time
+
+
+6.  Assumptions and Constraints
+
+6.1 ASSUMPTIONS
+* Users must be over 18 to create accounts.
+* Users’ email does not need to exist.
+* Users are allowed to buy AND sell games on the app (switch role between consumer and creator).
+* Administrators will be given password keys to access as administrating role.
+* Payment over the software will not have access to user’s actual bank account but rather an imaginary wallet.
+* Transaction process happens over mock-up payment.
+* Core features like checking-out items(consumer), login/register(user), create item page(creator), remove items/users(admin) will be prioritized. Other features will be added in later versions.
+6.2 CONSTRAINTS
+* React-Native development requires members’ self-study
+* Database Design and SQL require further practice
+* Members’ conflicting schedule
+6.3 OUT OF SCOPE MATERIALS
+* Plan for product maintenance
+* Copyrights license for products
+* Compatibility with a variety of mobile and desktop OS
+
+
+7.  Delivery and Schedule
+
+Task/Milestone DescriptionAnticipated Start DateAnticipated End DateStatusCommentsPrepare Requirements and UML diagramFeb 2Feb 11CompleteInitial document satisfies core requirements and complete conceptual diagramsMilestone I1: UML documentFeb 13Feb 13CompleteSRA draft document Feb 23Feb 28CompleteSRA final revisionMar 1Mar 2CompleteSRA and UML videoMar 1Mar 2CompleteMilestone I2: SRA documentMar 2Mar 2CompleteSoftware PrototypeMar 2Mar 27In ProgressTest case designMar 9Mar 19To be completedTest plan draft documentMar 20Mar 27To be completedTest plan final revisionMar 28 Mar 30To be completedFeatures Add-insMar 28Apr 8To be completedMilestone I3: Test plan documentApr 1Apr 1To be completedTestingApr 2Apr 8To be completedFunctional software preparationApr 8Apr 15To be completedProject presentation practiceApr 10Apr 20To be completedFinal Project + Revised Documents   Apr 10Apr 22To be completedFinal Milestone: Final Project +  Project binder + Evaluation formsApr 24Apr 24To be completed
+8.  Stakeholder Approval Form
+
+Stakeholder NameStakeholder RoleStakeholder CommentsStakeholder Approved Signature and DateBhanu JainDevelopment ManagerAman GulatiProject AssistantThang LeDeveloperChristian NguyenDeveloperAbdullahi KhalafallaDeveloperTolu OgunwoleDeveloper
+Appendix:
+
+None
+2
+		
+
+	
+
+	1
+

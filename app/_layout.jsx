@@ -3,6 +3,8 @@ import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
+import { MD3DarkTheme, PaperProvider } from "react-native-paper";
+import { CartProvider } from "../src/context/CartContext";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -22,19 +24,31 @@ export default function RootLayout() {
   }
 
   return (
-    <Stack
-      screenOptions={{ headerShown: false, animation: "fade_from_bottom" }}
-    >
-      <Stack.Screen name="login" />
-      <Stack.Screen name="signup" />
-      <Stack.Screen name="home" />
-      <Stack.Screen name="creator" />
-      <Stack.Screen name="analytics" />
-      <Stack.Screen name="creator/new-listing/step1" />
-      <Stack.Screen name="creator/new-listing/step2" />
-      <Stack.Screen name="creator/new-listing/step3" />
-      <Stack.Screen name="creator/new-listing/step4" />
-      <Stack.Screen name="index" />
-    </Stack>
+    <PaperProvider theme={MD3DarkTheme}>
+      <CartProvider>
+        <Stack
+          screenOptions={{ headerShown: false, animation: "fade_from_bottom" }}
+        >
+          <Stack.Screen name="login" />
+          <Stack.Screen name="signup" />
+          <Stack.Screen name="home" />
+          <Stack.Screen name="library" />
+          <Stack.Screen name="game-description" />
+          <Stack.Screen name="cart" />
+          <Stack.Screen name="checkout" />
+          <Stack.Screen name="help" />
+          <Stack.Screen name="profile" />
+          <Stack.Screen name="creator" />
+          <Stack.Screen name="creator/profile" />
+          <Stack.Screen name="creator/library" />
+          <Stack.Screen name="analytics" />
+          <Stack.Screen name="creator/new-listing/step1" />
+          <Stack.Screen name="creator/new-listing/step2" />
+          <Stack.Screen name="creator/new-listing/step3" />
+          <Stack.Screen name="creator/new-listing/step4" />
+          <Stack.Screen name="index" />
+        </Stack>
+      </CartProvider>
+    </PaperProvider>
   );
 }

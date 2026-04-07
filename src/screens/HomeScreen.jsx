@@ -1,28 +1,31 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
-import { useLocalSearchParams } from "expo-router";
-import { memo, useCallback, useMemo, useState } from "react";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { memo, useCallback, useContext, useMemo, useState } from "react";
 import {
-  FlatList,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
+    FlatList,
+    Pressable,
+    StyleSheet,
+    Text,
+    TextInput,
+    View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import BottomNav from "../components/BottomNav";
+import CartModal from "../components/CartModal";
 import CategoryScroll from "../components/CategoryScroll";
 import FeaturedSection from "../components/FeaturedSection";
 import GameCard from "../components/GameCard";
 import Header from "../components/Header";
+import SuccessModal from "../components/SuccessModal";
+import { CartContext } from "../context/CartContext";
 import { allGames, categories, featuredGames } from "../data/mockData";
 
 const CAROUSEL_TABS = ["Featured", "Listings"];
 const GRID_COLUMNS = 2;
 
-const GameofTheWeekBanner = memo(function HeroBanner() {
+const GameofTheWeekBanner = memo(function HeroBanner({ onPress }) {
   return (
     <View style={styles.hero}>
       <Image
@@ -57,7 +60,10 @@ const GameofTheWeekBanner = memo(function HeroBanner() {
         Curated hand-picked titles, cozy worlds, and weird mechanics.
       </Text>
       <View style={styles.heroActionsRow}>
-        <Pressable style={styles.heroButtonPrimary}>
+        <Pressable
+          style={styles.heroButtonPrimary}
+          onPress={() => onPress("featured-1")}
+        >
           <Text style={styles.heroButtonPrimaryText}>Shop the drop</Text>
           <Ionicons name="arrow-forward" size={16} color="#ffffff" />
         </Pressable>
@@ -140,16 +146,17 @@ const ListHeader = memo(function ListHeader({
   carouselTab,
   onChangeCarouselTab,
   carouselData,
+  onPressGame,
 }) {
   return (
     <>
       <Header />
       <SearchBar />
-      <GameofTheWeekBanner />
+      <GameofTheWeekBanner onPress={onPressGame} />
       <StatBar />
       <FeaturedSection
         data={carouselData}
-        onPressGame={() => {}}
+        onPressGame={onPressGame}
         title={carouselTab === "Featured" ? "Featured Today" : "Listings"}
         subtitle={
           carouselTab === "Featured"
@@ -172,10 +179,29 @@ const ListHeader = memo(function ListHeader({
 
 export default function HomeScreen() {
   const params = useLocalSearchParams();
+  const router = useRouter();
+  const { cartItems, updateCartQuantity, removeFromCart } =
+    useContext(CartContext);
   const roleParam = Array.isArray(params.role) ? params.role[0] : params.role;
   const role = roleParam || "";
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [carouselTab, setCarouselTab] = useState("Featured");
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleCheckout = async () => {
+    setIsLoading(true);
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    setIsLoading(false);
+    // Don't navigate - the modal will handle showing the notification
+  };
+
+  const handleQuantityChange = (itemId, change) => {
+    updateCartQuantity(itemId, change);
+  };
+
+  const handleRemoveItem = (itemId) => {
+    removeFromCart(itemId);
+  };
 
   const listingGames = useMemo(() => allGames.slice(0, 6), []);
   const carouselData = useMemo(
@@ -195,15 +221,24 @@ export default function HomeScreen() {
     setSelectedCategory(category);
   }, []);
 
+  const handleGamePress = useCallback(
+    (gameId) => {
+      router.push({ pathname: "/game-description", params: { gameId, role } });
+    },
+    [role, router],
+  );
+
   const renderGameItem = useCallback(
-    ({ item }) => <GameCard game={item} onPress={() => {}} />,
-    [],
+    ({ item }) => (
+      <GameCard game={item} onPress={() => handleGamePress(item.id)} />
+    ),
+    [handleGamePress],
   );
 
   const keyExtractor = useCallback((item) => item.id, []);
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={["top", "bottom"]}>
+    <SafeAreaView style={styles.safeArea} edges={["top"]}>
       <View style={styles.backgroundLayer} pointerEvents="none">
         <Image
           source="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1600&q=80"
@@ -234,6 +269,7 @@ export default function HomeScreen() {
               carouselTab={carouselTab}
               onChangeCarouselTab={setCarouselTab}
               carouselData={carouselData}
+              onPressGame={handleGamePress}
             />
           }
           ListEmptyComponent={
@@ -252,9 +288,18 @@ export default function HomeScreen() {
           nestedScrollEnabled={false}
         />
       </View>
-      <View style={styles.navWrapper}>
-        <BottomNav role={role} />
-      </View>
+      {/* Cart Modal - displays when opened */}
+      <CartModal
+        items={cartItems}
+        onCheckout={handleCheckout}
+        onQuantityChange={handleQuantityChange}
+        onRemoveItem={handleRemoveItem}
+        isLoading={isLoading}
+      />
+      {/* Success Modal */}
+      <SuccessModal />
+      {/* Bottom Navigation - Fixed absolute positioning */}
+      <BottomNav role={role} />
     </SafeAreaView>
   );
 }
@@ -425,12 +470,6 @@ const styles = StyleSheet.create({
   },
   listContent: {
     paddingBottom: 120,
-  },
-  navWrapper: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    bottom: 0,
   },
   sectionTitle: {
     color: "#f0f4ff",

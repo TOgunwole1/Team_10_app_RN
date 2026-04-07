@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
-import { StyleSheet, Text, View } from "react-native";
+import { useEffect, useState } from "react";
+import { Animated, StyleSheet, Text, View } from "react-native";
 
 const steps = [
   { id: 1, label: "Basics" },
@@ -10,6 +11,18 @@ const steps = [
 ];
 
 export default function StepHeader({ activeStep }) {
+  const [animatedWidth] = useState(() => new Animated.Value(0));
+
+  useEffect(() => {
+    // Calculate width based on active step (each completed step fills more of the line)
+    const progressPercentage = ((activeStep - 1) / (steps.length - 1)) * 100;
+    Animated.timing(animatedWidth, {
+      toValue: progressPercentage,
+      duration: 500,
+      useNativeDriver: false,
+    }).start();
+  }, [activeStep, animatedWidth]);
+
   return (
     <View style={styles.wrapper}>
       <LinearGradient
@@ -24,6 +37,22 @@ export default function StepHeader({ activeStep }) {
         <Text style={styles.subTitle}>Step {activeStep} of 4</Text>
       </View>
       <View style={styles.stepsRow}>
+        {/* Background connector line */}
+        <View style={styles.connectorBackground} />
+
+        {/* Animated active connector line */}
+        <Animated.View
+          style={[
+            styles.connectorActive,
+            {
+              width: animatedWidth.interpolate({
+                inputRange: [0, 100],
+                outputRange: ["0%", "100%"],
+              }),
+            },
+          ]}
+        />
+
         {steps.map((step, idx) => {
           const isActive = step.id === activeStep;
           const isDone = step.id < activeStep;
@@ -54,7 +83,6 @@ export default function StepHeader({ activeStep }) {
               >
                 {step.label}
               </Text>
-              {idx < steps.length - 1 && <View style={styles.connector} />}
             </View>
           );
         })}
@@ -98,12 +126,34 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     gap: 8,
+    position: "relative",
+    paddingHorizontal: 0,
+  },
+  // Background connector line (inactive)
+  connectorBackground: {
+    position: "absolute",
+    left: 18,
+    right: 18,
+    top: 18,
+    height: 2,
+    backgroundColor: "rgba(223,231,255,0.14)",
+    zIndex: 0,
+  },
+  // Animated active connector line
+  connectorActive: {
+    position: "absolute",
+    left: 18,
+    top: 18,
+    height: 2,
+    backgroundColor: "#1D61E7",
+    zIndex: 1,
   },
   stepItem: {
     flex: 1,
     alignItems: "center",
     gap: 6,
     position: "relative",
+    zIndex: 2,
   },
   circle: {
     width: 36,
@@ -138,13 +188,5 @@ const styles = StyleSheet.create({
   },
   stepLabelActive: {
     color: "#f6f8ff",
-  },
-  connector: {
-    position: "absolute",
-    right: -8,
-    top: 18,
-    height: 2,
-    width: "100%",
-    backgroundColor: "rgba(223,231,255,0.14)",
   },
 });
