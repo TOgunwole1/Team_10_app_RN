@@ -1,5 +1,6 @@
-const { withPlugins } = require("expo/config-plugins");
+const { withPlugins, withAndroidBuildGradle } = require("expo/config-plugins");
 
 module.exports = function withNativeNavbar(config) {
-  return withPlugins(config, []);
+  // Configure Android build settings for native navbar module
+  return withPlugins(config, [withAndroidBuildGradle]);
 };
