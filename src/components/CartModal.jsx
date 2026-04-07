@@ -337,7 +337,6 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
     paddingHorizontal: 20,
-    paddingTop: 10,
     borderTopColor: "#303649",
     borderTopWidth: 1,
     paddingTop: 16,

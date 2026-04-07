@@ -1,9 +1,10 @@
 import { FontAwesome5, Ionicons, MaterialIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
+import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { memo, useContext } from "react";
-import { Platform, Pressable, StyleSheet, View } from "react-native";
+import { Image, Platform, Pressable, StyleSheet, View } from "react-native";
 import { BottomNavigation } from "react-native-paper";
 import { CartContext } from "../context/CartContext";
 
@@ -19,13 +20,27 @@ try {
 const MATERIAL_TO_SF = {
   article: "doc.text",
   "person-outline": "person",
-  store: "storefront",
-  "rocket-launch": "rocket",
+  store: "bag",
+  "rocket-launch": "paperplane",
   "grid-view": "square.grid.2x2",
   "sports-esports": "gamecontroller",
   group: "person.2",
-  settings: "gearshape",
+  settings: "gear",
   "shopping-bag": "bag",
+  "help-outline": "questionmark.circle",
+};
+
+const SF_ICON_ASSETS = {
+  "doc.text": require("../../assets/sf-symbols/doc.text.png"),
+  person: require("../../assets/sf-symbols/person.png"),
+  "person.2": require("../../assets/sf-symbols/person.2.png"),
+  "person.crop.circle": require("../../assets/sf-symbols/person.crop.circle.png"),
+  bag: require("../../assets/sf-symbols/bag.png"),
+  "questionmark.circle": require("../../assets/sf-symbols/questionmark.circle.png"),
+  "square.grid.2x2": require("../../assets/sf-symbols/square.grid.2x2.png"),
+  gamecontroller: require("../../assets/sf-symbols/gamecontroller.png"),
+  gear: require("../../assets/sf-symbols/gear.png"),
+  paperplane: require("../../assets/sf-symbols/paperplane.png"),
 };
 
 const isIos = Platform.OS === "ios";
@@ -75,6 +90,17 @@ function MaterialFallback({ item, color }) {
 function NavIcon({ item, isActive }) {
   const color = isActive ? "#f6f7fb" : "#718099";
   const sfName = MATERIAL_TO_SF[item.icon];
+  const sfAsset = isIos && sfName ? SF_ICON_ASSETS[sfName] : null;
+
+  if (sfAsset) {
+    return (
+      <Image
+        source={sfAsset}
+        style={[styles.sfSymbol, { tintColor: color }]}
+        resizeMode="contain"
+      />
+    );
+  }
 
   if (isIos && sfName) {
     return (
@@ -228,8 +254,16 @@ function BottomNav({ activeTab = "store", role }) {
         />
       ) : isIos ? (
         // iOS: BlurView with Glass Morphism effect (fallback if native not available)
-        <BlurView intensity={90} tint="dark" style={styles.iosBlurContainer}>
-          <View style={[styles.navbar, styles.iosGlassBar]}>{content}</View>
+        <BlurView intensity={120} tint="dark" style={styles.iosBlurContainer}>
+          <View style={styles.iosGlassFrame}>
+            <LinearGradient
+              colors={["rgba(255,255,255,0.18)", "rgba(255,255,255,0)"]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0.9 }}
+              style={styles.iosReflection}
+            />
+            <View style={styles.navbar}>{content}</View>
+          </View>
         </BlurView>
       ) : (
         // Android: Material 3 Navigation Bar
@@ -252,36 +286,56 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    backgroundColor: "#12141c",
+    backgroundColor: "transparent",
     paddingBottom: 8,
-    borderTopColor: "rgba(255, 255, 255, 0.1)",
-    borderTopWidth: 1,
   },
   nativeNavbar: {
     flex: 1,
   },
   iosBlurContainer: {
-    paddingBottom: 8,
+    backgroundColor: "transparent",
+    paddingHorizontal: 16,
+    paddingBottom: 12,
+  },
+  iosGlassFrame: {
+    borderRadius: 28,
+    overflow: "hidden",
+    backgroundColor: "rgba(255, 255, 255, 0.10)",
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.20)",
+    shadowColor: "#02030b",
+    shadowOffset: { width: 0, height: 16 },
+    shadowOpacity: 0.18,
+    shadowRadius: 20,
+    elevation: 18,
+  },
+  iosReflection: {
+    position: "absolute",
+    top: 8,
+    left: 16,
+    right: 16,
+    height: 22,
+    opacity: 0.36,
   },
   navbar: {
     flexDirection: "row",
     justifyContent: "space-around",
+    alignItems: "center",
     paddingHorizontal: 12,
-    paddingVertical: 8,
-    backgroundColor: "#12141c",
-  },
-  iosGlassBar: {
-    backgroundColor: "transparent",
+    paddingVertical: 10,
+    backgroundColor: "rgba(255, 255, 255, 0.06)",
+    borderRadius: 28,
+    overflow: "hidden",
   },
   tabButton: {
     alignItems: "center",
     justifyContent: "center",
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    borderRadius: 20,
+    paddingVertical: 14,
+    paddingHorizontal: 14,
+    borderRadius: 22,
   },
   tabButtonActive: {
-    backgroundColor: "rgba(29, 97, 231, 0.2)",
+    backgroundColor: "rgba(255, 255, 255, 0.18)",
   },
   iconContainer: {
     alignItems: "center",
@@ -291,8 +345,15 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: "#1d61e7",
+    backgroundColor: "rgba(255, 255, 255, 0.18)",
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.24)",
     alignItems: "center",
     justifyContent: "center",
+  },
+  sfSymbol: {
+    width: 24,
+    height: 24,
+    tintColor: "#718099",
   },
 });

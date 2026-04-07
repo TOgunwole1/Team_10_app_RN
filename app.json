@@ -8,7 +8,8 @@
     "scheme": "team10apprn",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.toludolu.Team-10-app-RN"
     },
     "android": {
       "adaptiveIcon": {
