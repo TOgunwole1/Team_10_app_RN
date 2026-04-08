@@ -11,6 +11,16 @@ export const categories = [
 export const featuredGames = [
   {
     id: "featured-1",
+    title: "Ghost Of Tsushima",
+    category: "Action",
+    price: "$29.99",
+    rating: "4.9",
+    image:
+      "https://images.unsplash.com/photo-1538481143235-5d630892d4b6?auto=format&fit=crop&w=1200&q=80",
+    accent: ["#d4a574", "#8b4513"],
+  },
+  {
+    id: "featured-2",
     title: "Neon Hollow",
     category: "Roguelite",
     price: "$19.99",
@@ -20,7 +30,7 @@ export const featuredGames = [
     accent: ["#7c4dff", "#3d7dff"],
   },
   {
-    id: "featured-2",
+    id: "featured-3",
     title: "Starforge Valley",
     category: "RPG",
     price: "$24.99",
@@ -30,7 +40,7 @@ export const featuredGames = [
     accent: ["#6648ff", "#3ab4ff"],
   },
   {
-    id: "featured-3",
+    id: "featured-4",
     title: "Signal Bloom",
     category: "Narrative",
     price: "$14.99",
@@ -123,3 +133,36 @@ export const allGames = [
     accent: ["#5ee7df", "#b490ca"],
   },
 ];
+
+// Media folder structure - games organized by title
+export const mediaFolders = {
+  "featured-1": "assets/item-media/ghost-of-tsushima",
+  "featured-2": "assets/item-media/neon-hollow",
+  "featured-3": "assets/item-media/starforge-valley",
+  "featured-4": "assets/item-media/signal-bloom",
+  "game-1": "assets/item-media/paper-orbit",
+  "game-2": "assets/item-media/cinder-trials",
+  "game-3": "assets/item-media/mosslight",
+  "game-4": "assets/item-media/void-relay",
+  "game-5": "assets/item-media/crate-and-rune",
+  "game-6": "assets/item-media/night-echoes",
+  "game-7": "assets/item-media/tiny-overclock",
+  "game-8": "assets/item-media/sea-of-sparks",
+};
+
+// Helper function to get media paths for a game
+export const getGameMediaPath = (gameId) => mediaFolders[gameId];
+
+// Helper function to get local image paths (when using local assets instead of URLs)
+export const getLocalImagePath = (gameId, imageType = "hero") => {
+  const folder = mediaFolders[gameId];
+  const fileMap = {
+    hero: `${folder}/hero.jpg`,
+    thumbnail: `${folder}/thumbnail.jpg`,
+    banner: `${folder}/banner.jpg`,
+    screenshot1: `${folder}/screenshot-1.jpg`,
+    screenshot2: `${folder}/screenshot-2.jpg`,
+    screenshot3: `${folder}/screenshot-3.jpg`,
+  };
+  return fileMap[imageType] || null;
+};

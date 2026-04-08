@@ -79,7 +79,19 @@ export default function SignupScreen() {
     setLoading(true);
     await new Promise((resolve) => setTimeout(resolve, 1400));
     setLoading(false);
-    router.replace("/home");
+    const normalizedRole = role.trim().toLowerCase();
+
+    if (normalizedRole === "admin") {
+      router.replace({ pathname: "/admin/dashboard", params: { role } });
+      return;
+    }
+
+    if (normalizedRole === "creator") {
+      router.replace({ pathname: "/creator", params: { role } });
+      return;
+    }
+
+    router.replace({ pathname: "/home", params: { role } });
   };
 
   return (
@@ -109,6 +121,7 @@ export default function SignupScreen() {
           >
             <View style={styles.headerBlock}>
               <View style={styles.logoContainer}>
+                <Logo size="medium" />
               </View>
               <Text style={styles.title}>Create Account</Text>
               <Text style={styles.subtitle}>
@@ -307,6 +320,7 @@ const styles = StyleSheet.create({
   },
   logoContainer: {
     marginBottom: 16,
+    transform: [{ scale: 1 }],
   },
   headerBlock: {
     marginBottom: 26,

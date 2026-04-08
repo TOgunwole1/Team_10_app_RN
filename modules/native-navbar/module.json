@@ -1,0 +1,10 @@
+{
+  "name": "native-navbar",
+  "displayName": "Native Navbar",
+  "description": "Native iOS glass morphism navbar module",
+  "version": "0.1.0",
+  "platforms": ["ios"],
+  "ios": {
+    "modules": ["NativeNavbarModule"]
+  }
+}
