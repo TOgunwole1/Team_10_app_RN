@@ -231,8 +231,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     padding: 8,
-    borderRadius: 12,
-    backgroundColor: "rgba(223,231,255,0.08)",
+    backgroundColor: "transparent",
   },
   headerTextCol: {
     flex: 1,

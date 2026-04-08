@@ -79,7 +79,19 @@ export default function SignupScreen() {
     setLoading(true);
     await new Promise((resolve) => setTimeout(resolve, 1400));
     setLoading(false);
-    router.replace("/home");
+    const normalizedRole = role.trim().toLowerCase();
+
+    if (normalizedRole === "admin") {
+      router.replace({ pathname: "/admin/dashboard", params: { role } });
+      return;
+    }
+
+    if (normalizedRole === "creator") {
+      router.replace({ pathname: "/creator", params: { role } });
+      return;
+    }
+
+    router.replace({ pathname: "/home", params: { role } });
   };
 
   return (
