@@ -1,0 +1,10 @@
+{
+  "name": "native-navbar",
+  "version": "0.1.0",
+  "description": "Native iOS glass morphism navbar",
+  "main": "app.plugin.js",
+  "types": "index.ts",
+  "dependencies": {
+    "expo-modules-core": "^1.11.0"
+  }
+}

@@ -1,0 +1,101 @@
+Project:Indie Game MarketplaceTeam No.:10Class:CSE 3310; Spring 2026 Module:Unified Modeling Language (UML)Deliverable:UML Document – Increment I deliveryVersion:[1.0]Date:[02/13/2026]
+
+
+
+
+
+
+
+
+Contributors:
+Thang Doan Le
+Christian Dinh-Thien Nguyen
+Tolu Ogunwole
+Abdullahi Khalafalla
+
+
+
+Revision History
+
+Version numberDateOriginatorReason for changeHigh-level description of changes1.002/13/2026Team 10Initial draftProject description and core UML diagrams
+
+
+TABLE OF CONTENTS
+1.  INTRODUCTION AND PROJECT OVERVIEW	3
+2.  OBJECTIVES 	4
+2.1 BUSINESS Objectives 	5
+2.2 SYSTEM Objectives 	6
+2. PROJECT CONTEXT DIAGRAM	4
+3.  UML DIAGRAM	5
+3.1 UML - Class Diagram - System	5
+3.2 UML - STD - Login & Registration	6
+3.3 UML - Activity Diagram - Payment	7
+3.4 UML - STD - Search	8 
+3.5 UML - Use Case Diagram - Indie Game Marketplace	9
+
+
+1.  Introduction and Project Overview
+
+Our app will be an Indie-Game marketplace. The focus is to target small, independent creators, and help them grow their business. General users will experience a modern interface with various games and demos yet keeping the priority aligning with their interests. To keep integrity and standardization, administrators will manage the marketplace as well as prohibit inappropriate behavior from users. The security of transactions between users and publishers will be prioritized and transparent to avoid fraud and schemes. An authorization system is used to ensure the session of security and individuality for each user.
+Core components: 
+o Consumer: browse listings, search and filter, access item page, checkout with a mock payment flow, and edit account profile.
+o Creators: create, manage their product pages, access their product listings.
+o Admin: manage users, approve/disapprove products on the marketplace.
+o Marketplace: display Listings based on Consumer interests, search query.
+o Authorization system: approve/disapprove login or register requests, storing confidential information from the user.
+o Transaction system: create mock payment, ensure valid details for purchase, create receipt.
+Our app will resemble Steam (game marketplace app on PC) and Google store (android marketplace app) as we draw inspiration from them.  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+2. Objectives
+
+2.1 BUSINESS Objectives
+Our goal is to gather 
+2.2 SYSTEM Objectives
+
+
+3. Project Context Diagram
+
+
+L
+3.  UML Diagrams
+
+3.1 UML - CLASS DIAGRAM - SYSTEM
+
+
+
+3.2 UML – STD – Login & Registration
+
+
+3.3 UML - ACTIVITY DIAGRAM - PAYMENT
+
+
+
+
+3.4 UML - STD - SEARCH
+
+
+
+3.5 UML - USE CASE DIAGRAM- INDIE GAME MARKETPLACE
+5
+		
+
+	
+
+	i
+
+
+
+
