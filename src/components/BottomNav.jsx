@@ -20,7 +20,7 @@ try {
 const MATERIAL_TO_SF = {
   article: "doc.text",
   "person-outline": "person",
-  store: "bag",
+  store: "storefront",
   "rocket-launch": "paperplane",
   "grid-view": "square.grid.2x2",
   "sports-esports": "gamecontroller",
