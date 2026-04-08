@@ -38,6 +38,13 @@ export default function RootLayout() {
           <Stack.Screen name="checkout" />
           <Stack.Screen name="help" />
           <Stack.Screen name="profile" />
+          <Stack.Screen name="settings" />
+          <Stack.Screen name="admin/dashboard" />
+          <Stack.Screen name="admin/reports" />
+          <Stack.Screen name="admin/products" />
+          <Stack.Screen name="admin/product-description" />
+          <Stack.Screen name="admin/users" />
+          <Stack.Screen name="admin/settings" />
           <Stack.Screen name="creator" />
           <Stack.Screen name="creator/profile" />
           <Stack.Screen name="creator/library" />

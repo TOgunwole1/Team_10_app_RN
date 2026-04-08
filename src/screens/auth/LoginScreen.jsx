@@ -73,6 +73,18 @@ export default function LoginScreen() {
       }).start(resolve),
     );
     setLoading(false);
+    const normalizedRole = role.trim().toLowerCase();
+
+    if (normalizedRole === "admin") {
+      router.replace({ pathname: "/admin/dashboard", params: { role } });
+      return;
+    }
+
+    if (normalizedRole === "creator") {
+      router.replace({ pathname: "/creator", params: { role } });
+      return;
+    }
+
     router.replace({ pathname: "/home", params: { role } });
   };
 

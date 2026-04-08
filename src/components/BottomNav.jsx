@@ -153,9 +153,32 @@ function AndroidM3Nav({ navItems, activeTab, handlePress }) {
 
 function BottomNav({ activeTab = "store", role }) {
   const navItems = getNavItemsForRole(role);
+  const normalizedRole = (role || "").toLowerCase();
   const router = useRouter();
   const { openCart } = useContext(CartContext);
   const handlePress = (item) => {
+    if (normalizedRole === "admin") {
+      if (item.key === "dashboard") {
+        router.push({ pathname: "/admin/dashboard", params: { role } });
+        return;
+      }
+
+      if (item.key === "products") {
+        router.push({ pathname: "/admin/products", params: { role } });
+        return;
+      }
+
+      if (item.key === "users") {
+        router.push({ pathname: "/admin/users", params: { role } });
+        return;
+      }
+
+      if (item.key === "settings") {
+        router.push({ pathname: "/admin/settings", params: { role } });
+        return;
+      }
+    }
+
     if (item.key === "rocket") {
       router.push({ pathname: "/creator", params: { role: "creator" } });
       return;

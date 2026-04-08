@@ -1,13 +1,18 @@
 import { Image } from "expo-image";
 import { memo } from "react";
-import { StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import Logo from "./Logo";
 
-function Header() {
+function Header({ onProfilePress }) {
   return (
     <View style={styles.container}>
       <Logo size="medium" />
-      <View style={styles.profileWrap}>
+      <Pressable
+        style={styles.profileWrap}
+        onPress={onProfilePress}
+        disabled={!onProfilePress}
+        hitSlop={8}
+      >
         <Image
           source="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80"
           style={styles.profileImage}
@@ -16,7 +21,7 @@ function Header() {
           transition={200}
         />
         <View style={styles.onlineDot} />
-      </View>
+      </Pressable>
     </View>
   );
 }

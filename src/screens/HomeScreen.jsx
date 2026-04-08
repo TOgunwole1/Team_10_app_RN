@@ -2,7 +2,14 @@ import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { memo, useCallback, useContext, useMemo, useState } from "react";
+import {
+    memo,
+    useCallback,
+    useContext,
+    useEffect,
+    useMemo,
+    useState,
+} from "react";
 import {
     FlatList,
     Pressable,
@@ -147,10 +154,11 @@ const ListHeader = memo(function ListHeader({
   onChangeCarouselTab,
   carouselData,
   onPressGame,
+  onPressProfile,
 }) {
   return (
     <>
-      <Header />
+      <Header onProfilePress={onPressProfile} />
       <SearchBar />
       <GameofTheWeekBanner onPress={onPressGame} />
       <StatBar />
@@ -184,9 +192,16 @@ export default function HomeScreen() {
     useContext(CartContext);
   const roleParam = Array.isArray(params.role) ? params.role[0] : params.role;
   const role = roleParam || "";
+  const normalizedRole = role.trim().toLowerCase();
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [carouselTab, setCarouselTab] = useState("Featured");
   const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    if (normalizedRole === "admin") {
+      router.replace({ pathname: "/admin/dashboard", params: { role } });
+    }
+  }, [normalizedRole, role, router]);
 
   const handleCheckout = async () => {
     setIsLoading(true);
@@ -227,6 +242,13 @@ export default function HomeScreen() {
     },
     [role, router],
   );
+
+  const handleProfilePress = useCallback(() => {
+    router.push({
+      pathname: "/settings",
+      params: { role: role || "customer" },
+    });
+  }, [role, router]);
 
   const renderGameItem = useCallback(
     ({ item }) => (
@@ -270,6 +292,7 @@ export default function HomeScreen() {
               onChangeCarouselTab={setCarouselTab}
               carouselData={carouselData}
               onPressGame={handleGamePress}
+              onPressProfile={handleProfilePress}
             />
           }
           ListEmptyComponent={

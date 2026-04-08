@@ -2,10 +2,11 @@ import { Ionicons, MaterialIcons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
-import { memo, useMemo } from "react";
+import { memo, useCallback, useMemo } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import BottomNav from "../../components/BottomNav";
+import Header from "../../components/Header";
 
 const listings = [
   {
@@ -102,6 +103,9 @@ const MemoListingCard = memo(ListingCard);
 
 export default function CreatorScreen() {
   const router = useRouter();
+  const handleProfilePress = useCallback(() => {
+    router.push({ pathname: "/settings", params: { role: "creator" } });
+  }, [router]);
 
   return (
     <SafeAreaView style={styles.safeArea} edges={["top"]}>
@@ -118,6 +122,8 @@ export default function CreatorScreen() {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.scrollContent}
         >
+          <Header onProfilePress={handleProfilePress} />
+
           <View style={styles.hero}>
             <LinearGradient
               colors={["rgba(28,36,72,0.7)", "rgba(16,21,44,0.85)"]}

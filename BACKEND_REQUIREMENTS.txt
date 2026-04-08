@@ -3,8 +3,8 @@
                          BACKEND REQUIREMENTS
 ================================================================================
 
-Last Updated: April 6, 2026
-Current Status: Frontend MVP with Navigation, Backend-Managed Auth, Cart, Game Library, Favorites, Game Description, Customer Profile, Creator Profile, Demo-as-$0 Trial in Cart, Item Removal (X)
+Last Updated: April 8, 2026
+Current Status: Frontend MVP with role-gated navigation, Admin Reports screen, shared Settings screen (customer/creator/admin), camera/image card scan + OCR parsing flow, cart, library, favorites, and creator/admin dashboards
 
 ================================================================================
 GAME CATALOG & FOLDER NAMING REFERENCE
@@ -1384,6 +1384,111 @@ here so the backend spec fully accounts for the actual frontend implementation.
     manage local state, or call endpoints already specified elsewhere.
   - No additional backend API surface is required unless new data fields are added
     to the screens they render.
+
+15.8 Shared Settings Screen & Payment Setup (NEW - PROJECT SCAN)
+  Frontend Components:
+  - SettingsScreen() in src/screens/SettingsScreen.jsx
+  - AdminSettingsScreen() now reuses shared settings with admin role
+  - Role entry points:
+    • Customer/Creator enter settings from profile picture tap
+    • Admin enters settings from navbar gear icon
+
+  Backend Touchpoints (ADDED):
+  - Payment method onboarding state per user (card, PayPal, Apple Pay)
+  - Default payment method selection persistence
+  - Card scan OCR pipeline for camera and uploaded images
+  - Parsed card metadata storage (masked only, never raw PAN/CVV)
+
+  Endpoints (ADDED/REFINED):
+  GET /users/:userId/settings/payment
+    Response: {
+      defaultMethod: "card|paypal|applePay",
+      methods: {
+        card: { configured, brand, last4, expiryMonth, expiryYear, holderNameMasked },
+        paypal: { configured, paypalAccountEmailMasked },
+        applePay: { configured, deviceEligible }
+      }
+    }
+
+  PATCH /users/:userId/settings/payment/default
+    Request: { method: "card|paypal|applePay" }
+    Response: { success, defaultMethod }
+
+  POST /users/:userId/payment-methods/card/scan
+    Request: multipart/form-data { file }
+    Response: {
+      success,
+      parsed: { brand, last4, expiryMonth, expiryYear, holderName },
+      paymentMethodId
+    }
+    Validation:
+    - OCR parse must include card number and expiry before save
+    - Persist only tokenized card + masked metadata
+
+  POST /users/:userId/payment-methods/paypal/setup
+    Response: { setupUrl or linkedAccountId, configured }
+
+  POST /users/:userId/payment-methods/apple-pay/setup
+    Response: { merchantSession or setupStatus, configured }
+
+15.9 Admin Reports Analytics Surface (NEW - PROJECT SCAN)
+  Frontend Components:
+  - AdminReportsScreen() in src/screens/admin/AdminReportsScreen.jsx
+  - Date range chips: Today, 7D, 30D, 90D
+  - Sections: KPI cards, revenue trend, orders by category,
+    live product performance, operational alerts
+
+  Backend Touchpoints (ADDED):
+  - Aggregated metrics by range
+  - Category order distribution
+  - Live product revenue/conversion table
+  - Alert generation for anomalies (refund spikes, engagement drops)
+
+  Endpoints (ADDED/REFINED):
+  GET /admin/reports/overview
+    Query: { range=today|7d|30d|90d }
+    Response: {
+      kpis: {
+        revenue, revenueDelta,
+        orders, ordersDelta,
+        activeUsers, activeUsersDelta,
+        refundRate, refundRateDelta
+      },
+      revenueTrend: [ { date, value } ],
+      categoryOrders: [ { category, orders } ],
+      liveProductPerformance: [ { gameId, title, revenue, conversionRate } ],
+      alerts: [ { id, severity, title, subtitle, createdAt } ]
+    }
+
+  GET /admin/reports/alerts
+    Query: { status=open|acknowledged|resolved, range }
+    Response: [ { id, title, subtitle, severity, status, createdAt } ]
+
+  PATCH /admin/reports/alerts/:alertId
+    Request: { status: "acknowledged|resolved", note }
+    Response: { success, alert }
+
+15.10 Role-Gated Navigation Rules (NEW - PROJECT SCAN)
+  Frontend-Observed Rules:
+  - Admin must not enter customer marketplace home flow
+  - Admin default landing should be /admin/dashboard
+  - Creator default landing should be /creator
+  - Customer default landing should be /home
+
+  Backend Requirements:
+  - Enforce role-aware landing payload after auth
+  - Reject role-mismatched resource access with 403
+
+  Endpoint Contract Refinement:
+  POST /auth/login and POST /auth/register responses should include:
+    { role, defaultRoute }
+  where defaultRoute is one of:
+    /admin/dashboard | /creator | /home
+
+  Access Control Examples:
+  - Admin token calling customer-only marketplace personalization endpoints
+    should return 403 unless explicitly shared.
+  - Customer/Creator token calling /admin/* should always return 403.
 
 ================================================================================
 END OF DOCUMENT
