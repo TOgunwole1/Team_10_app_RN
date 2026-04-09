@@ -121,8 +121,8 @@ class NativeNavbarView: UIView {
     }
   }
   
-  private func createNavButton(key: String, isAvatar: Bool, isActive: Bool) -> UIButton {
-    let button = UIButton(type: .system)
+  private func createNavButton(key: String, isAvatar: Bool, isActive: Bool) -> UIControl {
+    let button = UIControl()
     button.translatesAutoresizingMaskIntoConstraints = false
     
     // Pill-shaped background with refined styling
@@ -134,10 +134,36 @@ class NativeNavbarView: UIView {
     } else {
       button.backgroundColor = UIColor.clear
     }
+
+    let container = UIStackView()
+    container.axis = .vertical
+    container.alignment = .center
+    container.distribution = .fill
+    container.spacing = 2
+    container.translatesAutoresizingMaskIntoConstraints = false
+
+    let iconHolder = UIView()
+    iconHolder.translatesAutoresizingMaskIntoConstraints = false
+    NSLayoutConstraint.activate([
+      iconHolder.widthAnchor.constraint(equalToConstant: 26),
+      iconHolder.heightAnchor.constraint(equalToConstant: 22),
+    ])
+
+    let iconView = UIImageView()
+    iconView.translatesAutoresizingMaskIntoConstraints = false
+    iconView.contentMode = .scaleAspectFit
     
     // Set button image based on key with refined sizing
-    let config = UIImage.SymbolConfiguration(pointSize: 20, weight: .medium)
+    let config = UIImage.SymbolConfiguration(pointSize: 18, weight: .medium)
     let iconName = getIconName(for: key, isAvatar: isAvatar)
+
+    var resolvedImage = UIImage(systemName: iconName, withConfiguration: config)
+    if resolvedImage == nil && key == "store" {
+      // Fallback chain keeps the store tab storefront-like on older iOS symbol sets.
+      resolvedImage = UIImage(systemName: "storefront", withConfiguration: config)
+        ?? UIImage(systemName: "storefront.fill", withConfiguration: config)
+        ?? UIImage(systemName: "building.2", withConfiguration: config)
+    }
     
     if let image = UIImage(systemName: iconName, withConfiguration: config) {
       button.setImage(image, for: .normal)
@@ -145,11 +171,18 @@ class NativeNavbarView: UIView {
         ? UIColor(red: 29/255, green: 97/255, blue: 231/255, alpha: 1.0)
         : UIColor(red: 44/255, green: 48/255, blue: 62/255, alpha: 1.0)
     }
+
+    let label = UILabel()
+    label.translatesAutoresizingMaskIntoConstraints = false
+    label.text = getTitle(for: key, isAvatar: isAvatar)
+    label.font = UIFont.systemFont(ofSize: 10, weight: .semibold)
+    label.textAlignment = .center
+    label.adjustsFontForContentSizeCategory = true
+    label.textColor = isActive ? UIColor.white : UIColor(red: 82/255, green: 93/255, blue: 113/255, alpha: 1.0)
     
     // Padding for balanced spacing
     button.contentEdgeInsets = UIEdgeInsets(top: 10, left: 16, bottom: 10, right: 16)
     
-    // Height constraint
     NSLayoutConstraint.activate([
       button.heightAnchor.constraint(equalToConstant: 44)
     ])
@@ -171,23 +204,59 @@ class NativeNavbarView: UIView {
     case "library", "list": return "doc.text"
     case "profile", "user": return "person"
     case "store": return "storefront"
-    case "rocket": return "rocket.fill"
+    case "rocket": return "wrench.and.screwdriver"
     case "dashboard": return "square.grid.2x2"
     case "products": return "gamecontroller"
-    case "users": return "person.2"
+    case "users": return "person"
     case "settings": return "gearshape"
     case "bag": return "bag"
     case "help": return "questionmark.circle"
     default: return "circle"
     }
   }
+
+  private func getTitle(for key: String, isAvatar: Bool) -> String {
+    if isAvatar || key == "avatar" {
+      return "AI"
+    }
+
+    switch key {
+    case "library", "list": return "Library"
+    case "profile", "user": return "Profile"
+    case "store": return "Store"
+    case "rocket": return "Tools"
+    case "dashboard": return "Dashboard"
+    case "products": return "Products"
+    case "users": return "Users"
+    case "settings": return "Settings"
+    case "bag": return "Cart"
+    case "help": return "Help"
+    default: return key.capitalized
+    }
+  }
   
   private func updateActiveTab() {
     stackView.arrangedSubviews.enumerated().forEach { index, view in
-      guard let button = view as? UIButton else { return }
+      guard let button = view as? UIControl else { return }
       
       let itemKey = items[safe: index]?["key"] as? String
       let isActive = itemKey == activeTab
+
+      let label = button.subviews
+        .compactMap { $0 as? UIStackView }
+        .first?
+        .arrangedSubviews
+        .compactMap { $0 as? UILabel }
+        .first
+
+      let iconView = button.subviews
+        .compactMap { $0 as? UIStackView }
+        .first?
+        .arrangedSubviews
+        .first?
+        .subviews
+        .compactMap { $0 as? UIImageView }
+        .first
       
       if isActive {
         button.backgroundColor = UIColor.white.withAlphaComponent(0.55)

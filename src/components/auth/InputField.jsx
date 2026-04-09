@@ -125,7 +125,7 @@ function InputField({
           autoComplete={autoComplete}
           showSoftInputOnFocus={true}
           secureTextEntry={secureTextEntry}
-          style={styles.input}
+          style={[styles.input, icon ? styles.inputWithIcon : null]}
           selectionColor="#7299ff"
           editable={true}
         />
@@ -177,6 +177,9 @@ const styles = StyleSheet.create({
     paddingVertical: 0,
     paddingHorizontal: 14,
     zIndex: 1,
+  },
+  inputWithIcon: {
+    paddingLeft: 8,
   },
   inputContainer: {
     alignItems: "center",

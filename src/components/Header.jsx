@@ -56,14 +56,11 @@ export default MemoizedHeader;
 const styles = StyleSheet.create({
   androidAppbar: {
     elevation: 0,
+    justifyContent: "space-between",
   },
-  androidTitle: {
-    fontSize: 18,
-    fontWeight: "800",
-  },
-  androidSubtitle: {
-    fontSize: 12,
-    fontWeight: "600",
+  androidBrandWrap: {
+    flex: 1,
+    paddingLeft: 8,
   },
   container: {
     alignItems: "center",
