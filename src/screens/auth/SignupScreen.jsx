@@ -3,14 +3,14 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import {
-    KeyboardAvoidingView,
-    Modal,
-    Platform,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    Text,
-    View,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Logo from "../../components/Logo";
@@ -104,10 +104,12 @@ export default function SignupScreen() {
             "transparent",
           ]}
           style={styles.topGlow}
+          pointerEvents="none"
         />
         <LinearGradient
           colors={["rgba(66,123,255,0.2)", "transparent"]}
           style={styles.sideGlow}
+          pointerEvents="none"
         />
 
         <KeyboardAvoidingView
@@ -130,6 +132,7 @@ export default function SignupScreen() {
             </View>
 
             <View style={styles.formBlock}>
+              <View style={styles.formCard}>
               <InputField
                 icon="person-outline"
                 placeholder="Full name"
@@ -270,12 +273,15 @@ export default function SignupScreen() {
                 error={errors.confirmPassword}
               />
 
+              <View style={styles.formDivider} />
+
               <GradientButton
                 label="Create Account"
                 loading={loading}
                 onPress={handleSignup}
                 disabled={!isFormFilled}
               />
+              </View>
             </View>
 
             <View style={styles.footerWrap}>
@@ -317,6 +323,18 @@ const styles = StyleSheet.create({
   },
   formBlock: {
     marginTop: 10,
+  },
+  formCard: {
+    backgroundColor: "rgba(255,255,255,0.06)",
+    borderColor: "rgba(255,255,255,0.14)",
+    borderRadius: 18,
+    borderWidth: 1,
+    paddingHorizontal: 14,
+    paddingTop: 10,
+    paddingBottom: 16,
+  },
+  formDivider: {
+    height: 12,
   },
   logoContainer: {
     marginBottom: 16,
@@ -365,9 +383,10 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1,
     flexDirection: "row",
-    marginBottom: 6,
+    marginBottom: 12,
+    minHeight: 56,
     paddingHorizontal: 16,
-    paddingVertical: 14,
+    paddingVertical: 12,
   },
   roleDropdownError: {
     borderColor: "#ff6b6b",

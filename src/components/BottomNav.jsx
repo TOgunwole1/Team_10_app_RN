@@ -1,4 +1,8 @@
-import { FontAwesome5, Ionicons, MaterialCommunityIcons, MaterialIcons } from "@expo/vector-icons";
+import {
+    FontAwesome5,
+    Ionicons,
+    MaterialIcons
+} from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
@@ -121,12 +125,18 @@ function AndroidM3Nav({ navItems, activeTab, handlePress }) {
   const index = navItems.findIndex((i) => i.key === activeTab) ?? 0;
 
   const MATERIAL3_ICON_MAP = {
-    article: { active: "book-open-page-variant", inactive: "book-open-page-variant-outline" },
+    article: {
+      active: "book-open-page-variant",
+      inactive: "book-open-page-variant-outline",
+    },
     "person-outline": { active: "account", inactive: "account-outline" },
     store: { active: "store", inactive: "store-outline" },
     "rocket-launch": { active: "rocket", inactive: "rocket-outline" },
     "grid-view": { active: "view-grid", inactive: "view-grid-outline" },
-    "sports-esports": { active: "controller-classic", inactive: "controller-classic-outline" },
+    "sports-esports": {
+      active: "controller-classic",
+      inactive: "controller-classic-outline",
+    },
     group: { active: "account-group", inactive: "account-group-outline" },
     settings: { active: "cog", inactive: "cog-outline" },
     "shopping-bag": { active: "shopping", inactive: "shopping-outline" },
@@ -135,7 +145,10 @@ function AndroidM3Nav({ navItems, activeTab, handlePress }) {
 
   const routes = navItems.map((item) => ({
     key: item.key,
-    title: item.key === "avatar" ? "AI" : item.key.charAt(0).toUpperCase() + item.key.slice(1),
+    title:
+      item.key === "avatar"
+        ? "AI"
+        : item.key.charAt(0).toUpperCase() + item.key.slice(1),
     focusedIcon: MATERIAL3_ICON_MAP[item.icon]?.active ?? "robot",
     unfocusedIcon: MATERIAL3_ICON_MAP[item.icon]?.inactive ?? "robot-outline",
   }));

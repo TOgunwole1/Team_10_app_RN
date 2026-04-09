@@ -9,7 +9,13 @@ function Header({ onProfilePress }) {
 
   if (Platform.OS === "android") {
     return (
-      <Appbar.Header elevated style={[styles.androidAppbar, { backgroundColor: theme.colors.surface }]}>
+      <Appbar.Header
+        elevated
+        style={[
+          styles.androidAppbar,
+          { backgroundColor: theme.colors.surface },
+        ]}
+      >
         <Appbar.Content
           title="IGM"
           subtitle="Indie Game Marketplace"

@@ -93,16 +93,12 @@ function InputField({
           tint="dark"
           style={styles.blurOverlay}
           pointerEvents="none"
-        >
-          {icon ? (
-            <Ionicons
-              name={icon}
-              size={18}
-              color="#93a4c4"
-              style={styles.leftIcon}
-            />
-          ) : null}
-        </BlurView>
+        />
+        {icon ? (
+          <View style={styles.leftIconRail}>
+            <Ionicons name={icon} size={18} color="#93a4c4" />
+          </View>
+        ) : null}
         <TextInput
           ref={inputRef}
           value={value}
@@ -175,11 +171,15 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     borderWidth: 1,
     flexDirection: "row",
+    justifyContent: "center",
     height: 56,
     overflow: "hidden",
   },
-  leftIcon: {
-    marginRight: 10,
+  leftIconRail: {
+    alignItems: "center",
+    justifyContent: "center",
+    height: 56,
+    width: 40,
     zIndex: 2,
   },
   wrap: {
