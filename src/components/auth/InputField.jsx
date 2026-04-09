@@ -1,8 +1,19 @@
 import { Ionicons, MaterialIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { memo, useRef } from "react";
-import { Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
-import { HelperText, TextInput as PaperTextInput, useTheme } from "react-native-paper";
+import {
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
+import {
+  HelperText,
+  TextInput as PaperTextInput,
+  useTheme,
+} from "react-native-paper";
 import { getAndroidIconName } from "../../utils/iconMapping";
 
 function InputField({
@@ -78,7 +89,10 @@ function InputField({
             ) : null
           }
         />
-        <HelperText type={error ? "error" : "info"} visible={Boolean(error || helperText)}>
+        <HelperText
+          type={error ? "error" : "info"}
+          visible={Boolean(error || helperText)}
+        >
           {error || helperText || ""}
         </HelperText>
       </View>
@@ -93,16 +107,12 @@ function InputField({
           tint="dark"
           style={styles.blurOverlay}
           pointerEvents="none"
-        >
-          {icon ? (
-            <Ionicons
-              name={icon}
-              size={18}
-              color="#93a4c4"
-              style={styles.leftIcon}
-            />
-          ) : null}
-        </BlurView>
+        />
+        {icon ? (
+          <View style={styles.iconRail}>
+            <Ionicons name={icon} size={18} color="#93a4c4" />
+          </View>
+        ) : null}
         <TextInput
           ref={inputRef}
           value={value}
@@ -115,7 +125,7 @@ function InputField({
           autoComplete={autoComplete}
           showSoftInputOnFocus={true}
           secureTextEntry={secureTextEntry}
-          style={styles.input}
+          style={[styles.input, icon ? styles.inputWithIcon : null]}
           selectionColor="#7299ff"
           editable={true}
         />
@@ -168,6 +178,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     zIndex: 1,
   },
+  inputWithIcon: {
+    paddingLeft: 8,
+  },
   inputContainer: {
     alignItems: "center",
     backgroundColor: "rgba(255,255,255,0.08)",
@@ -178,8 +191,12 @@ const styles = StyleSheet.create({
     height: 56,
     overflow: "hidden",
   },
-  leftIcon: {
-    marginRight: 10,
+  iconRail: {
+    alignItems: "center",
+    height: "100%",
+    justifyContent: "center",
+    paddingLeft: 14,
+    paddingRight: 4,
     zIndex: 2,
   },
   wrap: {

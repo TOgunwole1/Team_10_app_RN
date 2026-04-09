@@ -19,6 +19,7 @@ const ANDROID_ICON_MAP = {
   "lock-closed-outline": "lock-outline",
   "mail-outline": "mail-outline",
   "notifications-outline": "notifications-none",
+  "person-circle-outline": "person-outline",
   "person-outline": "person-outline",
   send: "send",
   sparkles: "auto-awesome",

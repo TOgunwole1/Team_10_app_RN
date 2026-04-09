@@ -9,13 +9,20 @@ function Header({ onProfilePress }) {
 
   if (Platform.OS === "android") {
     return (
-      <Appbar.Header elevated style={[styles.androidAppbar, { backgroundColor: theme.colors.surface }]}>
-        <Appbar.Content
-          title="IGM"
-          subtitle="Indie Game Marketplace"
-          titleStyle={styles.androidTitle}
-          subtitleStyle={styles.androidSubtitle}
-        />
+      <Appbar.Header
+        elevated
+        style={[
+          styles.androidAppbar,
+          { backgroundColor: theme.colors.surface },
+        ]}
+      >
+        <View style={styles.androidBrandWrap}>
+          <Logo
+            size="small"
+            color={theme.colors.onSurface}
+            fullTextColor={theme.colors.onSurfaceVariant}
+          />
+        </View>
         {onProfilePress ? (
           <Appbar.Action icon="account-circle" onPress={onProfilePress} />
         ) : null}
@@ -50,14 +57,11 @@ export default MemoizedHeader;
 const styles = StyleSheet.create({
   androidAppbar: {
     elevation: 0,
+    justifyContent: "space-between",
   },
-  androidTitle: {
-    fontSize: 18,
-    fontWeight: "800",
-  },
-  androidSubtitle: {
-    fontSize: 12,
-    fontWeight: "600",
+  androidBrandWrap: {
+    flex: 1,
+    paddingLeft: 8,
   },
   container: {
     alignItems: "center",

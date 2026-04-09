@@ -3,7 +3,7 @@ import SwiftUI
 
 @available(iOS 13.0, *)
 class NativeNavbarView: UIView {
-  private let blurEffect = UIBlurEffect(style: .systemMaterialDark)
+  private let blurEffect = UIBlurEffect(style: .systemUltraThinMaterialLight)
   private let stackView = UIStackView()
   private var onTabPressed: ((String) -> Void)?
   
@@ -37,7 +37,7 @@ class NativeNavbarView: UIView {
     
     // Semi-transparent overlay for glass effect
     let overlayView = UIView()
-    overlayView.backgroundColor = UIColor(red: 18/255, green: 20/255, blue: 28/255, alpha: 0.3)
+    overlayView.backgroundColor = UIColor(white: 1, alpha: 0.24)
     overlayView.translatesAutoresizingMaskIntoConstraints = false
     blurView.contentView.addSubview(overlayView)
     
@@ -67,9 +67,14 @@ class NativeNavbarView: UIView {
       stackView.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -12),
     ])
     
-    // Border with subtle glass effect
-    layer.borderColor = UIColor(white: 1, alpha: 0.12).cgColor
+    layer.cornerRadius = 28
+    layer.cornerCurve = .continuous
+    layer.borderColor = UIColor(white: 1, alpha: 0.45).cgColor
     layer.borderWidth = 1
+    layer.shadowColor = UIColor.black.cgColor
+    layer.shadowOpacity = 0.10
+    layer.shadowOffset = CGSize(width: 0, height: 14)
+    layer.shadowRadius = 18
   }
   
   private func setupButtons() {
@@ -87,12 +92,13 @@ class NativeNavbarView: UIView {
     }
   }
   
-  private func createNavButton(key: String, isAvatar: Bool, isActive: Bool) -> UIButton {
-    let button = UIButton(type: .system)
+  private func createNavButton(key: String, isAvatar: Bool, isActive: Bool) -> UIControl {
+    let button = UIControl()
     button.translatesAutoresizingMaskIntoConstraints = false
     
     // Pill-shaped background with refined styling
     button.layer.cornerRadius = 20
+    button.layer.cornerCurve = .continuous
     button.clipsToBounds = true
     
     if isActive {
@@ -100,22 +106,68 @@ class NativeNavbarView: UIView {
     } else {
       button.backgroundColor = UIColor(white: 1, alpha: 0.06)
     }
+
+    let container = UIStackView()
+    container.axis = .vertical
+    container.alignment = .center
+    container.distribution = .fill
+    container.spacing = 2
+    container.translatesAutoresizingMaskIntoConstraints = false
+
+    let iconHolder = UIView()
+    iconHolder.translatesAutoresizingMaskIntoConstraints = false
+    NSLayoutConstraint.activate([
+      iconHolder.widthAnchor.constraint(equalToConstant: 26),
+      iconHolder.heightAnchor.constraint(equalToConstant: 22),
+    ])
+
+    let iconView = UIImageView()
+    iconView.translatesAutoresizingMaskIntoConstraints = false
+    iconView.contentMode = .scaleAspectFit
     
     // Set button image based on key with refined sizing
-    let config = UIImage.SymbolConfiguration(pointSize: 20, weight: .medium)
+    let config = UIImage.SymbolConfiguration(pointSize: 18, weight: .medium)
     let iconName = getIconName(for: key, isAvatar: isAvatar)
-    
-    if let image = UIImage(systemName: iconName, withConfiguration: config) {
-      button.setImage(image, for: .normal)
-      button.tintColor = isActive ? UIColor(red: 246/255, green: 247/255, blue: 251/255, alpha: 1.0) : UIColor(red: 113/255, green: 128/255, blue: 153/255, alpha: 1.0)
+
+    var resolvedImage = UIImage(systemName: iconName, withConfiguration: config)
+    if resolvedImage == nil && key == "store" {
+      // Fallback chain keeps the store tab storefront-like on older iOS symbol sets.
+      resolvedImage = UIImage(systemName: "storefront", withConfiguration: config)
+        ?? UIImage(systemName: "storefront.fill", withConfiguration: config)
+        ?? UIImage(systemName: "building.2", withConfiguration: config)
     }
     
-    // Padding for balanced spacing
-    button.contentEdgeInsets = UIEdgeInsets(top: 10, left: 14, bottom: 10, right: 14)
+    if let image = resolvedImage {
+      iconView.image = image.withRenderingMode(.alwaysTemplate)
+      iconView.tintColor = isActive ? UIColor(red: 29/255, green: 97/255, blue: 231/255, alpha: 1.0) : UIColor(red: 82/255, green: 93/255, blue: 113/255, alpha: 1.0)
+    }
+
+    let label = UILabel()
+    label.translatesAutoresizingMaskIntoConstraints = false
+    label.text = getTitle(for: key, isAvatar: isAvatar)
+    label.font = UIFont.systemFont(ofSize: 10, weight: .semibold)
+    label.textAlignment = .center
+    label.adjustsFontForContentSizeCategory = true
+    label.textColor = isActive ? UIColor.white : UIColor(red: 82/255, green: 93/255, blue: 113/255, alpha: 1.0)
     
-    // Height constraint
+    iconHolder.addSubview(iconView)
     NSLayoutConstraint.activate([
-      button.heightAnchor.constraint(equalToConstant: 40)
+      iconView.centerXAnchor.constraint(equalTo: iconHolder.centerXAnchor),
+      iconView.centerYAnchor.constraint(equalTo: iconHolder.centerYAnchor),
+      iconView.widthAnchor.constraint(equalToConstant: 18),
+      iconView.heightAnchor.constraint(equalToConstant: 18),
+    ])
+
+    container.addArrangedSubview(iconHolder)
+    container.addArrangedSubview(label)
+    button.addSubview(container)
+    
+    NSLayoutConstraint.activate([
+      button.heightAnchor.constraint(equalToConstant: 52),
+      container.topAnchor.constraint(equalTo: button.topAnchor, constant: 8),
+      container.leadingAnchor.constraint(equalTo: button.leadingAnchor, constant: 12),
+      container.trailingAnchor.constraint(equalTo: button.trailingAnchor, constant: -12),
+      container.bottomAnchor.constraint(equalTo: button.bottomAnchor, constant: -8),
     ])
     
     // Action
@@ -135,30 +187,68 @@ class NativeNavbarView: UIView {
     case "library", "list": return "doc.text"
     case "profile", "user": return "person"
     case "store": return "storefront"
-    case "rocket": return "rocket.fill"
+    case "rocket": return "wrench.and.screwdriver"
     case "dashboard": return "square.grid.2x2"
     case "products": return "gamecontroller"
-    case "users": return "person.2"
+    case "users": return "person"
     case "settings": return "gearshape"
     case "bag": return "bag"
     case "help": return "questionmark.circle"
     default: return "circle"
     }
   }
+
+  private func getTitle(for key: String, isAvatar: Bool) -> String {
+    if isAvatar || key == "avatar" {
+      return "AI"
+    }
+
+    switch key {
+    case "library", "list": return "Library"
+    case "profile", "user": return "Profile"
+    case "store": return "Store"
+    case "rocket": return "Tools"
+    case "dashboard": return "Dashboard"
+    case "products": return "Products"
+    case "users": return "Users"
+    case "settings": return "Settings"
+    case "bag": return "Cart"
+    case "help": return "Help"
+    default: return key.capitalized
+    }
+  }
   
   private func updateActiveTab() {
     stackView.arrangedSubviews.enumerated().forEach { index, view in
-      guard let button = view as? UIButton else { return }
+      guard let button = view as? UIControl else { return }
       
       let itemKey = items[safe: index]?["key"] as? String
       let isActive = itemKey == activeTab
+
+      let label = button.subviews
+        .compactMap { $0 as? UIStackView }
+        .first?
+        .arrangedSubviews
+        .compactMap { $0 as? UILabel }
+        .first
+
+      let iconView = button.subviews
+        .compactMap { $0 as? UIStackView }
+        .first?
+        .arrangedSubviews
+        .first?
+        .subviews
+        .compactMap { $0 as? UIImageView }
+        .first
       
       if isActive {
-        button.backgroundColor = UIColor(red: 29/255, green: 97/255, blue: 231/255, alpha: 0.95)
-        button.tintColor = UIColor(red: 246/255, green: 247/255, blue: 251/255, alpha: 1.0)
+        button.backgroundColor = UIColor.white.withAlphaComponent(0.68)
+        label?.textColor = UIColor.white
+        iconView?.tintColor = UIColor(red: 29/255, green: 97/255, blue: 231/255, alpha: 1.0)
       } else {
-        button.backgroundColor = UIColor(white: 1, alpha: 0.06)
-        button.tintColor = UIColor(red: 113/255, green: 128/255, blue: 153/255, alpha: 1.0)
+        button.backgroundColor = UIColor.white.withAlphaComponent(0.12)
+        label?.textColor = UIColor(red: 82/255, green: 93/255, blue: 113/255, alpha: 1.0)
+        iconView?.tintColor = UIColor(red: 82/255, green: 93/255, blue: 113/255, alpha: 1.0)
       }
     }
   }

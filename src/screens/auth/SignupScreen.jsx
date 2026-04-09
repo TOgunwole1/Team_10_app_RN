@@ -3,14 +3,14 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import {
-    KeyboardAvoidingView,
-    Modal,
-    Platform,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    Text,
-    View,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Logo from "../../components/Logo";
@@ -153,7 +153,7 @@ export default function SignupScreen() {
                 ]}
                 onPress={() => setRoleMenuOpen(true)}
               >
-                <Ionicons name="briefcase-outline" size={20} color="#8f9bb3" />
+                <Ionicons name="people-outline" size={20} color="#8f9bb3" />
                 <Text
                   style={[
                     styles.roleDropdownText,
@@ -251,7 +251,7 @@ export default function SignupScreen() {
                 error={errors.password}
               />
               <InputField
-                icon="shield-checkmark-outline"
+                icon="lock-closed-outline"
                 placeholder="Confirm password"
                 autoComplete="password"
                 secureTextEntry={!showConfirmPassword}
