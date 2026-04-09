@@ -5,15 +5,15 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { memo, useMemo, useState } from "react";
 import {
     Alert,
-  Platform,
+    Platform,
     Pressable,
     ScrollView,
     StyleSheet,
     Text,
     View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { Appbar, Button, Card } from "react-native-paper";
+import { SafeAreaView } from "react-native-safe-area-context";
 import BottomNav from "../components/BottomNav";
 
 const PAYMENT_TOOLTIPS = {
@@ -323,7 +323,10 @@ function SettingsScreen({ forcedRole, hideBackButton = false }) {
             {shouldHideBackButton ? (
               <View style={styles.backButtonSpacer} />
             ) : (
-              <Pressable style={styles.backButton} onPress={() => router.back()}>
+              <Pressable
+                style={styles.backButton}
+                onPress={() => router.back()}
+              >
                 <Ionicons name="arrow-back" size={20} color="#f6f8ff" />
               </Pressable>
             )}
@@ -362,7 +365,7 @@ function SettingsScreen({ forcedRole, hideBackButton = false }) {
                   <Card.Content>
                     <Text style={styles.savedCardTitle}>Saved card</Text>
                     <Text style={styles.savedCardText}>
-                      {cardDetails.brand} •••• {cardDetails.last4} · Exp {" "}
+                      {cardDetails.brand} •••• {cardDetails.last4} · Exp{" "}
                       {cardDetails.expiry}
                     </Text>
                     <Text style={styles.savedCardText}>
@@ -376,19 +379,29 @@ function SettingsScreen({ forcedRole, hideBackButton = false }) {
                 const isSelected = selectedPaymentMethod === method.id;
 
                 return (
-                  <Card key={method.id} mode="outlined" style={styles.androidNestedCard}>
+                  <Card
+                    key={method.id}
+                    mode="outlined"
+                    style={styles.androidNestedCard}
+                  >
                     <Card.Content>
                       <Pressable
                         style={styles.paymentRow}
                         onPress={() => selectPaymentMethod(method)}
                       >
                         <View style={styles.rowIconWrap}>
-                          <Ionicons name={method.icon} size={16} color="#dfe7ff" />
+                          <Ionicons
+                            name={method.icon}
+                            size={16}
+                            color="#dfe7ff"
+                          />
                         </View>
                         <View style={styles.paymentTextCol}>
                           <Text style={styles.rowLabel}>{method.label}</Text>
                           <Text style={styles.paymentStateText}>
-                            {method.configured ? "Configured" : "Setup required"}
+                            {method.configured
+                              ? "Configured"
+                              : "Setup required"}
                           </Text>
                         </View>
                         <Pressable
@@ -414,7 +427,9 @@ function SettingsScreen({ forcedRole, hideBackButton = false }) {
                           </Pressable>
                         ) : (
                           <View style={styles.radioOuter}>
-                            {isSelected ? <View style={styles.radioInner} /> : null}
+                            {isSelected ? (
+                              <View style={styles.radioInner} />
+                            ) : null}
                           </View>
                         )}
                       </Pressable>
@@ -424,7 +439,9 @@ function SettingsScreen({ forcedRole, hideBackButton = false }) {
               })}
 
               {activeTooltip === "card" ? (
-                <Text style={styles.androidHelperText}>{PAYMENT_TOOLTIPS.card}</Text>
+                <Text style={styles.androidHelperText}>
+                  {PAYMENT_TOOLTIPS.card}
+                </Text>
               ) : null}
             </Card.Content>
           </Card>
@@ -436,7 +453,10 @@ function SettingsScreen({ forcedRole, hideBackButton = false }) {
               method.
             </Text>
 
-            <Pressable style={styles.scanCardButton} onPress={scanCardFromCamera}>
+            <Pressable
+              style={styles.scanCardButton}
+              onPress={scanCardFromCamera}
+            >
               <Ionicons name="camera-outline" size={15} color="#dfe7ff" />
               <Text style={styles.scanCardButtonText}>
                 {isScanningCard
@@ -536,10 +556,7 @@ function SettingsScreen({ forcedRole, hideBackButton = false }) {
         {Platform.OS === "android"
           ? settingGroups.map((group) => (
               <Card key={group.id} mode="outlined" style={styles.androidCard}>
-                <Card.Title
-                  title={group.title}
-                  titleVariant="titleMedium"
-                />
+                <Card.Title title={group.title} titleVariant="titleMedium" />
                 <Card.Content>
                   {group.rows.map((row) => (
                     <Pressable key={row.id} style={styles.row}>
@@ -547,7 +564,11 @@ function SettingsScreen({ forcedRole, hideBackButton = false }) {
                         <Ionicons name={row.icon} size={16} color="#dfe7ff" />
                       </View>
                       <Text style={styles.rowLabel}>{row.label}</Text>
-                      <Ionicons name="chevron-forward" size={16} color="#8b98b9" />
+                      <Ionicons
+                        name="chevron-forward"
+                        size={16}
+                        color="#8b98b9"
+                      />
                     </Pressable>
                   ))}
                 </Card.Content>
@@ -562,7 +583,11 @@ function SettingsScreen({ forcedRole, hideBackButton = false }) {
                       <Ionicons name={row.icon} size={16} color="#dfe7ff" />
                     </View>
                     <Text style={styles.rowLabel}>{row.label}</Text>
-                    <Ionicons name="chevron-forward" size={16} color="#8b98b9" />
+                    <Ionicons
+                      name="chevron-forward"
+                      size={16}
+                      color="#8b98b9"
+                    />
                   </Pressable>
                 ))}
               </View>

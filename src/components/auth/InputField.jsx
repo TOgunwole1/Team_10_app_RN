@@ -2,17 +2,17 @@ import { Ionicons, MaterialIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { memo, useRef } from "react";
 import {
-  Platform,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
+    Platform,
+    Pressable,
+    StyleSheet,
+    Text,
+    TextInput,
+    View,
 } from "react-native";
 import {
-  HelperText,
-  TextInput as PaperTextInput,
-  useTheme,
+    HelperText,
+    TextInput as PaperTextInput,
+    useTheme,
 } from "react-native-paper";
 import { getAndroidIconName } from "../../utils/iconMapping";
 
@@ -109,7 +109,7 @@ function InputField({
           pointerEvents="none"
         />
         {icon ? (
-          <View style={styles.iconRail}>
+          <View style={styles.leftIconRail}>
             <Ionicons name={icon} size={18} color="#93a4c4" />
           </View>
         ) : null}
@@ -188,15 +188,15 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     borderWidth: 1,
     flexDirection: "row",
+    justifyContent: "center",
     height: 56,
     overflow: "hidden",
   },
-  iconRail: {
+  leftIconRail: {
     alignItems: "center",
-    height: "100%",
     justifyContent: "center",
-    paddingLeft: 14,
-    paddingRight: 4,
+    height: 56,
+    width: 40,
     zIndex: 2,
   },
   wrap: {

@@ -1,9 +1,16 @@
 import { Ionicons, MaterialIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { memo } from "react";
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import {
+    Platform,
+    Pressable,
+    ScrollView,
+    StyleSheet,
+    Text,
+    View,
+} from "react-native";
 import { Appbar, Button, Card, useTheme } from "react-native-paper";
+import { SafeAreaView } from "react-native-safe-area-context";
 import BottomNav from "../../components/BottomNav";
 
 const defaultMetrics = [
@@ -73,7 +80,13 @@ function AdminScreen({
   return (
     <SafeAreaView style={styles.safeArea} edges={["top"]}>
       {Platform.OS === "android" ? (
-        <Appbar.Header elevated style={[styles.androidAppbar, { backgroundColor: theme.colors.surface }]}>
+        <Appbar.Header
+          elevated
+          style={[
+            styles.androidAppbar,
+            { backgroundColor: theme.colors.surface },
+          ]}
+        >
           <Appbar.Content
             title={title}
             subtitle={subtitle}
@@ -107,42 +120,50 @@ function AdminScreen({
                 </View>
                 <Text style={styles.heroTitle}>{title}</Text>
                 <Text style={styles.heroSubtitle}>{subtitle}</Text>
-                <Button mode="contained-tonal" icon="insights" onPress={() => {}}>
+                <Button
+                  mode="contained-tonal"
+                  icon="insights"
+                  onPress={() => {}}
+                >
                   View reports
                 </Button>
               </View>
             </Card.Content>
           </Card>
         ) : (
-        <View style={styles.heroCard}>
-          <LinearGradient
-            colors={["rgba(50, 88, 190, 0.55)", "rgba(19, 24, 49, 0.92)"]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={StyleSheet.absoluteFillObject}
-          />
-          <View style={styles.heroContent}>
-            <View style={styles.heroBadge}>
-              <Ionicons name="shield-checkmark" size={14} color="#dfe7ff" />
-              <Text style={styles.heroBadgeText}>Admin Console</Text>
-            </View>
-            <Text style={styles.heroTitle}>{title}</Text>
-            <Text style={styles.heroSubtitle}>{subtitle}</Text>
+          <View style={styles.heroCard}>
+            <LinearGradient
+              colors={["rgba(50, 88, 190, 0.55)", "rgba(19, 24, 49, 0.92)"]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={StyleSheet.absoluteFillObject}
+            />
+            <View style={styles.heroContent}>
+              <View style={styles.heroBadge}>
+                <Ionicons name="shield-checkmark" size={14} color="#dfe7ff" />
+                <Text style={styles.heroBadgeText}>Admin Console</Text>
+              </View>
+              <Text style={styles.heroTitle}>{title}</Text>
+              <Text style={styles.heroSubtitle}>{subtitle}</Text>
 
-            <View style={styles.heroActions}>
-              <Pressable style={styles.secondaryButton}>
-                <MaterialIcons name="insights" size={16} color="#dfe7ff" />
-                <Text style={styles.secondaryButtonText}>View reports</Text>
-              </Pressable>
+              <View style={styles.heroActions}>
+                <Pressable style={styles.secondaryButton}>
+                  <MaterialIcons name="insights" size={16} color="#dfe7ff" />
+                  <Text style={styles.secondaryButtonText}>View reports</Text>
+                </Pressable>
+              </View>
             </View>
           </View>
-        </View>
         )}
 
         <View style={styles.metricsGrid}>
-          {metrics.map((item) => (
+          {metrics.map((item) =>
             Platform.OS === "android" ? (
-              <Card key={item.id} mode="outlined" style={styles.androidMetricCard}>
+              <Card
+                key={item.id}
+                mode="outlined"
+                style={styles.androidMetricCard}
+              >
                 <Card.Content>
                   <View style={styles.metricIconWrap}>
                     <MaterialIcons name={item.icon} size={18} color="#e8eeff" />
@@ -153,8 +174,8 @@ function AdminScreen({
               </Card>
             ) : (
               <MetricCard key={item.id} item={item} />
-            )
-          ))}
+            ),
+          )}
         </View>
 
         <View style={styles.sectionHeader}>
@@ -163,26 +184,38 @@ function AdminScreen({
         </View>
 
         <View style={styles.actionList}>
-          {actions.map((item) => (
+          {actions.map((item) =>
             Platform.OS === "android" ? (
-              <Card key={item.id} mode="outlined" style={styles.androidActionCard}>
+              <Card
+                key={item.id}
+                mode="outlined"
+                style={styles.androidActionCard}
+              >
                 <Card.Content>
                   <Pressable style={styles.actionRow}>
                     <View style={styles.actionIconWrap}>
-                      <MaterialIcons name={item.icon} size={18} color="#f6f8ff" />
+                      <MaterialIcons
+                        name={item.icon}
+                        size={18}
+                        color="#f6f8ff"
+                      />
                     </View>
                     <View style={styles.actionTextWrap}>
                       <Text style={styles.actionTitle}>{item.title}</Text>
                       <Text style={styles.actionSubtitle}>{item.subtitle}</Text>
                     </View>
-                    <Ionicons name="chevron-forward" size={18} color="#7f8aa8" />
+                    <Ionicons
+                      name="chevron-forward"
+                      size={18}
+                      color="#7f8aa8"
+                    />
                   </Pressable>
                 </Card.Content>
               </Card>
             ) : (
               <ActionRow key={item.id} item={item} />
-            )
-          ))}
+            ),
+          )}
         </View>
       </ScrollView>
 

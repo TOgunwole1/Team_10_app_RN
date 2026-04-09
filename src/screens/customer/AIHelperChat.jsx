@@ -13,13 +13,13 @@ import {
     View,
 } from "react-native";
 import {
-  Appbar,
-  Button,
-  Card,
-  Chip,
-  HelperText,
-  TextInput as PaperTextInput,
-  useTheme,
+    Appbar,
+    Button,
+    Card,
+    Chip,
+    HelperText,
+    TextInput as PaperTextInput,
+    useTheme,
 } from "react-native-paper";
 import { aiHelperKnowledge } from "../../../assets/training_docs/ai_helper_knowledge";
 
@@ -155,7 +155,10 @@ export default function AIHelperChat() {
       >
         <Appbar.Header
           elevated
-          style={[styles.androidAppbar, { backgroundColor: theme.colors.surface }]}
+          style={[
+            styles.androidAppbar,
+            { backgroundColor: theme.colors.surface },
+          ]}
         >
           <Appbar.BackAction onPress={() => router.back()} />
           <Appbar.Content
@@ -197,7 +200,11 @@ export default function AIHelperChat() {
 
           <View style={styles.androidChipRow}>
             {aiHelperKnowledge.quickAnswers.slice(0, 3).map((item) => (
-              <Chip key={item.q} mode="outlined" onPress={() => handleQuick(item)}>
+              <Chip
+                key={item.q}
+                mode="outlined"
+                onPress={() => handleQuick(item)}
+              >
                 {item.q}
               </Chip>
             ))}
@@ -206,7 +213,11 @@ export default function AIHelperChat() {
           <Text style={styles.androidSectionTitle}>Suggested questions</Text>
           <View style={styles.androidChipGrid}>
             {aiHelperKnowledge.quickAnswers.map((item) => (
-              <AndroidQuickAnswer key={item.q} item={item} onSelect={handleQuick} />
+              <AndroidQuickAnswer
+                key={item.q}
+                item={item}
+                onSelect={handleQuick}
+              />
             ))}
           </View>
 

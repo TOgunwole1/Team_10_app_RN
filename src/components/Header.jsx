@@ -16,13 +16,12 @@ function Header({ onProfilePress }) {
           { backgroundColor: theme.colors.surface },
         ]}
       >
-        <View style={styles.androidBrandWrap}>
-          <Logo
-            size="small"
-            color={theme.colors.onSurface}
-            fullTextColor={theme.colors.onSurfaceVariant}
-          />
-        </View>
+        <Appbar.Content
+          title="IGM"
+          subtitle="Indie Game Marketplace"
+          titleStyle={styles.androidTitle}
+          subtitleStyle={styles.androidSubtitle}
+        />
         {onProfilePress ? (
           <Appbar.Action icon="account-circle" onPress={onProfilePress} />
         ) : null}

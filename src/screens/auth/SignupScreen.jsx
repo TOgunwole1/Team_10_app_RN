@@ -104,10 +104,12 @@ export default function SignupScreen() {
             "transparent",
           ]}
           style={styles.topGlow}
+          pointerEvents="none"
         />
         <LinearGradient
           colors={["rgba(66,123,255,0.2)", "transparent"]}
           style={styles.sideGlow}
+          pointerEvents="none"
         />
 
         <KeyboardAvoidingView
@@ -130,152 +132,163 @@ export default function SignupScreen() {
             </View>
 
             <View style={styles.formBlock}>
-              <InputField
-                icon="person-outline"
-                placeholder="Full name"
-                autoCapitalize="words"
-                autoComplete="name"
-                value={fullName}
-                onChangeText={(value) => {
-                  setFullName(value);
-                  if (errors.fullName) {
-                    setErrors((prev) => ({ ...prev, fullName: undefined }));
-                  }
-                }}
-                error={errors.fullName}
-              />
-
-              {/* Role Selection Dropdown */}
-              <Pressable
-                style={[
-                  styles.roleDropdown,
-                  errors.role && styles.roleDropdownError,
-                ]}
-                onPress={() => setRoleMenuOpen(true)}
-              >
-                <Ionicons name="people-outline" size={20} color="#8f9bb3" />
-                <Text
-                  style={[
-                    styles.roleDropdownText,
-                    !role && styles.roleDropdownPlaceholder,
-                  ]}
-                >
-                  {role || "Select your role"}
-                </Text>
-                <Ionicons
-                  name={roleMenuOpen ? "chevron-up" : "chevron-down"}
-                  size={20}
-                  color="#8f9bb3"
+              <View style={styles.formCard}>
+                <InputField
+                  icon="person-outline"
+                  placeholder="Full name"
+                  autoCapitalize="words"
+                  autoComplete="name"
+                  value={fullName}
+                  onChangeText={(value) => {
+                    setFullName(value);
+                    if (errors.fullName) {
+                      setErrors((prev) => ({ ...prev, fullName: undefined }));
+                    }
+                  }}
+                  error={errors.fullName}
                 />
-              </Pressable>
-              {errors.role && (
-                <Text style={styles.errorText}>{errors.role}</Text>
-              )}
 
-              <Modal
-                transparent
-                visible={roleMenuOpen}
-                animationType="fade"
-                onRequestClose={() => setRoleMenuOpen(false)}
-              >
+                {/* Role Selection Dropdown */}
                 <Pressable
-                  style={styles.roleModalBackdrop}
-                  onPress={() => setRoleMenuOpen(false)}
+                  style={[
+                    styles.roleDropdown,
+                    errors.role && styles.roleDropdownError,
+                  ]}
+                  onPress={() => setRoleMenuOpen(true)}
                 >
-                  <View style={styles.roleModalContent}>
-                    <Text style={styles.roleModalTitle}>Select Role</Text>
-                    {ROLE_OPTIONS.map((option) => (
-                      <Pressable
-                        key={option}
-                        style={[
-                          styles.roleOption,
-                          role === option && styles.roleOptionActive,
-                        ]}
-                        onPress={() => {
-                          setRole(option);
-                          setRoleMenuOpen(false);
-                          if (errors.role) {
-                            setErrors((prev) => ({ ...prev, role: undefined }));
-                          }
-                        }}
-                      >
-                        <Text
-                          style={[
-                            styles.roleOptionText,
-                            role === option && styles.roleOptionTextActive,
-                          ]}
-                        >
-                          {option}
-                        </Text>
-                        {role === option && (
-                          <Ionicons
-                            name="checkmark"
-                            size={20}
-                            color="#7b53ff"
-                          />
-                        )}
-                      </Pressable>
-                    ))}
-                  </View>
+                  <Ionicons
+                    name="briefcase-outline"
+                    size={20}
+                    color="#8f9bb3"
+                  />
+                  <Text
+                    style={[
+                      styles.roleDropdownText,
+                      !role && styles.roleDropdownPlaceholder,
+                    ]}
+                  >
+                    {role || "Select your role"}
+                  </Text>
+                  <Ionicons
+                    name={roleMenuOpen ? "chevron-up" : "chevron-down"}
+                    size={20}
+                    color="#8f9bb3"
+                  />
                 </Pressable>
-              </Modal>
+                {errors.role && (
+                  <Text style={styles.errorText}>{errors.role}</Text>
+                )}
 
-              <InputField
-                icon="mail-outline"
-                placeholder="Email address"
-                autoComplete="email"
-                keyboardType="email-address"
-                value={email}
-                onChangeText={(value) => {
-                  setEmail(value);
-                  if (errors.email) {
-                    setErrors((prev) => ({ ...prev, email: undefined }));
-                  }
-                }}
-                error={errors.email}
-              />
-              <InputField
-                icon="lock-closed-outline"
-                placeholder="Password"
-                autoComplete="password"
-                secureTextEntry={!showPassword}
-                showSecureToggle
-                onToggleSecure={() => setShowPassword((prev) => !prev)}
-                value={password}
-                onChangeText={(value) => {
-                  setPassword(value);
-                  if (errors.password) {
-                    setErrors((prev) => ({ ...prev, password: undefined }));
-                  }
-                }}
-                error={errors.password}
-              />
-              <InputField
-                icon="lock-closed-outline"
-                placeholder="Confirm password"
-                autoComplete="password"
-                secureTextEntry={!showConfirmPassword}
-                showSecureToggle
-                onToggleSecure={() => setShowConfirmPassword((prev) => !prev)}
-                value={confirmPassword}
-                onChangeText={(value) => {
-                  setConfirmPassword(value);
-                  if (errors.confirmPassword) {
-                    setErrors((prev) => ({
-                      ...prev,
-                      confirmPassword: undefined,
-                    }));
-                  }
-                }}
-                error={errors.confirmPassword}
-              />
+                <Modal
+                  transparent
+                  visible={roleMenuOpen}
+                  animationType="fade"
+                  onRequestClose={() => setRoleMenuOpen(false)}
+                >
+                  <Pressable
+                    style={styles.roleModalBackdrop}
+                    onPress={() => setRoleMenuOpen(false)}
+                  >
+                    <View style={styles.roleModalContent}>
+                      <Text style={styles.roleModalTitle}>Select Role</Text>
+                      {ROLE_OPTIONS.map((option) => (
+                        <Pressable
+                          key={option}
+                          style={[
+                            styles.roleOption,
+                            role === option && styles.roleOptionActive,
+                          ]}
+                          onPress={() => {
+                            setRole(option);
+                            setRoleMenuOpen(false);
+                            if (errors.role) {
+                              setErrors((prev) => ({
+                                ...prev,
+                                role: undefined,
+                              }));
+                            }
+                          }}
+                        >
+                          <Text
+                            style={[
+                              styles.roleOptionText,
+                              role === option && styles.roleOptionTextActive,
+                            ]}
+                          >
+                            {option}
+                          </Text>
+                          {role === option && (
+                            <Ionicons
+                              name="checkmark"
+                              size={20}
+                              color="#7b53ff"
+                            />
+                          )}
+                        </Pressable>
+                      ))}
+                    </View>
+                  </Pressable>
+                </Modal>
 
-              <GradientButton
-                label="Create Account"
-                loading={loading}
-                onPress={handleSignup}
-                disabled={!isFormFilled}
-              />
+                <InputField
+                  icon="mail-outline"
+                  placeholder="Email address"
+                  autoComplete="email"
+                  keyboardType="email-address"
+                  value={email}
+                  onChangeText={(value) => {
+                    setEmail(value);
+                    if (errors.email) {
+                      setErrors((prev) => ({ ...prev, email: undefined }));
+                    }
+                  }}
+                  error={errors.email}
+                />
+                <InputField
+                  icon="lock-closed-outline"
+                  placeholder="Password"
+                  autoComplete="password"
+                  secureTextEntry={!showPassword}
+                  showSecureToggle
+                  onToggleSecure={() => setShowPassword((prev) => !prev)}
+                  value={password}
+                  onChangeText={(value) => {
+                    setPassword(value);
+                    if (errors.password) {
+                      setErrors((prev) => ({ ...prev, password: undefined }));
+                    }
+                  }}
+                  error={errors.password}
+                />
+                <InputField
+                  icon="shield-checkmark-outline"
+                  placeholder="Confirm password"
+                  autoComplete="password"
+                  secureTextEntry={!showConfirmPassword}
+                  showSecureToggle
+                  onToggleSecure={() => setShowConfirmPassword((prev) => !prev)}
+                  value={confirmPassword}
+                  onChangeText={(value) => {
+                    setConfirmPassword(value);
+                    if (errors.confirmPassword) {
+                      setErrors((prev) => ({
+                        ...prev,
+                        confirmPassword: undefined,
+                      }));
+                    }
+                  }}
+                  error={errors.confirmPassword}
+                />
+
+                <View style={styles.formDivider} />
+
+                <GradientButton
+                  label="Create Account"
+                  loading={loading}
+                  onPress={handleSignup}
+                  disabled={!isFormFilled}
+                />
+              </View>
             </View>
 
             <View style={styles.footerWrap}>
@@ -317,6 +330,18 @@ const styles = StyleSheet.create({
   },
   formBlock: {
     marginTop: 10,
+  },
+  formCard: {
+    backgroundColor: "rgba(255,255,255,0.06)",
+    borderColor: "rgba(255,255,255,0.14)",
+    borderRadius: 18,
+    borderWidth: 1,
+    paddingHorizontal: 14,
+    paddingTop: 10,
+    paddingBottom: 16,
+  },
+  formDivider: {
+    height: 12,
   },
   logoContainer: {
     marginBottom: 16,
@@ -365,9 +390,10 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1,
     flexDirection: "row",
-    marginBottom: 6,
+    marginBottom: 12,
+    minHeight: 56,
     paddingHorizontal: 16,
-    paddingVertical: 14,
+    paddingVertical: 12,
   },
   roleDropdownError: {
     borderColor: "#ff6b6b",
