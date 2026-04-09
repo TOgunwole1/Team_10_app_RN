@@ -1,14 +1,17 @@
-import {
-    FontAwesome5,
-    Ionicons,
-    MaterialIcons
-} from "@expo/vector-icons";
+import { FontAwesome5, Ionicons, MaterialIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { memo, useContext } from "react";
-import { Image, Platform, Pressable, StyleSheet, View } from "react-native";
+import {
+  Image,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { BottomNavigation, useTheme } from "react-native-paper";
 import { CartContext } from "../context/CartContext";
 
@@ -25,7 +28,7 @@ const MATERIAL_TO_SF = {
   article: "doc.text",
   "person-outline": "person",
   store: "storefront",
-  "rocket-launch": "paperplane",
+  "rocket-launch": "wrench.and.screwdriver",
   "grid-view": "square.grid.2x2",
   "sports-esports": "gamecontroller",
   group: "person.2",
@@ -60,7 +63,7 @@ const creatorNav = [
 const adminNav = [
   { key: "dashboard", icon: "grid-view" },
   { key: "products", icon: "sports-esports", badgeCount: 3 },
-  { key: "users", icon: "group" },
+  { key: "users", icon: "person-outline" },
   { key: "settings", icon: "settings" },
   { key: "avatar", icon: null, isAvatar: true },
 ];
@@ -82,6 +85,9 @@ function getNavItemsForRole(role) {
 }
 
 function MaterialFallback({ item, color }) {
+  if (item.icon === "store") {
+    return <MaterialIcons name="storefront" size={25} color={color} />;
+  }
   if (item.iconLibrary === "fa" || item.icon === "shopping-bag") {
     return <FontAwesome5 name={item.icon} size={22} color={color} />;
   }
@@ -131,7 +137,7 @@ function AndroidM3Nav({ navItems, activeTab, handlePress }) {
     },
     "person-outline": { active: "account", inactive: "account-outline" },
     store: { active: "store", inactive: "store-outline" },
-    "rocket-launch": { active: "rocket", inactive: "rocket-outline" },
+    "rocket-launch": { active: "tools", inactive: "tools" },
     "grid-view": { active: "view-grid", inactive: "view-grid-outline" },
     "sports-esports": {
       active: "controller-classic",
@@ -148,7 +154,9 @@ function AndroidM3Nav({ navItems, activeTab, handlePress }) {
     title:
       item.key === "avatar"
         ? "AI"
-        : item.key.charAt(0).toUpperCase() + item.key.slice(1),
+        : item.key === "rocket"
+          ? "Tools"
+          : item.key.charAt(0).toUpperCase() + item.key.slice(1),
     focusedIcon: MATERIAL3_ICON_MAP[item.icon]?.active ?? "robot",
     unfocusedIcon: MATERIAL3_ICON_MAP[item.icon]?.inactive ?? "robot-outline",
   }));
@@ -246,6 +254,17 @@ function BottomNav({ activeTab = "store", role }) {
 
   const content = navItems.map((item) => {
     const isActive = item.key === activeTab;
+    const title = item.isAvatar
+      ? "AI"
+      : item.key === "library" || item.key === "list"
+        ? "Library"
+        : item.key === "profile" || item.key === "user"
+          ? "Profile"
+          : item.key === "rocket"
+            ? "Tools"
+            : item.key === "bag"
+              ? "Cart"
+              : item.key.charAt(0).toUpperCase() + item.key.slice(1);
     return (
       <Pressable
         key={item.key}
@@ -274,6 +293,12 @@ function BottomNav({ activeTab = "store", role }) {
             <NavIcon item={item} isActive={isActive} />
           )}
         </View>
+        <Text
+          style={[styles.tabLabel, isActive && styles.tabLabelActive]}
+          numberOfLines={1}
+        >
+          {title}
+        </Text>
       </Pressable>
     );
   });
@@ -371,12 +396,23 @@ const styles = StyleSheet.create({
   tabButton: {
     alignItems: "center",
     justifyContent: "center",
-    paddingVertical: 14,
+    paddingVertical: 10,
     paddingHorizontal: 14,
     borderRadius: 22,
   },
   tabButtonActive: {
     backgroundColor: "rgba(255, 255, 255, 0.18)",
+  },
+  tabLabel: {
+    marginTop: 3,
+    fontSize: 10,
+    lineHeight: 12,
+    fontWeight: "600",
+    color: "#718099",
+    letterSpacing: 0.1,
+  },
+  tabLabelActive: {
+    color: "#FFFFFF",
   },
   iconContainer: {
     alignItems: "center",
