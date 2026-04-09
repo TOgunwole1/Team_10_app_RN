@@ -5,6 +5,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { memo, useMemo, useState } from "react";
 import {
     Alert,
+  Platform,
     Pressable,
     ScrollView,
     StyleSheet,
@@ -12,6 +13,7 @@ import {
     View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { Appbar, Button, Card } from "react-native-paper";
 import BottomNav from "../components/BottomNav";
 
 const PAYMENT_TOOLTIPS = {
@@ -304,133 +306,267 @@ function SettingsScreen({ forcedRole, hideBackButton = false }) {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.headerRow}>
-          {shouldHideBackButton ? (
-            <View style={styles.backButtonSpacer} />
-          ) : (
-            <Pressable style={styles.backButton} onPress={() => router.back()}>
-              <Ionicons name="arrow-back" size={20} color="#f6f8ff" />
-            </Pressable>
-          )}
-        </View>
+        {Platform.OS === "android" ? (
+          <Appbar.Header elevated style={styles.androidAppbar}>
+            {!shouldHideBackButton ? (
+              <Appbar.BackAction onPress={() => router.back()} />
+            ) : null}
+            <Appbar.Content
+              title="Settings"
+              subtitle={`${roleLabel} account`}
+              titleStyle={styles.androidAppbarTitle}
+              subtitleStyle={styles.androidAppbarSubtitle}
+            />
+          </Appbar.Header>
+        ) : (
+          <View style={styles.headerRow}>
+            {shouldHideBackButton ? (
+              <View style={styles.backButtonSpacer} />
+            ) : (
+              <Pressable style={styles.backButton} onPress={() => router.back()}>
+                <Ionicons name="arrow-back" size={20} color="#f6f8ff" />
+              </Pressable>
+            )}
+          </View>
+        )}
 
-        <View style={styles.groupCard}>
-          <Text style={styles.groupTitle}>Payment information</Text>
-          <Text style={styles.groupSubtitle}>
-            {roleLabel} one-time payment setup. Choose your default checkout
-            method.
-          </Text>
+        {Platform.OS === "android" ? (
+          <Card mode="elevated" style={styles.androidCard}>
+            <Card.Title
+              title="Payment information"
+              subtitle={`${roleLabel} one-time payment setup. Choose your default checkout method.`}
+              titleVariant="titleMedium"
+              subtitleVariant="bodyMedium"
+            />
+            <Card.Content>
+              <Button
+                mode="contained-tonal"
+                icon="camera"
+                onPress={scanCardFromCamera}
+                loading={isScanningCard}
+                style={styles.androidCardButton}
+              >
+                Scan card with camera
+              </Button>
+              <Button
+                mode="outlined"
+                icon="image"
+                onPress={scanCardFromLibrary}
+                style={styles.androidCardButton}
+              >
+                Upload card image
+              </Button>
 
-          <Pressable style={styles.scanCardButton} onPress={scanCardFromCamera}>
-            <Ionicons name="camera-outline" size={15} color="#dfe7ff" />
-            <Text style={styles.scanCardButtonText}>
-              {isScanningCard
-                ? "Scanning and parsing card..."
-                : "Scan card with camera"}
-            </Text>
-          </Pressable>
-
-          <Pressable
-            style={styles.uploadCardButton}
-            onPress={scanCardFromLibrary}
-          >
-            <Ionicons name="images-outline" size={15} color="#dfe7ff" />
-            <Text style={styles.scanCardButtonText}>
-              Upload card image (emulator friendly)
-            </Text>
-          </Pressable>
-
-          {cardDetails ? (
-            <View style={styles.savedCardWrap}>
-              <Text style={styles.savedCardTitle}>Saved card</Text>
-              <Text style={styles.savedCardText}>
-                {cardDetails.brand} •••• {cardDetails.last4} · Exp{" "}
-                {cardDetails.expiry}
-              </Text>
-              <Text style={styles.savedCardText}>
-                Holder: {cardDetails.holder}
-              </Text>
-            </View>
-          ) : null}
-
-          {paymentMethods.map((method) => {
-            const isSelected = selectedPaymentMethod === method.id;
-
-            return (
-              <View key={method.id}>
-                <Pressable
-                  style={[
-                    styles.paymentRow,
-                    isSelected && styles.paymentRowSelected,
-                  ]}
-                  onPress={() => selectPaymentMethod(method)}
-                >
-                  <View style={styles.rowIconWrap}>
-                    <Ionicons name={method.icon} size={16} color="#dfe7ff" />
-                  </View>
-
-                  <View style={styles.paymentTextCol}>
-                    <Text style={styles.rowLabel}>{method.label}</Text>
-                    <Text style={styles.paymentStateText}>
-                      {method.configured ? "Configured" : "Setup required"}
+              {cardDetails ? (
+                <Card mode="outlined" style={styles.androidNestedCard}>
+                  <Card.Content>
+                    <Text style={styles.savedCardTitle}>Saved card</Text>
+                    <Text style={styles.savedCardText}>
+                      {cardDetails.brand} •••• {cardDetails.last4} · Exp {" "}
+                      {cardDetails.expiry}
                     </Text>
-                  </View>
+                    <Text style={styles.savedCardText}>
+                      Holder: {cardDetails.holder}
+                    </Text>
+                  </Card.Content>
+                </Card>
+              ) : null}
 
+              {paymentMethods.map((method) => {
+                const isSelected = selectedPaymentMethod === method.id;
+
+                return (
+                  <Card key={method.id} mode="outlined" style={styles.androidNestedCard}>
+                    <Card.Content>
+                      <Pressable
+                        style={styles.paymentRow}
+                        onPress={() => selectPaymentMethod(method)}
+                      >
+                        <View style={styles.rowIconWrap}>
+                          <Ionicons name={method.icon} size={16} color="#dfe7ff" />
+                        </View>
+                        <View style={styles.paymentTextCol}>
+                          <Text style={styles.rowLabel}>{method.label}</Text>
+                          <Text style={styles.paymentStateText}>
+                            {method.configured ? "Configured" : "Setup required"}
+                          </Text>
+                        </View>
+                        <Pressable
+                          style={styles.tooltipButton}
+                          onPress={() =>
+                            setActiveTooltip((current) =>
+                              current === method.id ? null : method.id,
+                            )
+                          }
+                        >
+                          <Ionicons
+                            name="information-circle-outline"
+                            size={18}
+                            color="#9fb0d6"
+                          />
+                        </Pressable>
+                        {!method.configured && method.id !== "card" ? (
+                          <Pressable
+                            style={styles.setupButton}
+                            onPress={() => setupWallet(method.id)}
+                          >
+                            <Text style={styles.setupButtonText}>Set up</Text>
+                          </Pressable>
+                        ) : (
+                          <View style={styles.radioOuter}>
+                            {isSelected ? <View style={styles.radioInner} /> : null}
+                          </View>
+                        )}
+                      </Pressable>
+                    </Card.Content>
+                  </Card>
+                );
+              })}
+
+              {activeTooltip === "card" ? (
+                <Text style={styles.androidHelperText}>{PAYMENT_TOOLTIPS.card}</Text>
+              ) : null}
+            </Card.Content>
+          </Card>
+        ) : (
+          <View style={styles.groupCard}>
+            <Text style={styles.groupTitle}>Payment information</Text>
+            <Text style={styles.groupSubtitle}>
+              {roleLabel} one-time payment setup. Choose your default checkout
+              method.
+            </Text>
+
+            <Pressable style={styles.scanCardButton} onPress={scanCardFromCamera}>
+              <Ionicons name="camera-outline" size={15} color="#dfe7ff" />
+              <Text style={styles.scanCardButtonText}>
+                {isScanningCard
+                  ? "Scanning and parsing card..."
+                  : "Scan card with camera"}
+              </Text>
+            </Pressable>
+
+            <Pressable
+              style={styles.uploadCardButton}
+              onPress={scanCardFromLibrary}
+            >
+              <Ionicons name="images-outline" size={15} color="#dfe7ff" />
+              <Text style={styles.scanCardButtonText}>
+                Upload card image (emulator friendly)
+              </Text>
+            </Pressable>
+
+            {cardDetails ? (
+              <View style={styles.savedCardWrap}>
+                <Text style={styles.savedCardTitle}>Saved card</Text>
+                <Text style={styles.savedCardText}>
+                  {cardDetails.brand} •••• {cardDetails.last4} · Exp{" "}
+                  {cardDetails.expiry}
+                </Text>
+                <Text style={styles.savedCardText}>
+                  Holder: {cardDetails.holder}
+                </Text>
+              </View>
+            ) : null}
+
+            {paymentMethods.map((method) => {
+              const isSelected = selectedPaymentMethod === method.id;
+
+              return (
+                <View key={method.id}>
                   <Pressable
-                    style={styles.tooltipButton}
-                    onPress={() =>
-                      setActiveTooltip((current) =>
-                        current === method.id ? null : method.id,
-                      )
-                    }
+                    style={[
+                      styles.paymentRow,
+                      isSelected && styles.paymentRowSelected,
+                    ]}
+                    onPress={() => selectPaymentMethod(method)}
                   >
-                    <Ionicons
-                      name="information-circle-outline"
-                      size={18}
-                      color="#9fb0d6"
-                    />
+                    <View style={styles.rowIconWrap}>
+                      <Ionicons name={method.icon} size={16} color="#dfe7ff" />
+                    </View>
+
+                    <View style={styles.paymentTextCol}>
+                      <Text style={styles.rowLabel}>{method.label}</Text>
+                      <Text style={styles.paymentStateText}>
+                        {method.configured ? "Configured" : "Setup required"}
+                      </Text>
+                    </View>
+
+                    <Pressable
+                      style={styles.tooltipButton}
+                      onPress={() =>
+                        setActiveTooltip((current) =>
+                          current === method.id ? null : method.id,
+                        )
+                      }
+                    >
+                      <Ionicons
+                        name="information-circle-outline"
+                        size={18}
+                        color="#9fb0d6"
+                      />
+                    </Pressable>
+
+                    {!method.configured && method.id !== "card" ? (
+                      <Pressable
+                        style={styles.setupButton}
+                        onPress={() => setupWallet(method.id)}
+                      >
+                        <Text style={styles.setupButtonText}>Set up</Text>
+                      </Pressable>
+                    ) : (
+                      <View style={styles.radioOuter}>
+                        {isSelected ? <View style={styles.radioInner} /> : null}
+                      </View>
+                    )}
                   </Pressable>
 
-                  {!method.configured && method.id !== "card" ? (
-                    <Pressable
-                      style={styles.setupButton}
-                      onPress={() => setupWallet(method.id)}
-                    >
-                      <Text style={styles.setupButtonText}>Set up</Text>
-                    </Pressable>
-                  ) : (
-                    <View style={styles.radioOuter}>
-                      {isSelected ? <View style={styles.radioInner} /> : null}
+                  {activeTooltip === method.id ? (
+                    <View style={styles.tooltipCard}>
+                      <Text style={styles.tooltipText}>
+                        {PAYMENT_TOOLTIPS[method.id]}
+                      </Text>
                     </View>
-                  )}
-                </Pressable>
-
-                {activeTooltip === method.id ? (
-                  <View style={styles.tooltipCard}>
-                    <Text style={styles.tooltipText}>
-                      {PAYMENT_TOOLTIPS[method.id]}
-                    </Text>
-                  </View>
-                ) : null}
-              </View>
-            );
-          })}
-        </View>
-
-        {settingGroups.map((group) => (
-          <View key={group.id} style={styles.groupCard}>
-            <Text style={styles.groupTitle}>{group.title}</Text>
-            {group.rows.map((row) => (
-              <Pressable key={row.id} style={styles.row}>
-                <View style={styles.rowIconWrap}>
-                  <Ionicons name={row.icon} size={16} color="#dfe7ff" />
+                  ) : null}
                 </View>
-                <Text style={styles.rowLabel}>{row.label}</Text>
-                <Ionicons name="chevron-forward" size={16} color="#8b98b9" />
-              </Pressable>
-            ))}
+              );
+            })}
           </View>
-        ))}
+        )}
+
+        {Platform.OS === "android"
+          ? settingGroups.map((group) => (
+              <Card key={group.id} mode="outlined" style={styles.androidCard}>
+                <Card.Title
+                  title={group.title}
+                  titleVariant="titleMedium"
+                />
+                <Card.Content>
+                  {group.rows.map((row) => (
+                    <Pressable key={row.id} style={styles.row}>
+                      <View style={styles.rowIconWrap}>
+                        <Ionicons name={row.icon} size={16} color="#dfe7ff" />
+                      </View>
+                      <Text style={styles.rowLabel}>{row.label}</Text>
+                      <Ionicons name="chevron-forward" size={16} color="#8b98b9" />
+                    </Pressable>
+                  ))}
+                </Card.Content>
+              </Card>
+            ))
+          : settingGroups.map((group) => (
+              <View key={group.id} style={styles.groupCard}>
+                <Text style={styles.groupTitle}>{group.title}</Text>
+                {group.rows.map((row) => (
+                  <Pressable key={row.id} style={styles.row}>
+                    <View style={styles.rowIconWrap}>
+                      <Ionicons name={row.icon} size={16} color="#dfe7ff" />
+                    </View>
+                    <Text style={styles.rowLabel}>{row.label}</Text>
+                    <Ionicons name="chevron-forward" size={16} color="#8b98b9" />
+                  </Pressable>
+                ))}
+              </View>
+            ))}
       </ScrollView>
 
       <BottomNav role={role} activeTab={navActiveTab} />
@@ -448,6 +584,18 @@ const styles = StyleSheet.create({
   },
   backgroundLayer: {
     ...StyleSheet.absoluteFillObject,
+  },
+  androidAppbar: {
+    marginHorizontal: 0,
+    backgroundColor: "transparent",
+  },
+  androidAppbarTitle: {
+    fontSize: 18,
+    fontWeight: "800",
+  },
+  androidAppbarSubtitle: {
+    fontSize: 12,
+    fontWeight: "600",
   },
   container: {
     flex: 1,
@@ -516,6 +664,24 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255,255,255,0.08)",
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.16)",
+  },
+  androidCard: {
+    marginBottom: 12,
+    backgroundColor: "#11172b",
+  },
+  androidCardButton: {
+    marginBottom: 10,
+  },
+  androidNestedCard: {
+    marginTop: 8,
+    marginBottom: 8,
+    backgroundColor: "#0f162a",
+  },
+  androidHelperText: {
+    color: "#9fb0d6",
+    fontSize: 12,
+    lineHeight: 17,
+    marginTop: 8,
   },
   scanCardButtonText: {
     color: "#dfe7ff",

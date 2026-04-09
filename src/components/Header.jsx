@@ -1,9 +1,28 @@
 import { Image } from "expo-image";
 import { memo } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Platform, Pressable, StyleSheet, View } from "react-native";
+import { Appbar, useTheme } from "react-native-paper";
 import Logo from "./Logo";
 
 function Header({ onProfilePress }) {
+  const theme = useTheme();
+
+  if (Platform.OS === "android") {
+    return (
+      <Appbar.Header elevated style={[styles.androidAppbar, { backgroundColor: theme.colors.surface }]}>
+        <Appbar.Content
+          title="IGM"
+          subtitle="Indie Game Marketplace"
+          titleStyle={styles.androidTitle}
+          subtitleStyle={styles.androidSubtitle}
+        />
+        {onProfilePress ? (
+          <Appbar.Action icon="account-circle" onPress={onProfilePress} />
+        ) : null}
+      </Appbar.Header>
+    );
+  }
+
   return (
     <View style={styles.container}>
       <Logo size="medium" />
@@ -29,6 +48,17 @@ const MemoizedHeader = memo(Header);
 export default MemoizedHeader;
 
 const styles = StyleSheet.create({
+  androidAppbar: {
+    elevation: 0,
+  },
+  androidTitle: {
+    fontSize: 18,
+    fontWeight: "800",
+  },
+  androidSubtitle: {
+    fontSize: 12,
+    fontWeight: "600",
+  },
   container: {
     alignItems: "center",
     flexDirection: "row",

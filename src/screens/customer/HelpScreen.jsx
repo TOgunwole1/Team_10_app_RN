@@ -4,6 +4,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { memo, useMemo } from "react";
 import {
     Alert,
+  Platform,
     Pressable,
     SafeAreaView,
     ScrollView,
@@ -11,6 +12,7 @@ import {
     Text,
     View,
 } from "react-native";
+import { Appbar, Button, Card, useTheme } from "react-native-paper";
 import BottomNav from "../../components/BottomNav";
 
 const faqItems = [
@@ -48,6 +50,7 @@ const FAQItem = memo(function FAQItem({ item }) {
 
 export default function HelpScreen() {
   const router = useRouter();
+  const theme = useTheme();
   const { role = "Customer" } = useLocalSearchParams();
   const lastUpdated = useMemo(() => "March 31, 2026", []);
 
@@ -60,6 +63,17 @@ export default function HelpScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={["top"]}>
+      {Platform.OS === "android" ? (
+        <Appbar.Header elevated style={[styles.androidAppbar, { backgroundColor: theme.colors.surface }]}>
+          <Appbar.Content
+            title="Help centre"
+            subtitle="FAQs and customer service"
+            titleStyle={styles.androidAppbarTitle}
+            subtitleStyle={styles.androidAppbarSubtitle}
+          />
+          <Appbar.Action icon="auto-awesome" onPress={() => {}} />
+        </Appbar.Header>
+      ) : null}
       <View style={styles.backgroundLayer} pointerEvents="none">
         <LinearGradient
           colors={["#0b101f", "#0d1126"]}
@@ -73,41 +87,83 @@ export default function HelpScreen() {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.scrollContent}
         >
-          <View style={styles.headerRow}>
-            <View style={styles.headerTextCol}>
-              <Text style={styles.title}>Help centre</Text>
-              <Text style={styles.subtitle}>FAQs and customer service</Text>
+          {Platform.OS !== "android" ? (
+            <View style={styles.headerRow}>
+              <View style={styles.headerTextCol}>
+                <Text style={styles.title}>Help centre</Text>
+                <Text style={styles.subtitle}>FAQs and customer service</Text>
+              </View>
             </View>
-          </View>
+          ) : null}
 
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>FAQs</Text>
-            <View style={styles.sectionBody}>
-              {faqItems.map((item) => (
-                <FAQItem key={item.id} item={item} />
-              ))}
-            </View>
+            {Platform.OS === "android" ? (
+              <Card mode="elevated" style={styles.androidCard}>
+                <Card.Content>
+                  {faqItems.map((item) => (
+                    <Card key={item.id} mode="outlined" style={styles.androidFaqCard}>
+                      <Card.Content>
+                        <View style={styles.faqHeader}>
+                          <MaterialIcons name="help-outline" size={18} color="#dfe7ff" />
+                          <Text style={styles.faqQuestion}>{item.question}</Text>
+                        </View>
+                        <Text style={styles.faqAnswer}>{item.answer}</Text>
+                      </Card.Content>
+                    </Card>
+                  ))}
+                </Card.Content>
+              </Card>
+            ) : (
+              <View style={styles.sectionBody}>
+                {faqItems.map((item) => (
+                  <FAQItem key={item.id} item={item} />
+                ))}
+              </View>
+            )}
           </View>
 
           <View style={styles.section}>
-            <View style={[styles.sectionBody, styles.chatCard]}>
-              <View style={styles.chatRow}>
-                <Ionicons name="sparkles-outline" size={18} color="#8ad4a3" />
-                <Text style={styles.chatTitle}>AI helper chatbot</Text>
+            {Platform.OS === "android" ? (
+              <Card mode="elevated" style={styles.androidCard}>
+                <Card.Title
+                  title="AI helper chatbot"
+                  subtitle="Trained on IGM business system content"
+                  titleVariant="titleMedium"
+                  subtitleVariant="bodyMedium"
+                />
+                <Card.Content>
+                  <Text style={styles.chatDescription}>
+                    Ask about listings, revenue policies, payouts, search, or
+                    troubleshooting. Chat experience coming up next.
+                  </Text>
+                </Card.Content>
+                <Card.Actions>
+                  <Button mode="contained" icon="chat" onPress={() => router.push("/help/chat")}>
+                    Open AI helper
+                  </Button>
+                </Card.Actions>
+              </Card>
+            ) : (
+              <View style={[styles.sectionBody, styles.chatCard]}>
+                <View style={styles.chatRow}>
+                  <Ionicons name="sparkles-outline" size={18} color="#8ad4a3" />
+                  <Text style={styles.chatTitle}>AI helper chatbot</Text>
+                </View>
+                <Text style={styles.chatDescription}>
+                  Trained on IGM business system content and backed by Gemini. Ask
+                  about listings, revenue policies, payouts, search, or
+                  troubleshooting. Chat experience coming up next.
+                </Text>
+                <Pressable
+                  style={styles.chatButton}
+                  onPress={() => router.push("/help/chat")}
+                >
+                  <Ionicons name="chatbubbles-outline" size={16} color="#fff" />
+                  <Text style={styles.chatButtonText}>Open AI helper</Text>
+                </Pressable>
               </View>
-              <Text style={styles.chatDescription}>
-                Trained on IGM business system content and backed by Gemini. Ask
-                about listings, revenue policies, payouts, search, or
-                troubleshooting. Chat experience coming up next.
-              </Text>
-              <Pressable
-                style={styles.chatButton}
-                onPress={() => router.push("/help/chat")}
-              >
-                <Ionicons name="chatbubbles-outline" size={16} color="#fff" />
-                <Text style={styles.chatButtonText}>Open AI helper</Text>
-              </Pressable>
-            </View>
+            )}
           </View>
         </ScrollView>
       </View>
@@ -125,6 +181,17 @@ const styles = StyleSheet.create({
   },
   backgroundLayer: {
     ...StyleSheet.absoluteFillObject,
+  },
+  androidAppbar: {
+    backgroundColor: "transparent",
+  },
+  androidAppbarTitle: {
+    fontSize: 18,
+    fontWeight: "800",
+  },
+  androidAppbarSubtitle: {
+    fontSize: 12,
+    fontWeight: "600",
   },
   container: {
     flex: 1,
@@ -234,5 +301,12 @@ const styles = StyleSheet.create({
     color: "#fff",
     fontSize: 13,
     fontWeight: "800",
+  },
+  androidCard: {
+    backgroundColor: "#11172b",
+  },
+  androidFaqCard: {
+    marginBottom: 10,
+    backgroundColor: "#0f162a",
   },
 });

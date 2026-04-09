@@ -3,6 +3,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import {
+    Platform,
     Pressable,
     SafeAreaView,
     ScrollView,
@@ -11,6 +12,15 @@ import {
     TextInput,
     View,
 } from "react-native";
+import {
+  Appbar,
+  Button,
+  Card,
+  Chip,
+  HelperText,
+  TextInput as PaperTextInput,
+  useTheme,
+} from "react-native-paper";
 import { aiHelperKnowledge } from "../../../assets/training_docs/ai_helper_knowledge";
 
 const QuickAnswer = ({ item, onSelect }) => (
@@ -25,8 +35,48 @@ const QuickAnswer = ({ item, onSelect }) => (
   </Pressable>
 );
 
+const AndroidQuickAnswer = ({ item, onSelect }) => (
+  <Card
+    mode="outlined"
+    style={styles.androidQuickAnswerCard}
+    onPress={() => onSelect(item)}
+  >
+    <Card.Content>
+      <Text style={styles.androidQuickAnswerLabel}>Suggested</Text>
+      <Text style={styles.androidQuickAnswerTitle} numberOfLines={2}>
+        {item.q}
+      </Text>
+      <Text style={styles.androidQuickAnswerBody} numberOfLines={2}>
+        {item.a}
+      </Text>
+    </Card.Content>
+  </Card>
+);
+
+const AndroidMessageBubble = ({ message }) => (
+  <View
+    style={[
+      styles.androidBubble,
+      message.role === "user"
+        ? styles.androidUserBubble
+        : styles.androidAssistantBubble,
+    ]}
+  >
+    <Text
+      style={
+        message.role === "user"
+          ? styles.androidUserText
+          : styles.androidAssistantText
+      }
+    >
+      {message.text}
+    </Text>
+  </View>
+);
+
 export default function AIHelperChat() {
   const router = useRouter();
+  const theme = useTheme();
   const [input, setInput] = useState("");
   const [isSending, setIsSending] = useState(false);
   const [messages, setMessages] = useState([
@@ -96,6 +146,112 @@ export default function AIHelperChat() {
     ]);
     setIsSending(false);
   };
+
+  if (Platform.OS === "android") {
+    return (
+      <SafeAreaView
+        style={[styles.safeArea, { backgroundColor: theme.colors.background }]}
+        edges={["top", "bottom"]}
+      >
+        <Appbar.Header
+          elevated
+          style={[styles.androidAppbar, { backgroundColor: theme.colors.surface }]}
+        >
+          <Appbar.BackAction onPress={() => router.back()} />
+          <Appbar.Content
+            title="AI helper"
+            subtitle="Instant answers from IGM knowledge"
+            titleStyle={styles.androidAppbarTitle}
+            subtitleStyle={styles.androidAppbarSubtitle}
+          />
+          <Appbar.Action icon="auto-awesome" onPress={() => {}} />
+        </Appbar.Header>
+
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.androidScrollContent}
+        >
+          <Card mode="elevated" style={styles.androidBannerCard}>
+            <Card.Title
+              title="What it knows"
+              subtitle="Roles, flows, and support content"
+              titleVariant="titleMedium"
+              subtitleVariant="bodyMedium"
+            />
+            <Card.Content>
+              <Text style={styles.androidBannerText}>
+                Roles: customers, creators, admins. Flows: registration,
+                login/reset, purchase, listing, moderation.
+              </Text>
+              <Text style={styles.androidBannerText}>{knowledgeSummary}</Text>
+            </Card.Content>
+            <Card.Actions>
+              <Button
+                mode="contained-tonal"
+                onPress={() => handleQuick(aiHelperKnowledge.quickAnswers[0])}
+              >
+                Try a sample
+              </Button>
+            </Card.Actions>
+          </Card>
+
+          <View style={styles.androidChipRow}>
+            {aiHelperKnowledge.quickAnswers.slice(0, 3).map((item) => (
+              <Chip key={item.q} mode="outlined" onPress={() => handleQuick(item)}>
+                {item.q}
+              </Chip>
+            ))}
+          </View>
+
+          <Text style={styles.androidSectionTitle}>Suggested questions</Text>
+          <View style={styles.androidChipGrid}>
+            {aiHelperKnowledge.quickAnswers.map((item) => (
+              <AndroidQuickAnswer key={item.q} item={item} onSelect={handleQuick} />
+            ))}
+          </View>
+
+          <Text style={styles.androidSectionTitle}>Chat</Text>
+          <Card mode="outlined" style={styles.androidThreadCard}>
+            <Card.Content>
+              <View style={styles.androidThreadStack}>
+                {messages.map((message, idx) => (
+                  <AndroidMessageBubble
+                    key={`${message.role}-${idx}`}
+                    message={message}
+                  />
+                ))}
+              </View>
+            </Card.Content>
+          </Card>
+
+          <View style={styles.androidInputWrap}>
+            <PaperTextInput
+              mode="outlined"
+              label="Ask something else"
+              placeholder="Ask about login, purchase, listing, admin, or support..."
+              value={input}
+              onChangeText={setInput}
+              onSubmitEditing={handleAsk}
+              returnKeyType="send"
+              right={
+                <PaperTextInput.Icon
+                  icon="send"
+                  onPress={handleAsk}
+                  disabled={isSending}
+                  forceTextInputFocus={false}
+                />
+              }
+            />
+          </View>
+
+          <HelperText type="info" visible>
+            Powered by the IGM training docs. Answers are fully local and do not
+            require an external AI key.
+          </HelperText>
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={styles.safeArea} edges={["top", "bottom"]}>
@@ -261,6 +417,104 @@ const styles = StyleSheet.create({
     color: "#f3f6ff",
     fontSize: 15,
     fontWeight: "800",
+  },
+  androidAppbar: {
+    elevation: 0,
+  },
+  androidAppbarTitle: {
+    fontSize: 18,
+    fontWeight: "800",
+  },
+  androidAppbarSubtitle: {
+    fontSize: 12,
+    fontWeight: "600",
+  },
+  androidScrollContent: {
+    paddingHorizontal: 16,
+    paddingTop: 16,
+    paddingBottom: 28,
+    gap: 14,
+  },
+  androidBannerCard: {
+    marginBottom: 4,
+  },
+  androidBannerText: {
+    color: "#c4c9d6",
+    fontSize: 13,
+    lineHeight: 19,
+    marginBottom: 8,
+  },
+  androidChipRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+  },
+  androidSectionTitle: {
+    color: "#f3f6ff",
+    fontSize: 16,
+    fontWeight: "800",
+    marginTop: 2,
+  },
+  androidChipGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 10,
+  },
+  androidQuickAnswerCard: {
+    width: "48%",
+  },
+  androidQuickAnswerLabel: {
+    color: "#8fb9ff",
+    fontSize: 11,
+    fontWeight: "700",
+    textTransform: "uppercase",
+    letterSpacing: 0.4,
+    marginBottom: 4,
+  },
+  androidQuickAnswerTitle: {
+    color: "#f6f8ff",
+    fontSize: 13,
+    fontWeight: "800",
+    lineHeight: 18,
+    marginBottom: 6,
+  },
+  androidQuickAnswerBody: {
+    color: "#c4c9d6",
+    fontSize: 12,
+    lineHeight: 17,
+  },
+  androidThreadCard: {
+    marginTop: 2,
+  },
+  androidThreadStack: {
+    gap: 10,
+  },
+  androidBubble: {
+    maxWidth: "92%",
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderRadius: 14,
+  },
+  androidUserBubble: {
+    alignSelf: "flex-end",
+    backgroundColor: "#1D61E7",
+  },
+  androidAssistantBubble: {
+    alignSelf: "flex-start",
+    backgroundColor: "#1A2332",
+  },
+  androidUserText: {
+    color: "#FFFFFF",
+    fontSize: 13,
+    fontWeight: "800",
+  },
+  androidAssistantText: {
+    color: "#E3E1EC",
+    fontSize: 13,
+    fontWeight: "700",
+  },
+  androidInputWrap: {
+    marginTop: 2,
   },
   bannerText: {
     color: "#cbd4f1",

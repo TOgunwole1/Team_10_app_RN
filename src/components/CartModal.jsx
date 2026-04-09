@@ -6,12 +6,14 @@ import {
     FlatList,
     Image,
     Modal,
+  Platform,
     Pressable,
     StyleSheet,
     Text,
     TouchableOpacity,
     View,
 } from "react-native";
+import { Button } from "react-native-paper";
 import { CartContext } from "../context/CartContext";
 
 const { height: SCREEN_HEIGHT } = Dimensions.get("window");
@@ -154,25 +156,38 @@ export default function CartModal({
               </View>
             </View>
 
-            <TouchableOpacity
-              style={[
-                styles.checkoutButton,
-                isLoading && styles.checkoutDisabled,
-              ]}
-              onPress={handleCheckoutPress}
-              disabled={isLoading}
-            >
-              {isLoading ? (
-                <ActivityIndicator size="small" color="#fff" />
-              ) : (
-                <>
-                  <Text style={styles.checkoutText}>Checkout</Text>
-                  <View style={styles.checkoutIconContainer}>
-                    <Ionicons name="cart-outline" size={16} color="#1D61E7" />
-                  </View>
-                </>
-              )}
-            </TouchableOpacity>
+            {Platform.OS === "android" ? (
+              <Button
+                mode="contained"
+                icon="cart-outline"
+                onPress={handleCheckoutPress}
+                loading={isLoading}
+                disabled={isLoading}
+                style={styles.androidCheckoutButton}
+              >
+                Checkout
+              </Button>
+            ) : (
+              <TouchableOpacity
+                style={[
+                  styles.checkoutButton,
+                  isLoading && styles.checkoutDisabled,
+                ]}
+                onPress={handleCheckoutPress}
+                disabled={isLoading}
+              >
+                {isLoading ? (
+                  <ActivityIndicator size="small" color="#fff" />
+                ) : (
+                  <>
+                    <Text style={styles.checkoutText}>Checkout</Text>
+                    <View style={styles.checkoutIconContainer}>
+                      <Ionicons name="cart-outline" size={16} color="#1D61E7" />
+                    </View>
+                  </>
+                )}
+              </TouchableOpacity>
+            )}
           </View>
         </View>
       </View>
@@ -385,5 +400,8 @@ const styles = StyleSheet.create({
     backgroundColor: "#fff",
     borderRadius: 8,
     padding: 4,
+  },
+  androidCheckoutButton: {
+    alignSelf: "stretch",
   },
 });

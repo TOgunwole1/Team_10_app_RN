@@ -3,8 +3,9 @@ import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
-import { MD3DarkTheme, PaperProvider } from "react-native-paper";
+import { PaperProvider } from "react-native-paper";
 import { CartProvider } from "../src/context/CartContext";
+import { material3Theme } from "../src/theme/material3";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -24,7 +25,7 @@ export default function RootLayout() {
   }
 
   return (
-    <PaperProvider theme={MD3DarkTheme}>
+    <PaperProvider theme={material3Theme}>
       <CartProvider>
         <Stack
           screenOptions={{ headerShown: false, animation: "fade_from_bottom" }}

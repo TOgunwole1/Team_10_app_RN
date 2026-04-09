@@ -1,8 +1,9 @@
 import { Ionicons, MaterialIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { memo } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { Appbar, Button, Card, useTheme } from "react-native-paper";
 import BottomNav from "../../components/BottomNav";
 
 const defaultMetrics = [
@@ -67,8 +68,21 @@ function AdminScreen({
   metrics = defaultMetrics,
   actions = defaultActions,
 }) {
+  const theme = useTheme();
+
   return (
     <SafeAreaView style={styles.safeArea} edges={["top"]}>
+      {Platform.OS === "android" ? (
+        <Appbar.Header elevated style={[styles.androidAppbar, { backgroundColor: theme.colors.surface }]}>
+          <Appbar.Content
+            title={title}
+            subtitle={subtitle}
+            titleStyle={styles.androidAppbarTitle}
+            subtitleStyle={styles.androidAppbarSubtitle}
+          />
+          <Appbar.Action icon="tune" onPress={() => {}} />
+        </Appbar.Header>
+      ) : null}
       <View style={styles.backgroundLayer} pointerEvents="none">
         <LinearGradient
           colors={["#0b101f", "#0f1430", "#090c17"]}
@@ -83,6 +97,23 @@ function AdminScreen({
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
+        {Platform.OS === "android" ? (
+          <Card mode="elevated" style={styles.androidHeroCard}>
+            <Card.Content>
+              <View style={styles.heroContent}>
+                <View style={styles.heroBadge}>
+                  <Ionicons name="shield-checkmark" size={14} color="#dfe7ff" />
+                  <Text style={styles.heroBadgeText}>Admin Console</Text>
+                </View>
+                <Text style={styles.heroTitle}>{title}</Text>
+                <Text style={styles.heroSubtitle}>{subtitle}</Text>
+                <Button mode="contained-tonal" icon="insights" onPress={() => {}}>
+                  View reports
+                </Button>
+              </View>
+            </Card.Content>
+          </Card>
+        ) : (
         <View style={styles.heroCard}>
           <LinearGradient
             colors={["rgba(50, 88, 190, 0.55)", "rgba(19, 24, 49, 0.92)"]}
@@ -106,10 +137,23 @@ function AdminScreen({
             </View>
           </View>
         </View>
+        )}
 
         <View style={styles.metricsGrid}>
           {metrics.map((item) => (
-            <MetricCard key={item.id} item={item} />
+            Platform.OS === "android" ? (
+              <Card key={item.id} mode="outlined" style={styles.androidMetricCard}>
+                <Card.Content>
+                  <View style={styles.metricIconWrap}>
+                    <MaterialIcons name={item.icon} size={18} color="#e8eeff" />
+                  </View>
+                  <Text style={styles.metricLabel}>{item.label}</Text>
+                  <Text style={styles.metricValue}>{item.value}</Text>
+                </Card.Content>
+              </Card>
+            ) : (
+              <MetricCard key={item.id} item={item} />
+            )
           ))}
         </View>
 
@@ -120,7 +164,24 @@ function AdminScreen({
 
         <View style={styles.actionList}>
           {actions.map((item) => (
-            <ActionRow key={item.id} item={item} />
+            Platform.OS === "android" ? (
+              <Card key={item.id} mode="outlined" style={styles.androidActionCard}>
+                <Card.Content>
+                  <Pressable style={styles.actionRow}>
+                    <View style={styles.actionIconWrap}>
+                      <MaterialIcons name={item.icon} size={18} color="#f6f8ff" />
+                    </View>
+                    <View style={styles.actionTextWrap}>
+                      <Text style={styles.actionTitle}>{item.title}</Text>
+                      <Text style={styles.actionSubtitle}>{item.subtitle}</Text>
+                    </View>
+                    <Ionicons name="chevron-forward" size={18} color="#7f8aa8" />
+                  </Pressable>
+                </Card.Content>
+              </Card>
+            ) : (
+              <ActionRow key={item.id} item={item} />
+            )
           ))}
         </View>
       </ScrollView>
@@ -141,6 +202,17 @@ const styles = StyleSheet.create({
   backgroundLayer: {
     ...StyleSheet.absoluteFillObject,
   },
+  androidAppbar: {
+    backgroundColor: "transparent",
+  },
+  androidAppbarTitle: {
+    fontSize: 18,
+    fontWeight: "800",
+  },
+  androidAppbarSubtitle: {
+    fontSize: 12,
+    fontWeight: "600",
+  },
   container: {
     flex: 1,
   },
@@ -157,6 +229,11 @@ const styles = StyleSheet.create({
     marginBottom: 18,
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.08)",
+  },
+  androidHeroCard: {
+    marginHorizontal: 18,
+    marginBottom: 18,
+    backgroundColor: "#11172b",
   },
   heroContent: {
     padding: 20,
@@ -226,6 +303,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.08)",
   },
+  androidMetricCard: {
+    width: "48%",
+    minHeight: 108,
+    marginBottom: 0,
+    backgroundColor: "#11172b",
+  },
   metricIconWrap: {
     width: 32,
     height: 32,
@@ -272,6 +355,9 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255,255,255,0.06)",
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.08)",
+  },
+  androidActionCard: {
+    backgroundColor: "#11172b",
   },
   actionIconWrap: {
     width: 38,
