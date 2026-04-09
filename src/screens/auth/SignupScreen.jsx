@@ -121,7 +121,7 @@ export default function SignupScreen() {
           >
             <View style={styles.headerBlock}>
               <View style={styles.logoContainer}>
-                <Logo size="medium" />
+                <Logo size="medium" showFull />
               </View>
               <Text style={styles.title}>Create Account</Text>
               <Text style={styles.subtitle}>
