@@ -1,8 +1,19 @@
 import { Ionicons, MaterialIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { memo, useRef } from "react";
-import { Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
-import { HelperText, TextInput as PaperTextInput, useTheme } from "react-native-paper";
+import {
+    Platform,
+    Pressable,
+    StyleSheet,
+    Text,
+    TextInput,
+    View,
+} from "react-native";
+import {
+    HelperText,
+    TextInput as PaperTextInput,
+    useTheme,
+} from "react-native-paper";
 import { getAndroidIconName } from "../../utils/iconMapping";
 
 function InputField({
@@ -78,7 +89,10 @@ function InputField({
             ) : null
           }
         />
-        <HelperText type={error ? "error" : "info"} visible={Boolean(error || helperText)}>
+        <HelperText
+          type={error ? "error" : "info"}
+          visible={Boolean(error || helperText)}
+        >
           {error || helperText || ""}
         </HelperText>
       </View>
