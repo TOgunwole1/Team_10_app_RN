@@ -1,0 +1,105 @@
+import { MD3LightTheme } from "react-native-paper";
+
+export const M3_COLORS = {
+  primary: "#1D61E7",
+  onPrimary: "#FFFFFF",
+  primaryContainer: "#D9E2FF",
+  onPrimaryContainer: "#001A41",
+  secondary: "#8AD4A3",
+  onSecondary: "#06281A",
+  secondaryContainer: "#C6E8D0",
+  onSecondaryContainer: "#002111",
+  tertiary: "#8FB9FF",
+  onTertiary: "#001B3D",
+  tertiaryContainer: "#D6E3FF",
+  onTertiaryContainer: "#001A41",
+  error: "#FFB4AB",
+  onError: "#690005",
+  errorContainer: "#FFDAD6",
+  onErrorContainer: "#410002",
+  background: "#0B101F",
+  onBackground: "#E3E1EC",
+  surface: "#0F1526",
+  onSurface: "#E3E1EC",
+  surfaceVariant: "#1A2332",
+  onSurfaceVariant: "#C4C9D6",
+  surfaceContainerLowest: "#070B14",
+  surfaceContainerLow: "#101827",
+  surfaceContainer: "#141C2D",
+  surfaceContainerHigh: "#182132",
+  surfaceContainerHighest: "#1D2740",
+  outline: "#76819B",
+  outlineVariant: "#2A3447",
+  shadow: "#000000",
+  scrim: "#000000",
+  inverseSurface: "#E3E1EC",
+  inverseOnSurface: "#121826",
+  inversePrimary: "#1D61E7",
+  surfaceDisabled: "rgba(227, 225, 236, 0.12)",
+  onSurfaceDisabled: "rgba(227, 225, 236, 0.38)",
+  backdrop: "rgba(7, 11, 20, 0.72)",
+};
+
+export const M3_ELEVATION = {
+  level0: { elevation: 0, shadowColor: "transparent" },
+  level1: {
+    elevation: 1,
+    shadowColor: "#02030b",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.12,
+    shadowRadius: 2,
+  },
+  level2: {
+    elevation: 2,
+    shadowColor: "#02030b",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.14,
+    shadowRadius: 4,
+  },
+  level3: {
+    elevation: 3,
+    shadowColor: "#02030b",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.16,
+    shadowRadius: 8,
+  },
+  level4: {
+    elevation: 4,
+    shadowColor: "#02030b",
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.18,
+    shadowRadius: 12,
+  },
+  level5: {
+    elevation: 5,
+    shadowColor: "#02030b",
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.2,
+    shadowRadius: 16,
+  },
+};
+
+export const M3_SHAPE = {
+  xs: 4,
+  sm: 8,
+  md: 12,
+  lg: 16,
+  xl: 28,
+};
+
+export const material3Theme = {
+  ...MD3LightTheme,
+  roundness: M3_SHAPE.md,
+  colors: {
+    ...MD3LightTheme.colors,
+    ...M3_COLORS,
+    elevation: {
+      level0: M3_COLORS.surfaceContainerLowest,
+      level1: M3_COLORS.surfaceContainerLow,
+      level2: M3_COLORS.surfaceContainer,
+      level3: M3_COLORS.surfaceContainerHigh,
+      level4: M3_COLORS.surfaceContainerHighest,
+      level5: "#232D45",
+    },
+  },
+};

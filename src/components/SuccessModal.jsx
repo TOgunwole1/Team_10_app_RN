@@ -1,13 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useContext } from "react";
-import {
-    Dimensions,
-    Modal,
-    Pressable,
-    StyleSheet,
-    Text,
-    View,
-} from "react-native";
+import { Dimensions, Modal, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { Button, Dialog, Portal } from "react-native-paper";
 import { CartContext } from "../context/CartContext";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
@@ -18,6 +12,32 @@ export default function SuccessModal() {
   const handleContinue = () => {
     hideNotification();
   };
+
+  if (Platform.OS === "android") {
+    return (
+      <Portal>
+        <Dialog
+          visible={showNotification}
+          onDismiss={handleContinue}
+          dismissable
+          dismissableBackButton
+        >
+          <Dialog.Icon icon="check-circle" />
+          <Dialog.Title>Thank You!</Dialog.Title>
+          <Dialog.Content>
+            <Text style={styles.androidSubtitle}>
+              Your purchase was successful. Enjoy your game!
+            </Text>
+          </Dialog.Content>
+          <Dialog.Actions>
+            <Button mode="contained" onPress={handleContinue}>
+              Continue
+            </Button>
+          </Dialog.Actions>
+        </Dialog>
+      </Portal>
+    );
+  }
 
   return (
     <Modal
@@ -54,6 +74,11 @@ export default function SuccessModal() {
 }
 
 const styles = StyleSheet.create({
+  androidSubtitle: {
+    color: "#cbd4f1",
+    fontSize: 14,
+    lineHeight: 20,
+  },
   overlay: {
     flex: 1,
     backgroundColor: "rgba(0, 0, 0, 0.6)",

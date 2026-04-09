@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useEffect } from "react";
-import { Animated, Pressable, StyleSheet, Text, View } from "react-native";
+import { Animated, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { Snackbar } from "react-native-paper";
 
 export default function SuccessNotification({
   visible = false,
@@ -36,6 +37,20 @@ export default function SuccessNotification({
     });
   };
 
+  if (Platform.OS === "android") {
+    return (
+      <Snackbar
+        visible={visible}
+        onDismiss={handleDismiss}
+        duration={4000}
+        action={{ label: "Dismiss", onPress: handleDismiss }}
+        style={styles.androidSnackbar}
+      >
+        Thank You! {message}
+      </Snackbar>
+    );
+  }
+
   if (!visible) return null;
 
   return (
@@ -66,6 +81,10 @@ export default function SuccessNotification({
 }
 
 const styles = StyleSheet.create({
+  androidSnackbar: {
+    marginHorizontal: 16,
+    marginBottom: 16,
+  },
   container: {
     position: "absolute",
     top: 0,

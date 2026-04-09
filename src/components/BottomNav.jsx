@@ -1,11 +1,11 @@
-import { FontAwesome5, Ionicons, MaterialIcons } from "@expo/vector-icons";
+import { FontAwesome5, Ionicons, MaterialCommunityIcons, MaterialIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { memo, useContext } from "react";
 import { Image, Platform, Pressable, StyleSheet, View } from "react-native";
-import { BottomNavigation } from "react-native-paper";
+import { BottomNavigation, useTheme } from "react-native-paper";
 import { CartContext } from "../context/CartContext";
 
 // Try to import native navbar, fallback if not available
@@ -117,36 +117,41 @@ function NavIcon({ item, isActive }) {
 }
 
 function AndroidM3Nav({ navItems, activeTab, handlePress }) {
+  const theme = useTheme();
   const index = navItems.findIndex((i) => i.key === activeTab) ?? 0;
 
   const MATERIAL3_ICON_MAP = {
-    article: "newspaper-variant-outline",
-    "person-outline": "account-outline",
-    store: "store-outline",
-    "rocket-launch": "rocket-launch-outline",
-    "grid-view": "view-grid-outline",
-    "sports-esports": "controller-classic-outline",
-    group: "account-group-outline",
-    settings: "cog-outline",
-    "shopping-bag": "shopping-outline",
-    "help-outline": "help-circle-outline",
+    article: { active: "book-open-page-variant", inactive: "book-open-page-variant-outline" },
+    "person-outline": { active: "account", inactive: "account-outline" },
+    store: { active: "store", inactive: "store-outline" },
+    "rocket-launch": { active: "rocket", inactive: "rocket-outline" },
+    "grid-view": { active: "view-grid", inactive: "view-grid-outline" },
+    "sports-esports": { active: "controller-classic", inactive: "controller-classic-outline" },
+    group: { active: "account-group", inactive: "account-group-outline" },
+    settings: { active: "cog", inactive: "cog-outline" },
+    "shopping-bag": { active: "shopping", inactive: "shopping-outline" },
+    "help-outline": { active: "help-circle", inactive: "help-circle-outline" },
   };
 
   const routes = navItems.map((item) => ({
     key: item.key,
-    title: item.key.charAt(0).toUpperCase() + item.key.slice(1),
-    focusedIcon: MATERIAL3_ICON_MAP[item.icon] ?? "robot-outline",
-    unfocusedIcon: MATERIAL3_ICON_MAP[item.icon] ?? "robot-outline",
+    title: item.key === "avatar" ? "AI" : item.key.charAt(0).toUpperCase() + item.key.slice(1),
+    focusedIcon: MATERIAL3_ICON_MAP[item.icon]?.active ?? "robot",
+    unfocusedIcon: MATERIAL3_ICON_MAP[item.icon]?.inactive ?? "robot-outline",
   }));
 
   return (
-    <BottomNavigation
+    <BottomNavigation.Bar
       navigationState={{ index: index < 0 ? 0 : index, routes }}
-      onIndexChange={(i) => handlePress(navItems[i])}
-      renderScene={() => null}
-      labeled={false}
-      compact={true}
-      barStyle={{ backgroundColor: "#12141c" }}
+      onTabPress={({ route }) => {
+        const pressed = navItems.find((item) => item.key === route.key);
+        if (pressed) {
+          handlePress(pressed);
+        }
+      }}
+      labeled
+      compact={false}
+      style={{ backgroundColor: theme.colors.surface }}
     />
   );
 }
@@ -373,6 +378,9 @@ const styles = StyleSheet.create({
     borderColor: "rgba(255, 255, 255, 0.24)",
     alignItems: "center",
     justifyContent: "center",
+  },
+  aiAvatarFocused: {
+    backgroundColor: "rgba(29, 97, 231, 0.18)",
   },
   sfSymbol: {
     width: 24,

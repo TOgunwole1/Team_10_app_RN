@@ -3,16 +3,19 @@ import { memo, useRef } from "react";
 import {
   ActivityIndicator,
   Animated,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
 } from "react-native";
+import { Button as PaperButton, useTheme } from "react-native-paper";
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 function GradientButton({ disabled = false, label, loading = false, onPress }) {
   const scaleAnim = useRef(new Animated.Value(1)).current;
   const opacityAnim = useRef(new Animated.Value(1)).current;
+  const theme = useTheme();
 
   const animateTo = (scaleTo, opacityTo) => {
     Animated.parallel([
@@ -30,6 +33,24 @@ function GradientButton({ disabled = false, label, loading = false, onPress }) {
       }),
     ]).start();
   };
+
+  if (Platform.OS === "android") {
+    return (
+      <PaperButton
+        mode="contained"
+        onPress={onPress}
+        loading={loading}
+        disabled={loading || disabled}
+        buttonColor={theme.colors.primary}
+        textColor={theme.colors.onPrimary}
+        contentStyle={styles.androidContent}
+        style={[styles.androidButton, disabled ? styles.pressableDisabled : null]}
+        labelStyle={styles.androidLabel}
+      >
+        {label}
+      </PaperButton>
+    );
+  }
 
   return (
     <AnimatedPressable
@@ -63,6 +84,17 @@ function GradientButton({ disabled = false, label, loading = false, onPress }) {
 }
 
 const styles = StyleSheet.create({
+  androidButton: {
+    marginTop: 4,
+  },
+  androidContent: {
+    minHeight: 56,
+  },
+  androidLabel: {
+    fontSize: 16,
+    fontWeight: "700",
+    letterSpacing: 0.2,
+  },
   gradient: {
     alignItems: "center",
     borderRadius: 18,
