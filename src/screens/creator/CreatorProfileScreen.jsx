@@ -1,16 +1,18 @@
-import { Ionicons, MaterialIcons } from "@expo/vector-icons";
+import { MaterialIcons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
+import { useRouter } from "expo-router";
 import { memo } from "react";
 import {
-    Pressable,
-    SafeAreaView,
-    ScrollView,
-    StyleSheet,
-    Text,
-    View,
+  Pressable,
+  SafeAreaView,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
 } from "react-native";
 import BottomNav from "../../components/BottomNav";
+import { useCreatorProfile } from "../../context/CreatorProfileContext";
 
 const liveListings = [
   {
@@ -37,6 +39,9 @@ const liveListings = [
 ];
 
 function CreatorProfileScreen() {
+  const router = useRouter();
+  const { profile } = useCreatorProfile();
+
   return (
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.backgroundLayer} pointerEvents="none">
@@ -53,44 +58,52 @@ function CreatorProfileScreen() {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.headerRow}>
-          <Text style={styles.headerTitle}>Creator Profile</Text>
-          <View style={styles.rolePill}>
-            <Ionicons name="rocket" size={14} color="#dfe7ff" />
-            <Text style={styles.rolePillText}>CREATOR</Text>
-          </View>
-        </View>
-
         <View style={styles.profileCard}>
-          <Image
-            source="https://images.unsplash.com/photo-1545239351-1141bd82e8a6?auto=format&fit=crop&w=320&q=80"
-            style={styles.avatar}
-            contentFit="cover"
+          <LinearGradient
+            colors={["#1d61e7", "#0d1126"]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={StyleSheet.absoluteFillObject}
           />
-          <Text style={styles.name}>Pixel Creator</Text>
-          <Text style={styles.subtitle}>
-            Building worlds one update at a time
-          </Text>
+          <View style={styles.profileCardOverlay} pointerEvents="none" />
 
-          <View style={styles.metricsRow}>
-            <View style={styles.metricItem}>
-              <Text style={styles.metricValue}>3</Text>
-              <Text style={styles.metricLabel}>Live Listings</Text>
+          <View style={styles.profileCardContent}>
+            <Image
+              source={profile.avatarUri}
+              style={styles.avatar}
+              contentFit="cover"
+            />
+            <Text style={styles.name}>{profile.displayName}</Text>
+            <Text style={styles.subtitle}>{profile.tagline}</Text>
+
+            <View style={styles.metricsRow}>
+              <View style={styles.metricItem}>
+                <Text style={styles.metricValue}>3</Text>
+                <Text style={styles.metricLabel}>Live Listings</Text>
+              </View>
+              <View style={styles.metricItem}>
+                <Text style={styles.metricValue}>52.8k</Text>
+                <Text style={styles.metricLabel}>Views (30d)</Text>
+              </View>
+              <View style={styles.metricItem}>
+                <Text style={styles.metricValue}>$6.9k</Text>
+                <Text style={styles.metricLabel}>Revenue</Text>
+              </View>
             </View>
-            <View style={styles.metricItem}>
-              <Text style={styles.metricValue}>52.8k</Text>
-              <Text style={styles.metricLabel}>Views (30d)</Text>
-            </View>
-            <View style={styles.metricItem}>
-              <Text style={styles.metricValue}>$6.9k</Text>
-              <Text style={styles.metricLabel}>Revenue</Text>
-            </View>
+
+            <Pressable
+              style={styles.actionButton}
+              onPress={() =>
+                router.push({
+                  pathname: "/edit-profile",
+                  params: { role: "creator" },
+                })
+              }
+            >
+              <MaterialIcons name="edit" size={18} color="#f6f8ff" />
+              <Text style={styles.actionText}>Edit Creator Profile</Text>
+            </Pressable>
           </View>
-
-          <Pressable style={styles.actionButton}>
-            <MaterialIcons name="edit" size={18} color="#f6f8ff" />
-            <Text style={styles.actionText}>Edit Creator Profile</Text>
-          </Pressable>
         </View>
 
         <View style={styles.listingsSection}>
@@ -136,40 +149,21 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingBottom: 110,
   },
-  headerRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: 16,
-  },
-  headerTitle: {
-    color: "#f6f8ff",
-    fontSize: 22,
-    fontWeight: "800",
-  },
-  rolePill: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 999,
-    backgroundColor: "rgba(223, 231, 255, 0.12)",
-    borderWidth: 1,
-    borderColor: "rgba(223, 231, 255, 0.25)",
-  },
-  rolePillText: {
-    color: "#dfe7ff",
-    fontSize: 11,
-    fontWeight: "700",
-    letterSpacing: 0.4,
-  },
   profileCard: {
-    backgroundColor: "rgba(255, 255, 255, 0.06)",
     borderRadius: 22,
     padding: 18,
     borderWidth: 1,
     borderColor: "rgba(255, 255, 255, 0.1)",
+    alignItems: "center",
+    overflow: "hidden",
+    position: "relative",
+  },
+  profileCardOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "rgba(11, 16, 31, 0.18)",
+  },
+  profileCardContent: {
+    width: "100%",
     alignItems: "center",
   },
   avatar: {
@@ -178,7 +172,7 @@ const styles = StyleSheet.create({
     borderRadius: 48,
     marginBottom: 12,
     borderWidth: 2,
-    borderColor: "rgba(255, 255, 255, 0.24)",
+    borderColor: "rgba(255, 255, 255, 0.28)",
   },
   name: {
     color: "#f6f8ff",

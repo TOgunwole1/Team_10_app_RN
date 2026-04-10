@@ -9,7 +9,11 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.toludolu.Team-10-app-RN"
+      "bundleIdentifier": "com.toludolu.Team-10-app-RN",
+      "infoPlist": {
+        "NSPhotoLibraryUsageDescription": "Allow access to your photo library so you can update your profile picture.",
+        "NSCameraUsageDescription": "Allow access to your camera so you can capture a new profile picture."
+      }
     },
     "android": {
       "adaptiveIcon": {

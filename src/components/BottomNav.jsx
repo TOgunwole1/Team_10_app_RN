@@ -172,6 +172,9 @@ function AndroidM3Nav({ navItems, activeTab, handlePress }) {
       }}
       labeled
       compact={false}
+      activeColor="#F6F7FB"
+      inactiveColor="#718099"
+      activeIndicatorStyle={{ backgroundColor: "rgba(227, 225, 236, 0.14)" }}
       style={{ backgroundColor: theme.colors.surface }}
     />
   );

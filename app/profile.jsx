@@ -1,6 +1,7 @@
-import { Ionicons, MaterialIcons } from "@expo/vector-icons";
+import { MaterialIcons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
+import { useRouter } from "expo-router";
 import { memo } from "react";
 import {
     Pressable,
@@ -11,14 +12,11 @@ import {
     View,
 } from "react-native";
 import BottomNav from "../src/components/BottomNav";
+import { useCreatorProfile } from "../src/context/CreatorProfileContext";
 
 const mockUser = {
-  username: "PixelMaster",
-  subtitle: "Curating great games one session at a time",
   email: "pixelmaster@email.com",
-  location: "San Francisco, CA",
   joinedDate: "March 2020",
-  profileImage: require("../assets/images/1fb0d10ea9472f892528ed4602837e27.jpg"),
 };
 
 const favoriteGames = [
@@ -95,6 +93,8 @@ function GameCard({ game, showOwnedBadge = false }) {
 }
 
 function ProfileScreenContent() {
+  const router = useRouter();
+  const { profile } = useCreatorProfile();
   const user = mockUser;
 
   return (
@@ -102,31 +102,27 @@ function ProfileScreenContent() {
       contentContainerStyle={styles.scrollContent}
       showsVerticalScrollIndicator={false}
     >
-      <View style={styles.headerRow}>
-        <Text style={styles.headerTitle}>Customer Profile</Text>
-        <View style={styles.rolePill}>
-          <Ionicons name="person" size={14} color="#dfe7ff" />
-          <Text style={styles.rolePillText}>CUSTOMER</Text>
-        </View>
-      </View>
-
       <View style={styles.profileCard}>
+        <LinearGradient
+          colors={["#1d61e7", "#0d1126"]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={StyleSheet.absoluteFillObject}
+        />
+        <View style={styles.profileCardOverlay} pointerEvents="none" />
+
         <Image
-          source={user.profileImage}
+          source={profile.avatarUri}
           style={styles.profileImage}
           contentFit="cover"
         />
-        <Text style={styles.username}>{user.username}</Text>
-        <Text style={styles.subtitle}>{user.subtitle}</Text>
+        <Text style={styles.username}>{profile.displayName}</Text>
+        <Text style={styles.subtitle}>{profile.tagline}</Text>
 
         <View style={styles.contactCard}>
           <View style={styles.contactRow}>
             <MaterialIcons name="email" size={15} color="#a9bde8" />
             <Text style={styles.contactText}>{user.email}</Text>
-          </View>
-          <View style={styles.contactRow}>
-            <MaterialIcons name="location-on" size={15} color="#a9bde8" />
-            <Text style={styles.contactText}>{user.location}</Text>
           </View>
           <View style={styles.contactRow}>
             <MaterialIcons name="calendar-today" size={14} color="#a9bde8" />
@@ -149,7 +145,15 @@ function ProfileScreenContent() {
           </View>
         </View>
 
-        <Pressable style={styles.actionButton}>
+        <Pressable
+          style={styles.actionButton}
+          onPress={() =>
+            router.push({
+              pathname: "/edit-profile",
+              params: { role: "customer" },
+            })
+          }
+        >
           <MaterialIcons name="edit" size={18} color="#f6f8ff" />
           <Text style={styles.actionText}>Edit Profile</Text>
         </Pressable>
@@ -224,42 +228,19 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingBottom: 118,
   },
-  headerRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: 14,
-  },
-  headerTitle: {
-    color: "#f6f8ff",
-    fontSize: 22,
-    fontWeight: "800",
-  },
-  rolePill: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 999,
-    backgroundColor: "rgba(223, 231, 255, 0.12)",
-    borderWidth: 1,
-    borderColor: "rgba(223, 231, 255, 0.25)",
-  },
-  rolePillText: {
-    color: "#dfe7ff",
-    fontSize: 11,
-    fontWeight: "700",
-    letterSpacing: 0.4,
-  },
   profileCard: {
-    backgroundColor: "rgba(255, 255, 255, 0.06)",
     borderRadius: 22,
     padding: 16,
     borderWidth: 1,
     borderColor: "rgba(255, 255, 255, 0.1)",
     alignItems: "center",
     marginBottom: 18,
+    overflow: "hidden",
+    position: "relative",
+  },
+  profileCardOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "rgba(11, 16, 31, 0.18)",
   },
   profileImage: {
     width: 98,
@@ -283,9 +264,6 @@ const styles = StyleSheet.create({
   },
   contactCard: {
     width: "100%",
-    backgroundColor: "rgba(29, 97, 231, 0.12)",
-    borderRadius: 12,
-    padding: 10,
     gap: 8,
     marginBottom: 12,
   },

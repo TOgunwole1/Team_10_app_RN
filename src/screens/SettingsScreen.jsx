@@ -559,7 +559,18 @@ function SettingsScreen({ forcedRole, hideBackButton = false }) {
                 <Card.Title title={group.title} titleVariant="titleMedium" />
                 <Card.Content>
                   {group.rows.map((row) => (
-                    <Pressable key={row.id} style={styles.row}>
+                    <Pressable
+                      key={row.id}
+                      style={styles.row}
+                      onPress={() => {
+                        if (row.id === "r1") {
+                          router.push({
+                            pathname: "/edit-profile",
+                            params: { role },
+                          });
+                        }
+                      }}
+                    >
                       <View style={styles.rowIconWrap}>
                         <Ionicons name={row.icon} size={16} color="#dfe7ff" />
                       </View>
@@ -578,7 +589,18 @@ function SettingsScreen({ forcedRole, hideBackButton = false }) {
               <View key={group.id} style={styles.groupCard}>
                 <Text style={styles.groupTitle}>{group.title}</Text>
                 {group.rows.map((row) => (
-                  <Pressable key={row.id} style={styles.row}>
+                  <Pressable
+                    key={row.id}
+                    style={styles.row}
+                    onPress={() => {
+                      if (row.id === "r1") {
+                        router.push({
+                          pathname: "/edit-profile",
+                          params: { role },
+                        });
+                      }
+                    }}
+                  >
                     <View style={styles.rowIconWrap}>
                       <Ionicons name={row.icon} size={16} color="#dfe7ff" />
                     </View>
