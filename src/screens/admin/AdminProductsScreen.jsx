@@ -56,7 +56,7 @@ const products = [
     category: "Metroidvania",
     sales: "1.4k sold",
     image:
-      "https://cms.brawlhalla.com/c/uploads/2023/05/AllUnlocked_1920x1080.jpg?auto=format&fit=crop&w=1200&q=80",
+      "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1243830/header.jpg",
   },
   {
     id: "p2",
@@ -65,14 +65,13 @@ const products = [
     category: "Fighting",
     sales: "Draft saved",
     image:
-      "https://images.unsplash.com/photo-1493711662062-fa541adb3fc8?auto=format&fit=crop&w=1200&q=80",
+      "https://cms.brawlhalla.com/c/uploads/2023/05/AllUnlocked_1920x1080.jpg",
   },
   {
     id: "p3",
     title: "Feed the Void",
     status: "Pending",
     category: "Roguelike",
-    sales: "Pending review",
     image:
       "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/4476320/a2f1827bae05bbce4ff83aaee3df43e77f5418f0/header.jpg?t=1774559402",
   },
@@ -83,7 +82,7 @@ const products = [
     category: "Platformer",
     sales: "2.1k sold",
     image:
-      "https://assets.nintendo.com/image/upload/c_fill,w_1200/q_auto:best/f_auto/dpr_2.0/store/software/switch/70010000036428/5e2d777fa1459be3a152807b4c3e781bdee3813fba4d0facf9ec599197312084",
+      "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/418530/header.jpg",
   },
 ];
 

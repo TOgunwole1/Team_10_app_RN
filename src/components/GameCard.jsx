@@ -12,6 +12,11 @@ import {
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
+function getDisplayPrice(price) {
+  if (price === "$0.00") return "DEMO";
+  return price;
+}
+
 function GameCard({ game, onPress, variant = "grid", showCategory = true }) {
   const scaleAnim = useRef(new Animated.Value(1)).current;
   const opacityAnim = useRef(new Animated.Value(1)).current;
@@ -99,7 +104,7 @@ function GameCard({ game, onPress, variant = "grid", showCategory = true }) {
                 {game.title}
               </Text>
               <View style={styles.metaRow}>
-                <Text style={styles.price}>{game.price}</Text>
+                <Text style={styles.price}>{getDisplayPrice(game.price)}</Text>
                 <View style={styles.ctaPill}>
                   <Text style={styles.ctaText}>View</Text>
                 </View>

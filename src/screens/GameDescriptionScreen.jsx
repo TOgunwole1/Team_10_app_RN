@@ -4,18 +4,23 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { memo, useCallback, useContext, useEffect, useState } from "react";
 import {
-  FlatList,
-  Linking,
-  Pressable,
-  SafeAreaView,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
+    FlatList,
+    Linking,
+    Pressable,
+    SafeAreaView,
+    ScrollView,
+    StyleSheet,
+    Text,
+    View,
 } from "react-native";
 import FavoriteIcon from "../components/FavoriteIcon";
 import { CartContext } from "../context/CartContext";
 import { allGames, featuredGames, getLocalImagePath } from "../data/mockData";
+
+function getDisplayPrice(price) {
+  if (price === "$0.00") return "DEMO";
+  return price;
+}
 
 // Mock detailed game data
 const getGameDetails = (gameId) => {
@@ -116,6 +121,7 @@ function GameDescriptionScreen() {
   const role = Array.isArray(params.role) ? params.role[0] : params.role;
   const normalizedRole = String(role || "").toLowerCase();
   const game = getGameDetails(gameId);
+  const isDemoItem = game?.price === "$0.00" || game?.price === "DEMO";
 
   const [selectedScreenshot, setSelectedScreenshot] = useState(0);
   const [isFavorite, setIsFavorite] = useState(false);
@@ -156,7 +162,7 @@ function GameDescriptionScreen() {
       discountPercent: 0,
     });
 
-    setActionMessage(`$0.00 demo added: ${game.title} short version.`);
+    setActionMessage(`DEMO added: ${game.title} short version.`);
   }, [game, addToCart]);
 
   const handleToggleFavorite = useCallback(() => {
@@ -230,7 +236,7 @@ function GameDescriptionScreen() {
             style={styles.heroGradient}
           />
           <View style={styles.priceTag}>
-            <Text style={styles.priceText}>{game.price}</Text>
+            <Text style={styles.priceText}>{getDisplayPrice(game.price)}</Text>
           </View>
         </View>
 
@@ -355,6 +361,21 @@ function GameDescriptionScreen() {
             {!!actionMessage && (
               <Text style={styles.actionMessageText}>{actionMessage}</Text>
             )}
+
+            {normalizedRole === "admin" && isDemoItem && (
+              <View style={styles.moderationButtonsRow}>
+                <Pressable style={styles.moderationRejectButton}>
+                  <Ionicons name="close" size={16} color="#ffd2d8" />
+                  <Text style={styles.moderationRejectText}>Reject</Text>
+                </Pressable>
+
+                <Pressable style={styles.moderationApproveButton}>
+                  <Ionicons name="checkmark" size={16} color="#d4ffe7" />
+                  <Text style={styles.moderationApproveText}>Approve</Text>
+                </Pressable>
+              </View>
+            )}
+
             <View style={{ height: 100 }} />
           </>
         )}
@@ -637,5 +658,43 @@ const styles = StyleSheet.create({
     color: "#b7c8ee",
     fontSize: 12,
     fontWeight: "600",
+  },
+  moderationButtonsRow: {
+    flexDirection: "row",
+    gap: 10,
+    marginHorizontal: 20,
+    marginBottom: 16,
+  },
+  moderationRejectButton: {
+    flex: 1,
+    borderRadius: 14,
+    paddingVertical: 13,
+    alignItems: "center",
+    justifyContent: "center",
+    flexDirection: "row",
+    gap: 7,
+    backgroundColor: "rgba(181,49,79,0.22)",
+    borderWidth: 1,
+    borderColor: "rgba(181,49,79,0.42)",
+  },
+  moderationRejectText: {
+    color: "#ffd2d8",
+    fontWeight: "800",
+  },
+  moderationApproveButton: {
+    flex: 1,
+    borderRadius: 14,
+    paddingVertical: 13,
+    alignItems: "center",
+    justifyContent: "center",
+    flexDirection: "row",
+    gap: 7,
+    backgroundColor: "rgba(30,180,114,0.24)",
+    borderWidth: 1,
+    borderColor: "rgba(30,180,114,0.42)",
+  },
+  moderationApproveText: {
+    color: "#d4ffe7",
+    fontWeight: "800",
   },
 });
