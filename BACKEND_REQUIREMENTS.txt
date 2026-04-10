@@ -193,7 +193,7 @@ FILE LOCATIONS WHERE GAME NAMES APPEAR:
     • Username (unique, for username/password auth)
     • Password hash (for username/password auth)
     • External OAuth ID (if backend auth providers are enabled)
-    • Role (admin, creator, customer)
+    • Roles (supports admin/creator/customer; multi-role support where applicable)
     • Profile picture URL
     • Bio (for creators)
     • Email verified (boolean - only active after email confirmation)
@@ -217,7 +217,7 @@ FILE LOCATIONS WHERE GAME NAMES APPEAR:
     Request: { file (image) }
     Response: { profilePictureUrl, success }
 
-  GET /users/:userId (return public profile info)
+  GET /users/:userId/public (return public profile info)
 
 2.2 User Preferences
   BACKEND NEEDED:
@@ -628,7 +628,7 @@ FILE LOCATIONS WHERE GAME NAMES APPEAR:
     Request: { userId, emailType, templateData }
     Response: { emailId, status }
 
-7.1 AI Chatbot Backend
+7.3 AI Chatbot Backend
   Frontend: Help center with AI helper chatbot
   
   BACKEND NEEDED:
@@ -645,7 +645,7 @@ FILE LOCATIONS WHERE GAME NAMES APPEAR:
   GET /help/conversations/:conversationId
   GET /help/conversations/:userId
 
-7.2 Support Tickets
+7.4 Support Tickets
   BACKEND NEEDED:
   - Track support requests
   - Assign to support staff
@@ -660,7 +660,7 @@ FILE LOCATIONS WHERE GAME NAMES APPEAR:
   PATCH /support/tickets/:ticketId
     Request: { status, reply, attachments }
 
-7.3 FAQ Management (Admin)
+7.5 FAQ Management (Admin)
   BACKEND NEEDED:
   - CRUD operations for FAQ items
   - Version control for FAQ updates
@@ -899,7 +899,7 @@ FILE LOCATIONS WHERE GAME NAMES APPEAR:
 9. ADMIN FEATURES
 ================================================================================
 
-8.1 User Management
+9.1 User Management
   BACKEND NEEDED:
   - View all users
   - Ban/suspend users
@@ -913,7 +913,7 @@ FILE LOCATIONS WHERE GAME NAMES APPEAR:
   POST /admin/users/:userId/ban
   POST /admin/users/:userId/unban
 
-8.2 Content Moderation
+9.2 Content Moderation
   BACKEND NEEDED:
   - Delist games for violations
   - Flag/review content
@@ -924,7 +924,7 @@ FILE LOCATIONS WHERE GAME NAMES APPEAR:
   POST /admin/reports/:reportId/review
     Request: { action (approve|delist|warn), reason }
 
-8.3 Platform Analytics
+9.3 Platform Analytics
   BACKEND NEEDED:
   - High-level platform metrics
   - Revenue tracking
@@ -954,7 +954,7 @@ Tables Needed:
   - age (integer, must be >= 18)
   - gender (string, nullable) -- M, F, Other, Prefer not to say
   - google_id (string, unique, nullable)
-  - role (enum: admin, creator, customer)
+  - primary_role (enum: admin, creator, customer)
   - avatar_url (string, nullable)
   - bio (string, nullable) -- for creators
   - email_verified (boolean, default: false) -- only true after email confirmation
@@ -977,6 +977,12 @@ Tables Needed:
   - thumbnail_url
   - created_at
   - updated_at
+
+• user_roles (for optional multi-role support)
+  - id (UUID, PK)
+  - user_id (FK to users)
+  - role (enum: admin, creator, customer)
+  - created_at (timestamp)
 
 • game_media
   - id (UUID, PK)
@@ -1102,7 +1108,7 @@ Tables Needed:
   - last_used_at (timestamp, nullable)
 
 ================================================================================
-10. SECURITY & COMPLIANCE CONSIDERATIONS
+11. SECURITY & COMPLIANCE CONSIDERATIONS
 ================================================================================
 
 - SSL/TLS encryption for all API endpoints
@@ -1118,7 +1124,7 @@ Tables Needed:
 - Logging and monitoring for suspicious activity
 
 ================================================================================
-11. SRA COMPLIANCE CHECKLIST (Requirements Alignment)
+12. SRA COMPLIANCE CHECKLIST (Requirements Alignment)
 ================================================================================
 
 This section documents how backend requirements align with the Software Requirements 
@@ -1180,7 +1186,7 @@ in the SRA and added/updated in this backend specification:
   [ADDED] Role switching capability (users can be both Customer and Creator)
   [ADDED] Admin password key authentication (separate from user passwords)
   [ADDED] Mock payment wallet (not accessing real bank accounts)
-  [IMPLEMENTED] Login with username/password (SRA primary)
+  [REQUIRED] Login with username/password (SRA primary)
 
 ITEMS FULLY COVERED:
   ✅ User registration with detailed data collection
@@ -1197,7 +1203,7 @@ ITEMS FULLY COVERED:
 
 NOTES:
   - SRA specifies "Users' email does not need to exist" - this seems unusual but has 
-    been noted as an assumption. Current implementation requires valid email format.
+    been noted as an assumption. Recommended backend validation requires a valid email format.
   - SRA mentions "equal share between distributor and creator" - recommend clarifying 
     exact percentage splits (suggest 70/30 or 80/20) before implementation.
   - SRA assumes mock transaction process - all payment processing uses virtual wallet.
@@ -1205,7 +1211,7 @@ NOTES:
     separate admin credentials beyond user authentication.
 
 ================================================================================
-12. DEVELOPMENT ROADMAP
+13. DEVELOPMENT ROADMAP
 ================================================================================
 
 Phase 1 (MVP - Current):
@@ -1235,7 +1241,7 @@ Phase 4 (Scale):
   □ Analytics dashboard improvements
 
 ================================================================================
-13. ENVIRONMENT VARIABLES (Backend)
+14. ENVIRONMENT VARIABLES (Backend)
 ================================================================================
 
 DATABASE_URL=postgresql://user:pass@localhost:5432/igm
@@ -1263,11 +1269,13 @@ ACCOUNT_LOCKOUT_THRESHOLD=5
 ACCOUNT_LOCKOUT_DURATION_MINUTES=30
 PASSWORD_RESET_TOKEN_EXPIRY_HOURS=1
 EMAIL_CONFIRMATION_TOKEN_EXPIRY_HOURS=24
-ENVIRONMENT=development|production
+NODE_ENV=development|production
+PORT=4000
+API_PREFIX=/api/v1
 LOG_LEVEL=debug|info|warn|error
 
 ================================================================================
-14. TECH STACK RECOMMENDATIONS
+15. TECH STACK RECOMMENDATIONS
 ================================================================================
 
 Backend Framework:
@@ -1301,14 +1309,14 @@ Monitoring:
   - DataDog or New Relic for performance
 
 ================================================================================
-15. FRONTEND COMPONENT COVERAGE MAP (PROJECT SCAN)
+16. FRONTEND COMPONENT COVERAGE MAP (PROJECT SCAN)
 ================================================================================
 
 This section lists the reusable UI components and screen shells found in the
 project that do not require new standalone backend endpoints. They are included
 here so the backend spec fully accounts for the actual frontend implementation.
 
-15.1 App Shell & Navigation
+16.1 App Shell & Navigation
   Frontend Components:
   - app/_layout.jsx (route stack)
   - app/index.jsx, app/login.jsx, app/signup.jsx, app/home.jsx, app/profile.jsx
@@ -1324,7 +1332,7 @@ here so the backend spec fully accounts for the actual frontend implementation.
     creator, and help endpoints already documented in sections 1, 4, 6, 7, 8.
   - Bottom navigation uses role-aware routing, but no additional API endpoints.
 
-15.2 Auth UI Components
+16.2 Auth UI Components
   Frontend Components:
   - LoginScreen() and SignupScreen() in src/screens/auth/
   - InputField() in src/components/auth/InputField.jsx
@@ -1334,7 +1342,7 @@ here so the backend spec fully accounts for the actual frontend implementation.
   - These components are presentation-only and map to the auth endpoints in
     section 1 (register, login, Google OAuth, password recovery, email confirm).
 
-15.3 Marketplace Browse & Discovery UI
+16.3 Marketplace Browse & Discovery UI
   Frontend Components:
   - HomeScreen() in src/screens/HomeScreen.jsx
   - GameofTheWeekBanner(), ListHeader(), SearchBar(), CarouselTabs()
@@ -1345,7 +1353,7 @@ here so the backend spec fully accounts for the actual frontend implementation.
   - Covered by sections 6 and 8 (featured games, search/filtering, game details,
     reviews, recommendations, favorites, wishlists, and library).
 
-15.4 Cart, Checkout, and Notifications UI
+16.4 Cart, Checkout, and Notifications UI
   Frontend Components:
   - CartModal() in src/components/CartModal.jsx
   - SuccessModal() in src/components/SuccessModal.jsx
@@ -1358,7 +1366,7 @@ here so the backend spec fully accounts for the actual frontend implementation.
   - The cart modal X remove button and quantity controls are UI behaviors that
     map to existing cart item delete/update endpoints.
 
-15.5 Creator Flow UI
+16.5 Creator Flow UI
   Frontend Components:
   - CreatorScreen() in src/screens/creator/CreatorScreen.jsx
   - CreatorProfileScreen() in src/screens/creator/CreatorProfileScreen.jsx
@@ -1371,7 +1379,7 @@ here so the backend spec fully accounts for the actual frontend implementation.
   - Creator live listings and profile metrics are backed by creator games,
     analytics, and profile endpoints.
 
-15.6 Help & Support UI
+16.6 Help & Support UI
   Frontend Components:
   - HelpScreen() in src/screens/customer/HelpScreen.jsx
   - AIHelperChat() in src/screens/customer/AIHelperChat.jsx
@@ -1379,13 +1387,13 @@ here so the backend spec fully accounts for the actual frontend implementation.
   Backend Touchpoints:
   - Covered by help/AI chatbot, support tickets, FAQ, and email alert sections.
 
-15.7 Reusable UI Notes
+16.7 Reusable UI Notes
   - These UI components are intentionally backend-light; they mostly render data,
     manage local state, or call endpoints already specified elsewhere.
   - No additional backend API surface is required unless new data fields are added
     to the screens they render.
 
-15.8 Shared Settings Screen & Payment Setup (NEW - PROJECT SCAN)
+16.8 Shared Settings Screen & Payment Setup (NEW - PROJECT SCAN)
   Frontend Components:
   - SettingsScreen() in src/screens/SettingsScreen.jsx
   - AdminSettingsScreen() now reuses shared settings with admin role
@@ -1431,7 +1439,7 @@ here so the backend spec fully accounts for the actual frontend implementation.
   POST /users/:userId/payment-methods/apple-pay/setup
     Response: { merchantSession or setupStatus, configured }
 
-15.9 Admin Reports Analytics Surface (NEW - PROJECT SCAN)
+16.9 Admin Reports Analytics Surface (NEW - PROJECT SCAN)
   Frontend Components:
   - AdminReportsScreen() in src/screens/admin/AdminReportsScreen.jsx
   - Date range chips: Today, 7D, 30D, 90D
@@ -1468,7 +1476,7 @@ here so the backend spec fully accounts for the actual frontend implementation.
     Request: { status: "acknowledged|resolved", note }
     Response: { success, alert }
 
-15.10 Role-Gated Navigation Rules (NEW - PROJECT SCAN)
+16.10 Role-Gated Navigation Rules (NEW - PROJECT SCAN)
   Frontend-Observed Rules:
   - Admin must not enter customer marketplace home flow
   - Admin default landing should be /admin/dashboard
