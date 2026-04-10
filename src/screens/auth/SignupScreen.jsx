@@ -278,6 +278,7 @@ export default function SignupScreen() {
                 <View style={styles.formDivider} />
 
                 <GradientButton
+                  testID="signup-button"
                   label="Create Account"
                   loading={loading}
                   onPress={handleSignup}

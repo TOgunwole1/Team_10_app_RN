@@ -3,21 +3,21 @@ import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import {
-    memo,
-    useCallback,
-    useContext,
-    useEffect,
-    useMemo,
-    useState,
+  memo,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
 } from "react";
 import {
-    FlatList,
-    Linking,
-    Pressable,
-    StyleSheet,
-    Text,
-    TextInput,
-    View,
+  FlatList,
+  Linking,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import BottomNav from "../components/BottomNav";
@@ -29,10 +29,10 @@ import Header from "../components/Header";
 import SuccessModal from "../components/SuccessModal";
 import { CartContext } from "../context/CartContext";
 import {
-    allGames,
-    categories,
-    featuredGames,
-    uiImages,
+  allGames,
+  categories,
+  featuredGames,
+  uiImages,
 } from "../data/mockData";
 
 const CAROUSEL_TABS = ["Featured", "Listings"];
