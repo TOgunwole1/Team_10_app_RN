@@ -16,6 +16,9 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useCreatorProfile } from "../../context/CreatorProfileContext";
 
+const toImageSource = (value) =>
+  typeof value === "string" ? { uri: value } : value;
+
 function CreatorEditProfileScreen() {
   const router = useRouter();
   const { profile, updateProfile } = useCreatorProfile();
@@ -24,25 +27,32 @@ function CreatorEditProfileScreen() {
   const [avatarUri, setAvatarUri] = useState(profile.avatarUri);
 
   const handlePickAvatar = async () => {
-    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    try {
+      const permission =
+        await ImagePicker.requestMediaLibraryPermissionsAsync();
 
-    if (!permission.granted) {
+      if (!permission.granted) {
+        Alert.alert(
+          "Photo access needed",
+          "Allow photo library access to update your profile picture.",
+        );
+        return;
+      }
+
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ["images"],
+        allowsEditing: false,
+        quality: 1,
+      });
+
+      if (!result.canceled && result.assets?.[0]?.uri) {
+        setAvatarUri(result.assets[0].uri);
+      }
+    } catch (_error) {
       Alert.alert(
-        "Photo access needed",
-        "Allow photo library access to update your profile picture.",
+        "Upload failed",
+        "We could not read the selected image. Try a different photo from your library.",
       );
-      return;
-    }
-
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
-      allowsEditing: true,
-      aspect: [1, 1],
-      quality: 0.9,
-    });
-
-    if (!result.canceled && result.assets?.[0]?.uri) {
-      setAvatarUri(result.assets[0].uri);
     }
   };
 
@@ -89,7 +99,7 @@ function CreatorEditProfileScreen() {
 
           <View style={styles.heroContent}>
             <Image
-              source={avatarUri}
+              source={toImageSource(avatarUri)}
               style={styles.avatar}
               contentFit="cover"
             />

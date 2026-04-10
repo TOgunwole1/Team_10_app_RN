@@ -4,18 +4,24 @@ import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { memo, useMemo, useState } from "react";
 import {
-    Platform,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    Text,
-    View,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import BottomNav from "../../components/BottomNav";
 
 const isIos = Platform.OS === "ios";
 
+//Map common Material icons to SF Symbols
+// for iOS for a more native look, with fallback
+// to Material icons if no direct match is
+// found or on Android. This allows us to maintain a consistent
+// iconography style across platforms while
+// leveraging the best available icons on each.
 const MATERIAL_TO_SF = {
   arrow_back: "arrow.left",
   insights: "chart.line.uptrend.xyaxis",

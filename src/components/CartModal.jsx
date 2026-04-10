@@ -1,17 +1,17 @@
 import { Feather, Ionicons } from "@expo/vector-icons";
 import { useContext } from "react";
 import {
-    ActivityIndicator,
-    Dimensions,
-    FlatList,
-    Image,
-    Modal,
+  ActivityIndicator,
+  Dimensions,
+  FlatList,
+  Image,
+  Modal,
   Platform,
-    Pressable,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  Pressable,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import { Button } from "react-native-paper";
 import { CartContext } from "../context/CartContext";
@@ -55,12 +55,14 @@ export default function CartModal({
       item.originalPrice,
       item.discountPercent,
     );
+    const imageSource =
+      typeof item.image === "string" ? { uri: item.image } : item.image;
 
     return (
       <View style={styles.cartItemCard}>
         {/* Product Image */}
         <View style={styles.imageContainer}>
-          <Image source={{ uri: item.image }} style={styles.productImage} />
+          <Image source={imageSource} style={styles.productImage} />
         </View>
 
         {/* Product Details */}

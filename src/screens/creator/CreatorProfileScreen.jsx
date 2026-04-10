@@ -4,34 +4,37 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { memo } from "react";
 import {
-  Pressable,
-  SafeAreaView,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
+    Pressable,
+    SafeAreaView,
+    ScrollView,
+    StyleSheet,
+    Text,
+    View,
 } from "react-native";
 import BottomNav from "../../components/BottomNav";
 import { useCreatorProfile } from "../../context/CreatorProfileContext";
 
+const toImageSource = (value) =>
+  typeof value === "string" ? { uri: value } : value;
+
 const liveListings = [
   {
     id: "live-1",
-    title: "Neon Valley Nights",
+    title: "Hollow Knight",
     status: "Live",
     views: "38k views",
     revenue: "$4.2k",
   },
   {
     id: "live-2",
-    title: "Starforge Valley",
+    title: "Celeste",
     status: "Live",
     views: "9.2k views",
     revenue: "$640",
   },
   {
     id: "live-3",
-    title: "Signal Bloom",
+    title: "Stardew Valley",
     status: "Live",
     views: "6.1k views",
     revenue: "$580",
@@ -69,7 +72,7 @@ function CreatorProfileScreen() {
 
           <View style={styles.profileCardContent}>
             <Image
-              source={profile.avatarUri}
+              source={toImageSource(profile.avatarUri)}
               style={styles.avatar}
               contentFit="cover"
             />

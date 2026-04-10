@@ -5,14 +5,14 @@ import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { memo, useMemo, useState } from "react";
 import {
-    Modal,
-    Platform,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    View,
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import BottomNav from "../../components/BottomNav";
@@ -51,39 +51,39 @@ function PlatformIcon({ materialName, size, color }) {
 const products = [
   {
     id: "p1",
-    title: "Neon Valley Nights",
+    title: "Overcooked 3",
     status: "Live",
-    category: "Narrative",
+    category: "Metroidvania",
     sales: "1.4k sold",
     image:
-      "https://images.unsplash.com/photo-1545239351-1141bd82e8a6?auto=format&fit=crop&w=1200&q=80",
+      "https://cms.brawlhalla.com/c/uploads/2023/05/AllUnlocked_1920x1080.jpg?auto=format&fit=crop&w=1200&q=80",
   },
   {
     id: "p2",
-    title: "Signal Bloom",
+    title: "Brawlhalla",
     status: "Draft",
-    category: "Puzzle",
+    category: "Fighting",
     sales: "Draft saved",
     image:
       "https://images.unsplash.com/photo-1493711662062-fa541adb3fc8?auto=format&fit=crop&w=1200&q=80",
   },
   {
     id: "p3",
-    title: "Starforge Valley",
+    title: "Feed the Void",
     status: "Pending",
-    category: "RPG",
-    sales: "820 sold",
+    category: "Roguelike",
+    sales: "Pending review",
     image:
-      "https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1200&q=80",
+      "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/4476320/a2f1827bae05bbce4ff83aaee3df43e77f5418f0/header.jpg?t=1774559402",
   },
   {
     id: "p4",
-    title: "Void Relay",
+    title: "Spelunky 2",
     status: "Live",
-    category: "Co-op",
+    category: "Platformer",
     sales: "2.1k sold",
     image:
-      "https://images.unsplash.com/photo-1593305841991-05c297ba4575?auto=format&fit=crop&w=1200&q=80",
+      "https://assets.nintendo.com/image/upload/c_fill,w_1200/q_auto:best/f_auto/dpr_2.0/store/software/switch/70010000036428/5e2d777fa1459be3a152807b4c3e781bdee3813fba4d0facf9ec599197312084",
   },
 ];
 
@@ -92,11 +92,11 @@ const spotlight = {
   subtitle:
     "Highlight the product that is getting the most traction this week.",
   image:
-    "https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=1200&q=80",
-  price: "$24.99",
+    "https://images.squarespace-cdn.com/content/v1/606d159a953867291018f801/6cf9fc95-a97a-42dd-840b-e4a48e26637b/HK_header.jpg",
+  price: "$19.99",
   label: "Top seller",
   description:
-    "Neon Valley Nights continues to convert strongly across the storefront. Keep this listing on the front page and monitor engagement activity.",
+    "Hollow Knight continues to convert strongly across the storefront. Keep this listing on the front page and monitor engagement activity.",
 };
 
 const weeklyTrend = [420, 560, 610, 740, 720, 830, 910];
@@ -382,7 +382,7 @@ function AdminProductsScreen() {
         <SpotlightCard item={spotlight} />
 
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Catalog</Text>
+          <Text style={styles.sectionTitle}>Activity</Text>
           <Text style={styles.sectionNote}>
             {filteredProducts.length} items
           </Text>

@@ -1,168 +1,300 @@
 export const categories = [
   "All",
-  "RPG",
-  "Strategy",
-  "Roguelite",
-  "Platformer",
-  "Co-op",
+  "Action",
+  "Adventure",
+  "Bullet Heaven",
+  "Deckbuilder",
+  "Farming Sim",
+  "Metroidvania",
   "Narrative",
+  "Platformer",
+  "RPG",
+  "Roguelite",
+  "Shooter",
+  "Simulation",
+  "Strategy",
+  "Survival",
 ];
 
 export const featuredGames = [
   {
     id: "featured-1",
-    title: "Ghost Of Tsushima",
-    category: "Action",
-    price: "$29.99",
+    title: "Hollow Knight",
+    category: "Metroidvania",
+    price: "$14.99",
     rating: "4.9",
-    image:
-      "https://images.unsplash.com/photo-1538481143235-5d630892d4b6?auto=format&fit=crop&w=1200&q=80",
-    accent: ["#d4a574", "#8b4513"],
+    image: require("../../assets/item-media/hollow-knight/hollow-knight-cover-art.jpg"),
+    trailerUrl: "https://www.youtube.com/watch?v=UAO2urG23S4",
+    accent: ["#5e66ff", "#2f3559"],
   },
   {
     id: "featured-2",
-    title: "Neon Hollow",
-    category: "Roguelite",
-    price: "$19.99",
+    title: "Stardew Valley",
+    category: "Farming Sim",
+    price: "$14.99",
     rating: "4.8",
-    image:
-      "https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=1200&q=80",
-    accent: ["#7c4dff", "#3d7dff"],
+    image: require("../../assets/item-media/stardew-valley/stardew-valley-cover-art.jpg"),
+    trailerUrl: "https://www.youtube.com/watch?v=ot7uXNQskhs",
+    accent: ["#3f8ad8", "#78c37a"],
   },
   {
     id: "featured-3",
-    title: "Starforge Valley",
-    category: "RPG",
-    price: "$24.99",
-    rating: "4.7",
-    image:
-      "https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1200&q=80",
-    accent: ["#6648ff", "#3ab4ff"],
+    title: "Celeste",
+    category: "Platformer",
+    price: "$19.99",
+    rating: "4.9",
+    image: require("../../assets/item-media/celeste/celeste-cover-art.jpg"),
+    trailerUrl: "https://www.youtube.com/watch?v=70d9irlxiB4",
+    accent: ["#5f6cff", "#fd6db7"],
   },
   {
     id: "featured-4",
-    title: "Signal Bloom",
-    category: "Narrative",
-    price: "$14.99",
+    title: "Cuphead",
+    category: "Action",
+    price: "$19.99",
     rating: "4.9",
-    image:
-      "https://images.unsplash.com/photo-1612287230202-1ff1d85d1bdf?auto=format&fit=crop&w=1200&q=80",
-    accent: ["#8e56ff", "#3f8cff"],
+    image: require("../../assets/item-media/cuphead/cuphead-cover-art.jpg"),
+    trailerUrl: "https://www.youtube.com/watch?v=NN-9SQXoi50",
+    accent: ["#d9534f", "#f5b041"],
   },
 ];
 
 export const allGames = [
   {
     id: "game-1",
-    title: "Paper Orbit",
-    category: "Strategy",
-    price: "$12.99",
-    rating: "4.6",
-    image:
-      "https://images.unsplash.com/photo-1493711662062-fa541adb3fc8?auto=format&fit=crop&w=800&q=80",
-    accent: ["#6b7bff", "#46a2ff"],
+    title: "Brotato",
+    category: "Bullet Heaven",
+    price: "$4.99",
+    rating: "4.7",
+    image: require("../../assets/item-media/brotato/brotato-cover-art.png"),
+    trailerUrl: "https://youtu.be/nfceZHR7Yq0?si=QXmeCCtIwjr2KQBY",
+    accent: ["#9f6bff", "#ff7a59"],
   },
   {
     id: "game-2",
-    title: "Cinder Trials",
-    category: "RPG",
-    price: "$21.99",
+    title: "Dead Cells",
+    category: "Roguelite",
+    price: "$24.99",
     rating: "4.8",
-    image:
-      "https://images.unsplash.com/photo-1560253023-3ec5d502959f?auto=format&fit=crop&w=800&q=80",
-    accent: ["#7c4dff", "#ff7bd4"],
+    image: require("../../assets/item-media/dead-cells/dead-cells-cover-art.jpg"),
+    trailerUrl: "https://www.youtube.com/watch?v=RvGaSPTcTxc",
+    accent: ["#3f6dff", "#26d3c2"],
   },
   {
     id: "game-3",
-    title: "Mosslight",
-    category: "Platformer",
-    price: "$9.99",
-    rating: "4.4",
-    image:
-      "https://images.unsplash.com/photo-1603481546579-65d935ba9cdd?auto=format&fit=crop&w=800&q=80",
-    accent: ["#5ad8d8", "#4b7bff"],
+    title: "Hyper Light Drifter",
+    category: "Action",
+    price: "$19.99",
+    rating: "4.6",
+    image: require("../../assets/item-media/hyper-light-drifter/hyper-light-drifter-cover-art.jpg"),
+    accent: ["#f06adf", "#5260ff"],
   },
   {
     id: "game-4",
-    title: "Void Relay",
-    category: "Co-op",
-    price: "$17.99",
+    title: "Katana ZERO",
+    category: "Action",
+    price: "$14.99",
     rating: "4.7",
-    image:
-      "https://images.unsplash.com/photo-1593305841991-05c297ba4575?auto=format&fit=crop&w=800&q=80",
-    accent: ["#ff8056", "#ffc94a"],
+    image: require("../../assets/item-media/katana-zero/katana-zero-cover-art.jpg"),
+    accent: ["#ff4f81", "#5b6dff"],
   },
   {
     id: "game-5",
-    title: "Crate & Rune",
-    category: "Roguelite",
-    price: "$15.99",
-    rating: "4.5",
-    image:
-      "https://images.unsplash.com/photo-1511882150382-421056c89033?auto=format&fit=crop&w=800&q=80",
-    accent: ["#ff6fb1", "#8c7bff"],
+    title: "Papers, Please",
+    category: "Strategy",
+    price: "$9.99",
+    rating: "4.8",
+    image: require("../../assets/item-media/papers-please/papers-please-cover-art.jpg"),
+    accent: ["#dd5e5e", "#7a8797"],
   },
   {
     id: "game-6",
-    title: "Night Echoes",
-    category: "Narrative",
-    price: "$11.99",
+    title: "Slay the Spire",
+    category: "Deckbuilder",
+    price: "$24.99",
     rating: "4.9",
-    image:
-      "https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=800&q=80",
-    accent: ["#6b7cff", "#3dd0ff"],
+    image: require("../../assets/item-media/slay-the-spire/slay-the-spire-cover-art.jpg"),
+    accent: ["#f29f4a", "#4e6ed8"],
   },
   {
     id: "game-7",
-    title: "Tiny Overclock",
-    category: "Strategy",
-    price: "$13.99",
-    rating: "4.3",
-    image:
-      "https://images.unsplash.com/photo-1580327344181-c1163234e5a0?auto=format&fit=crop&w=800&q=80",
-    accent: ["#ff9f68", "#ff5f6d"],
+    title: "Subnautica",
+    category: "Survival",
+    price: "$29.99",
+    rating: "4.8",
+    image: require("../../assets/item-media/subnautica/subnautica-cover-art.jpg"),
+    accent: ["#34b8d8", "#1665c1"],
   },
   {
     id: "game-8",
-    title: "Sea of Sparks",
+    title: "The Binding of Isaac",
+    category: "Roguelite",
+    price: "$14.99",
+    rating: "4.7",
+    image: require("../../assets/item-media/the-binding-of-isaac/the-binding-of-isaac-cover-art.jpg"),
+    accent: ["#8e5a44", "#c28a5c"],
+  },
+  {
+    id: "game-9",
+    title: "ULTRAKILL",
+    category: "Shooter",
+    price: "$24.99",
+    rating: "4.9",
+    image: require("../../assets/item-media/ultrakill/ultrakill-cover-art.jpg"),
+    accent: ["#f04d4d", "#4d64ff"],
+  },
+  {
+    id: "game-10",
+    title: "Undertale",
     category: "RPG",
+    price: "$9.99",
+    rating: "4.9",
+    image: require("../../assets/item-media/undertale/undertale-cover-art.jpg"),
+    accent: ["#4c5d8f", "#d64a4a"],
+  },
+  {
+    id: "game-11",
+    title: "Firewatch",
+    category: "Narrative",
     price: "$18.99",
     rating: "4.8",
-    image:
-      "https://images.unsplash.com/photo-1605899435973-ca2d1a8861cf?auto=format&fit=crop&w=800&q=80",
-    accent: ["#5ee7df", "#b490ca"],
+    image: require("../../assets/item-media/firewatch/screenshot1.jpg"),
+    accent: ["#ff9f43", "#c4472f"],
   },
 ];
 
-// Media folder structure - games organized by title
 export const mediaFolders = {
-  "featured-1": "assets/item-media/ghost-of-tsushima",
-  "featured-2": "assets/item-media/neon-hollow",
-  "featured-3": "assets/item-media/starforge-valley",
-  "featured-4": "assets/item-media/signal-bloom",
-  "game-1": "assets/item-media/paper-orbit",
-  "game-2": "assets/item-media/cinder-trials",
-  "game-3": "assets/item-media/mosslight",
-  "game-4": "assets/item-media/void-relay",
-  "game-5": "assets/item-media/crate-and-rune",
-  "game-6": "assets/item-media/night-echoes",
-  "game-7": "assets/item-media/tiny-overclock",
-  "game-8": "assets/item-media/sea-of-sparks",
+  "featured-1": "assets/item-media/hollow-knight",
+  "featured-2": "assets/item-media/stardew-valley",
+  "featured-3": "assets/item-media/celeste",
+  "featured-4": "assets/item-media/cuphead",
+  "game-1": "assets/item-media/brotato",
+  "game-2": "assets/item-media/dead-cells",
+  "game-3": "assets/item-media/hyper-light-drifter",
+  "game-4": "assets/item-media/katana-zero",
+  "game-5": "assets/item-media/papers-please",
+  "game-6": "assets/item-media/slay-the-spire",
+  "game-7": "assets/item-media/subnautica",
+  "game-8": "assets/item-media/the-binding-of-isaac",
+  "game-9": "assets/item-media/ultrakill",
+  "game-10": "assets/item-media/undertale",
+  "game-11": "assets/item-media/firewatch",
 };
 
-// Helper function to get media paths for a game
+export const localMediaFiles = {
+  "featured-1": {
+    cover: require("../../assets/item-media/hollow-knight/hollow-knight-cover-art.jpg"),
+    screenshot1: require("../../assets/item-media/hollow-knight/screenshot1.jpg"),
+    screenshot2: require("../../assets/item-media/hollow-knight/screenshot2.jpg"),
+    screenshot3: require("../../assets/item-media/hollow-knight/screenshot3.jpg"),
+  },
+  "featured-2": {
+    cover: require("../../assets/item-media/stardew-valley/stardew-valley-cover-art.jpg"),
+    screenshot1: require("../../assets/item-media/stardew-valley/screenshot1.jpg"),
+    screenshot2: require("../../assets/item-media/stardew-valley/screenshot2.avif"),
+    screenshot3: require("../../assets/item-media/stardew-valley/screenshot3.png"),
+  },
+  "featured-3": {
+    cover: require("../../assets/item-media/celeste/celeste-cover-art.jpg"),
+    screenshot1: require("../../assets/item-media/celeste/screenshot1.jpg"),
+    screenshot2: require("../../assets/item-media/celeste/screenshot2.webp"),
+    screenshot3: require("../../assets/item-media/celeste/screenshot3.webp"),
+  },
+  "featured-4": {
+    cover: require("../../assets/item-media/cuphead/cuphead-cover-art.jpg"),
+    screenshot1: require("../../assets/item-media/cuphead/screenshot1.jpg"),
+    screenshot2: require("../../assets/item-media/cuphead/screenshot2.jpg"),
+    screenshot3: require("../../assets/item-media/cuphead/screenshot3.jpg"),
+  },
+  "game-1": {
+    cover: require("../../assets/item-media/brotato/brotato-cover-art.png"),
+    screenshot1: require("../../assets/item-media/brotato/screenshot1.webp"),
+    screenshot2: require("../../assets/item-media/brotato/screenshot2.jpg"),
+    screenshot3: require("../../assets/item-media/brotato/screenshot3.jpg"),
+  },
+  "game-2": {
+    cover: require("../../assets/item-media/dead-cells/dead-cells-cover-art.jpg"),
+    screenshot1: require("../../assets/item-media/dead-cells/screenshot1.jpg"),
+    screenshot2: require("../../assets/item-media/dead-cells/screenshot2.png"),
+    screenshot3: require("../../assets/item-media/dead-cells/screenshot3.jpg"),
+  },
+  "game-3": {
+    cover: require("../../assets/item-media/hyper-light-drifter/hyper-light-drifter-cover-art.jpg"),
+    screenshot1: require("../../assets/item-media/hyper-light-drifter/screenshot1.jpg"),
+    screenshot2: require("../../assets/item-media/hyper-light-drifter/screenshot2.jpg"),
+    screenshot3: require("../../assets/item-media/hyper-light-drifter/screenshot3.webp"),
+  },
+  "game-4": {
+    cover: require("../../assets/item-media/katana-zero/katana-zero-cover-art.jpg"),
+    screenshot1: require("../../assets/item-media/katana-zero/screenshot1.webp"),
+    screenshot2: require("../../assets/item-media/katana-zero/screenshot2.jpg"),
+    screenshot3: require("../../assets/item-media/katana-zero/screenshot3.jpg"),
+  },
+  "game-5": {
+    cover: require("../../assets/item-media/papers-please/papers-please-cover-art.jpg"),
+    screenshot1: require("../../assets/item-media/papers-please/screenshot1.jpg"),
+    screenshot2: require("../../assets/item-media/papers-please/screenshot2.avif"),
+    screenshot3: require("../../assets/item-media/papers-please/screenshot3.webp"),
+  },
+  "game-6": {
+    cover: require("../../assets/item-media/slay-the-spire/slay-the-spire-cover-art.jpg"),
+    screenshot1: require("../../assets/item-media/slay-the-spire/screenshot1.png"),
+    screenshot2: require("../../assets/item-media/slay-the-spire/screenshot2.jpeg"),
+    screenshot3: require("../../assets/item-media/slay-the-spire/screenshot3.avif"),
+  },
+  "game-7": {
+    cover: require("../../assets/item-media/subnautica/subnautica-cover-art.jpg"),
+    screenshot1: require("../../assets/item-media/subnautica/screenshot1.jpg"),
+    screenshot2: require("../../assets/item-media/subnautica/screenshot2.jpg"),
+    screenshot3: require("../../assets/item-media/subnautica/screenshot3.jpg"),
+  },
+  "game-8": {
+    cover: require("../../assets/item-media/the-binding-of-isaac/the-binding-of-isaac-cover-art.jpg"),
+    screenshot1: require("../../assets/item-media/the-binding-of-isaac/screenshot1.jpg"),
+    screenshot2: require("../../assets/item-media/the-binding-of-isaac/screenshot2.png"),
+    screenshot3: require("../../assets/item-media/the-binding-of-isaac/screenshot3.jpg"),
+  },
+  "game-9": {
+    cover: require("../../assets/item-media/ultrakill/ultrakill-cover-art.jpg"),
+    screenshot1: require("../../assets/item-media/ultrakill/screenshot1.jpg"),
+    screenshot2: require("../../assets/item-media/ultrakill/screenshot2.jpg"),
+    screenshot3: require("../../assets/item-media/ultrakill/screenshot3.jpg"),
+  },
+  "game-10": {
+    cover: require("../../assets/item-media/undertale/undertale-cover-art.jpg"),
+    screenshot1: require("../../assets/item-media/undertale/screenshot1.jpg"),
+    screenshot2: require("../../assets/item-media/undertale/screenshot2.png"),
+    screenshot3: require("../../assets/item-media/undertale/screenshot3.jpg"),
+  },
+  "game-11": {
+    cover: require("../../assets/item-media/firewatch/screenshot1.jpg"),
+    screenshot1: require("../../assets/item-media/firewatch/screenshot1.jpg"),
+    screenshot2: require("../../assets/item-media/firewatch/screenshot2.avif"),
+    screenshot3: require("../../assets/item-media/firewatch/screenshot3.jpg"),
+  },
+};
+
+export const uiImages = {
+  profileAvatar: require("../../assets/item-media/cuphead/cuphead-cover-art.jpg"),
+  homeBackground: require("../../assets/item-media/subnautica/subnautica-cover-art.jpg"),
+  creatorHero: require("../../assets/item-media/celeste/celeste-cover-art.jpg"),
+  creatorSpotlight: require("../../assets/item-media/slay-the-spire/slay-the-spire-cover-art.jpg"),
+  adminFallback: require("../../assets/item-media/dead-cells/dead-cells-cover-art.jpg"),
+};
+
 export const getGameMediaPath = (gameId) => mediaFolders[gameId];
 
-// Helper function to get local image paths (when using local assets instead of URLs)
 export const getLocalImagePath = (gameId, imageType = "hero") => {
-  const folder = mediaFolders[gameId];
-  const fileMap = {
-    hero: `${folder}/hero.jpg`,
-    thumbnail: `${folder}/thumbnail.jpg`,
-    banner: `${folder}/banner.jpg`,
-    screenshot1: `${folder}/screenshot-1.jpg`,
-    screenshot2: `${folder}/screenshot-2.jpg`,
-    screenshot3: `${folder}/screenshot-3.jpg`,
-  };
-  return fileMap[imageType] || null;
+  const media = localMediaFiles[gameId];
+  if (!media) return null;
+
+  if (
+    imageType === "hero" ||
+    imageType === "thumbnail" ||
+    imageType === "banner"
+  ) {
+    return media.cover;
+  }
+
+  return media[imageType] || null;
 };

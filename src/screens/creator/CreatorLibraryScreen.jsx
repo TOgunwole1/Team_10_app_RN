@@ -3,89 +3,89 @@ import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { memo, useMemo, useState } from "react";
 import {
-  FlatList,
-  Pressable,
-  SafeAreaView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
+    FlatList,
+    Pressable,
+    SafeAreaView,
+    StyleSheet,
+    Text,
+    TextInput,
+    View,
 } from "react-native";
 import BottomNav from "../../components/BottomNav";
+import { allGames, featuredGames } from "../../data/mockData";
+
+const gameCatalog = [...featuredGames, ...allGames];
+const gameByTitle = Object.fromEntries(
+  gameCatalog.map((game) => [game.title, game]),
+);
 
 const mockCreatorLibrary = {
   listingsCount: 6,
   listings: [
     {
       id: "lst_1",
-      title: "Neon Valley Nights",
+      title: "Hollow Knight",
       status: "Live",
       revenue: "$4.2k",
       views: "38k",
       owner: "You",
-      image:
-        "https://images.unsplash.com/photo-1545239351-1141bd82e8a6?auto=format&fit=crop&w=400&q=80",
-      category: "Narrative",
+      image: gameByTitle["Hollow Knight"]?.image,
+      category: "Metroidvania",
       lastUpdated: "Mar 18, 2026",
     },
     {
       id: "lst_2",
-      title: "Signal Bloom",
+      title: "Stardew Valley",
       status: "Draft",
       revenue: "$0",
       views: "—",
       owner: "You",
-      image:
-        "https://images.unsplash.com/photo-1493711662062-fa541adb3fc8?auto=format&fit=crop&w=400&q=80",
-      category: "Puzzle",
+      image: gameByTitle["Stardew Valley"]?.image,
+      category: "Farming Sim",
       lastUpdated: "Mar 22, 2026",
     },
     {
       id: "lst_3",
-      title: "Starforge Valley",
+      title: "Celeste",
       status: "Playtest",
       revenue: "$640",
       views: "9.2k",
       owner: "You",
-      image:
-        "https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=400&q=80",
-      category: "RPG",
+      image: gameByTitle["Celeste"]?.image,
+      category: "Platformer",
       lastUpdated: "Mar 20, 2026",
     },
     {
       id: "lst_4",
-      title: "Void Relay",
+      title: "Cuphead",
       status: "Live",
       revenue: "$2.1k",
       views: "12.5k",
       owner: "You",
-      image:
-        "https://images.unsplash.com/photo-1593305841991-05c297ba4575?auto=format&fit=crop&w=400&q=80",
-      category: "Co-op",
+      image: gameByTitle["Cuphead"]?.image,
+      category: "Action",
       lastUpdated: "Mar 25, 2026",
     },
     {
       id: "lst_5",
-      title: "Crate & Rune",
+      title: "Katana ZERO",
       status: "Draft",
       revenue: "$0",
       views: "—",
       owner: "You",
-      image:
-        "https://images.unsplash.com/photo-1511882150382-421056c89033?auto=format&fit=crop&w=400&q=80",
+      image: gameByTitle["Katana ZERO"]?.image,
       category: "Roguelite",
       lastUpdated: "Mar 21, 2026",
     },
     {
       id: "lst_6",
-      title: "Night Echoes",
+      title: "Undertale",
       status: "Playtest",
       revenue: "$580",
       views: "6.1k",
       owner: "You",
-      image:
-        "https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=400&q=80",
-      category: "Story",
+      image: gameByTitle["Undertale"]?.image,
+      category: "RPG",
       lastUpdated: "Mar 19, 2026",
     },
   ],

@@ -3,64 +3,87 @@ import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { memo, useState } from "react";
 import {
-  FlatList,
-  Pressable,
-  SafeAreaView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
+    FlatList,
+    Pressable,
+    SafeAreaView,
+    StyleSheet,
+    Text,
+    TextInput,
+    View,
 } from "react-native";
 import BottomNav from "../src/components/BottomNav";
+import FavoriteIcon from "../src/components/FavoriteIcon";
+import { allGames, featuredGames } from "../src/data/mockData";
+
+const gameCatalog = [...featuredGames, ...allGames];
+const gameById = Object.fromEntries(gameCatalog.map((game) => [game.id, game]));
 
 const mockLibraryData = {
   gamesOwned: 6,
   games: [
     {
-      id: "game_1",
-      title: "Dead by Daylight",
-      developer: "Behaviour Interactive",
-      genre: "Horror",
+      id: "featured-1",
+      title: "Hollow Knight",
+      developer: "Team Cherry",
+      genre: "Metroidvania",
       playTime: "156h",
       purchaseDate: "Mar 18, 2026",
-      image:
-        "https://images.unsplash.com/photo-1552820728-8ac41f1ce891?auto=format&fit=crop&w=200&q=80",
+      image: gameById["featured-1"]?.image,
       isFavorite: true,
       discount: null,
     },
     {
-      id: "game_2",
-      title: "Elden Quest",
-      developer: "Mystic Studios",
-      genre: "RPG",
+      id: "featured-2",
+      title: "Stardew Valley",
+      developer: "ConcernedApe",
+      genre: "Farming Sim",
       playTime: "89h",
       purchaseDate: "Mar 10, 2026",
-      image:
-        "https://images.unsplash.com/photo-1579546929662-711aa06e148f?auto=format&fit=crop&w=200&q=80",
+      image: gameById["featured-2"]?.image,
       isFavorite: true,
       discount: -70,
     },
     {
-      id: "game_3",
-      title: "Speed Legends",
-      developer: "Velocity Games",
-      genre: "Racing",
+      id: "game-2",
+      title: "Dead Cells",
+      developer: "Motion Twin",
+      genre: "Roguelite",
       playTime: "42h",
       purchaseDate: "Mar 5, 2026",
-      image:
-        "https://images.unsplash.com/photo-1538481143235-505d1b3d4d0d?auto=format&fit=crop&w=200&q=80",
+      image: gameById["game-2"]?.image,
       isFavorite: false,
       discount: -25,
     },
     {
-      id: "game_4",
-      title: "Soccer Pro 2026",
-      developer: "Sports Digital",
-      genre: "Sports",
+      id: "game-6",
+      title: "Slay the Spire",
+      developer: "MegaCrit",
+      genre: "Deckbuilder",
       playTime: "123h",
       purchaseDate: "Feb 28, 2026",
-      image:
-        "https://images.unsplash.com/photo-1461896836934-ffe607ba8211?auto=format&fit=crop&w=200&q=80",
+      image: gameById["game-6"]?.image,
+      isFavorite: true,
+      discount: null,
+    },
+    {
+      id: "game-9",
+      title: "ULTRAKILL",
+      developer: "Arsi Hakita",
+      genre: "Shooter",
+      playTime: "64h",
+      purchaseDate: "Feb 21, 2026",
+      image: gameById["game-9"]?.image,
+      isFavorite: false,
+      discount: -40,
+    },
+    {
+      id: "game-10",
+      title: "Undertale",
+      developer: "Toby Fox",
+      genre: "RPG",
+      playTime: "51h",
+      purchaseDate: "Feb 12, 2026",
+      image: gameById["game-10"]?.image,
       isFavorite: true,
       discount: null,
     },
@@ -84,11 +107,7 @@ function GameCard({ game, onPress, onToggleFavorite }) {
             onToggleFavorite(game.id);
           }}
         >
-          <MaterialIcons
-            name={game.isFavorite ? "favorite" : "favorite-outline"}
-            size={18}
-            color="#ff6b6b"
-          />
+          <FavoriteIcon filled={game.isFavorite} size={18} color="#ff6b6b" />
         </Pressable>
         {/* Discount Badge */}
         {game.discount && (
@@ -126,7 +145,7 @@ function LibraryScreenContent({ libraryData = mockLibraryData }) {
     if (game) {
       router.push({
         pathname: "/game-description",
-        params: { gameId, gameTitle: game.title },
+        params: { gameId: game.id, gameTitle: game.title },
       });
     }
   };
@@ -191,8 +210,8 @@ function LibraryScreenContent({ libraryData = mockLibraryData }) {
           style={[styles.tab, activeTab === "favorites" && styles.tabActive]}
           onPress={() => setActiveTab("favorites")}
         >
-          <MaterialIcons
-            name={activeTab === "favorites" ? "favorite" : "favorite-outline"}
+          <FavoriteIcon
+            filled={activeTab === "favorites"}
             size={18}
             color={activeTab === "favorites" ? "#ff6b6b" : "#718099"}
           />

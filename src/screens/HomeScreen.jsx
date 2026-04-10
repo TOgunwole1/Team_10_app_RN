@@ -12,6 +12,7 @@ import {
 } from "react";
 import {
     FlatList,
+    Linking,
     Pressable,
     StyleSheet,
     Text,
@@ -27,12 +28,21 @@ import GameCard from "../components/GameCard";
 import Header from "../components/Header";
 import SuccessModal from "../components/SuccessModal";
 import { CartContext } from "../context/CartContext";
-import { allGames, categories, featuredGames } from "../data/mockData";
+import {
+    allGames,
+    categories,
+    featuredGames,
+    uiImages,
+} from "../data/mockData";
 
 const CAROUSEL_TABS = ["Featured", "Listings"];
 const GRID_COLUMNS = 2;
+const GAME_OF_WEEK = featuredGames[0];
 
-const GameofTheWeekBanner = memo(function HeroBanner({ onPress }) {
+const GameofTheWeekBanner = memo(function HeroBanner({
+  onPress,
+  onWatchTrailer,
+}) {
   return (
     <View style={styles.hero}>
       <Image
@@ -62,19 +72,24 @@ const GameofTheWeekBanner = memo(function HeroBanner({ onPress }) {
           <Text style={styles.heroChipText}>Game of the week</Text>
         </View>
       </View>
-      <Text style={styles.heroTitle}>Ghost Of Tsushima</Text>
+      <Text style={styles.heroTitle}>
+        {GAME_OF_WEEK?.title || "Game of the Week"}
+      </Text>
       <Text style={styles.heroSubtitle}>
         Curated hand-picked titles, cozy worlds, and weird mechanics.
       </Text>
       <View style={styles.heroActionsRow}>
         <Pressable
           style={styles.heroButtonPrimary}
-          onPress={() => onPress("featured-1")}
+          onPress={() => onPress(GAME_OF_WEEK?.id || "featured-1")}
         >
           <Text style={styles.heroButtonPrimaryText}>Shop the drop</Text>
           <Ionicons name="arrow-forward" size={16} color="#ffffff" />
         </Pressable>
-        <Pressable style={styles.heroButtonGhost}>
+        <Pressable
+          style={styles.heroButtonGhost}
+          onPress={() => onWatchTrailer?.(GAME_OF_WEEK)}
+        >
           <Ionicons name="play" size={14} color="#d9e3ff" />
           <Text style={styles.heroButtonGhostText}>Watch trailer</Text>
         </Pressable>
@@ -154,13 +169,17 @@ const ListHeader = memo(function ListHeader({
   onChangeCarouselTab,
   carouselData,
   onPressGame,
+  onWatchTrailer,
   onPressProfile,
 }) {
   return (
     <>
       <Header onProfilePress={onPressProfile} />
       <SearchBar />
-      <GameofTheWeekBanner onPress={onPressGame} />
+      <GameofTheWeekBanner
+        onPress={onPressGame}
+        onWatchTrailer={onWatchTrailer}
+      />
       <StatBar />
       <FeaturedSection
         data={carouselData}
@@ -250,6 +269,17 @@ export default function HomeScreen() {
     });
   }, [role, router]);
 
+  const handleWatchTrailer = useCallback(async (game) => {
+    if (!game) return;
+    const trailerUrl = game.trailerUrl;
+    if (!trailerUrl) return;
+
+    const supported = await Linking.canOpenURL(trailerUrl);
+    if (supported) {
+      await Linking.openURL(trailerUrl);
+    }
+  }, []);
+
   const renderGameItem = useCallback(
     ({ item }) => (
       <GameCard game={item} onPress={() => handleGamePress(item.id)} />
@@ -263,7 +293,7 @@ export default function HomeScreen() {
     <SafeAreaView style={styles.safeArea} edges={["top"]}>
       <View style={styles.backgroundLayer} pointerEvents="none">
         <Image
-          source="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1600&q=80"
+          source={uiImages.homeBackground}
           style={StyleSheet.absoluteFillObject}
           contentFit="cover"
           cachePolicy="memory-disk"
@@ -292,6 +322,7 @@ export default function HomeScreen() {
               onChangeCarouselTab={setCarouselTab}
               carouselData={carouselData}
               onPressGame={handleGamePress}
+              onWatchTrailer={handleWatchTrailer}
               onPressProfile={handleProfilePress}
             />
           }

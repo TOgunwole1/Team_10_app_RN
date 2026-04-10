@@ -13,6 +13,13 @@ import {
 } from "react-native";
 import BottomNav from "../src/components/BottomNav";
 import { useCreatorProfile } from "../src/context/CreatorProfileContext";
+import { allGames, featuredGames } from "../src/data/mockData";
+
+const toImageSource = (value) =>
+  typeof value === "string" ? { uri: value } : value;
+
+const gameCatalog = [...featuredGames, ...allGames];
+const gameById = Object.fromEntries(gameCatalog.map((game) => [game.id, game]));
 
 const mockUser = {
   email: "pixelmaster@email.com",
@@ -21,49 +28,43 @@ const mockUser = {
 
 const favoriteGames = [
   {
-    id: "game_1",
-    title: "Epic Adventure Quest",
-    category: "RPG",
-    image:
-      "https://images.unsplash.com/photo-1579546929662-711aa06e148f?auto=format&fit=crop&w=320&q=80",
+    id: "featured-1",
+    title: "Hollow Knight",
+    category: "Metroidvania",
+    image: gameById["featured-1"]?.image,
   },
   {
-    id: "game_2",
-    title: "Cyber Racing 2077",
-    category: "Action",
-    image:
-      "https://images.unsplash.com/photo-1552820728-8ac41f1ce891?auto=format&fit=crop&w=320&q=80",
+    id: "featured-2",
+    title: "Stardew Valley",
+    category: "Farming Sim",
+    image: gameById["featured-2"]?.image,
   },
   {
-    id: "game_3",
-    title: "Mosslight",
+    id: "featured-3",
+    title: "Celeste",
     category: "Platformer",
-    image:
-      "https://images.unsplash.com/photo-1603481546579-65d935ba9cdd?auto=format&fit=crop&w=320&q=80",
+    image: gameById["featured-3"]?.image,
   },
 ];
 
 const ownedGames = [
   {
-    id: "owned_1",
-    title: "Ghost Of Tsushima",
+    id: "featured-4",
+    title: "Cuphead",
     category: "Action",
-    image:
-      "https://images.unsplash.com/photo-1538481143235-5d630892d4b6?auto=format&fit=crop&w=320&q=80",
+    image: gameById["featured-4"]?.image,
   },
   {
-    id: "owned_2",
-    title: "Sea of Sparks",
+    id: "game-7",
+    title: "Subnautica",
+    category: "Survival",
+    image: gameById["game-7"]?.image,
+  },
+  {
+    id: "game-10",
+    title: "Undertale",
     category: "RPG",
-    image:
-      "https://images.unsplash.com/photo-1605899435973-ca2d1a8861cf?auto=format&fit=crop&w=320&q=80",
-  },
-  {
-    id: "owned_3",
-    title: "Night Echoes",
-    category: "Narrative",
-    image:
-      "https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=320&q=80",
+    image: gameById["game-10"]?.image,
   },
 ];
 
@@ -112,7 +113,7 @@ function ProfileScreenContent() {
         <View style={styles.profileCardOverlay} pointerEvents="none" />
 
         <Image
-          source={profile.avatarUri}
+          source={toImageSource(profile.avatarUri)}
           style={styles.profileImage}
           contentFit="cover"
         />

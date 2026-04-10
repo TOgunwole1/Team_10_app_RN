@@ -1,11 +1,11 @@
-import { Ionicons, MaterialIcons } from "@expo/vector-icons";
-import { Video } from "expo-av";
+import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { memo, useCallback, useContext, useEffect, useState } from "react";
 import {
   FlatList,
+  Linking,
   Pressable,
   SafeAreaView,
   ScrollView,
@@ -13,8 +13,9 @@ import {
   Text,
   View,
 } from "react-native";
+import FavoriteIcon from "../components/FavoriteIcon";
 import { CartContext } from "../context/CartContext";
-import { allGames, featuredGames } from "../data/mockData";
+import { allGames, featuredGames, getLocalImagePath } from "../data/mockData";
 
 // Mock detailed game data
 const getGameDetails = (gameId) => {
@@ -22,57 +23,6 @@ const getGameDetails = (gameId) => {
   const game = allGamesList.find((g) => g.id === gameId);
 
   if (!game) return null;
-
-  // Special details for Ghost of Tsushima
-  if (gameId === "featured-1") {
-    return {
-      ...game,
-      description:
-        "Rise up as Jin, a samurai warrior fighting to reclaim his home. Experience an epic journey through stunning Japanese landscapes filled with honor, tradition, and breathtaking combat.",
-      longDescription:
-        "In the late 1200s, the Mongol Empire has invaded Tsushima. As Lord Shimazu's samurai warrior, you must protect your people and your homeland. Balance the samurai code with unorthodox tactics to drive back the invasion. Explore a vast open world, master deadly swordsmanship, and uncover the mysteries of the Ghost.",
-      platform: "PlayStation 4, PlayStation 5, PC",
-      releaseDate: "July 17, 2020",
-      developer: "Sucker Punch Productions",
-      publisher: "Sony Interactive Entertainment",
-      features: [
-        "Sprawling open world",
-        "Epic samurai combat",
-        "Stealth gameplay options",
-        "Stunning cinematic experience",
-        "Photo mode with filters",
-        "Multiple difficulty modes",
-      ],
-      reviews: [
-        {
-          id: "review-1",
-          author: "SamuraiSlayer_88",
-          date: "20 March 2024",
-          rating: 5,
-          text: "Absolutely phenomenal! The combat is fluid, the story is gripping, and the world is breathtaking. A masterpiece!",
-        },
-        {
-          id: "review-2",
-          author: "EpicGamer_42",
-          date: "18 March 2024",
-          rating: 5,
-          text: "One of the best action games ever made. The samurai combat is incredibly satisfying and the story will grip you till the end.",
-        },
-        {
-          id: "review-3",
-          author: "HistoryNerd",
-          date: "16 March 2024",
-          rating: 5,
-          text: "The setting, the atmosphere, the music - everything is perfect. A true work of art in gaming.",
-        },
-      ],
-      screenshots: [
-        game.image,
-        "https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1200&q=80",
-        "https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=1200&q=80",
-      ],
-    };
-  }
 
   // Default generic details for other games
   return {
@@ -118,8 +68,9 @@ const getGameDetails = (gameId) => {
     ],
     screenshots: [
       game.image,
-      "https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=1200&q=80",
-      "https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1200&q=80",
+      getLocalImagePath(game.id, "screenshot1") || game.image,
+      getLocalImagePath(game.id, "screenshot2") || game.image,
+      getLocalImagePath(game.id, "screenshot3") || game.image,
     ],
   };
 };
@@ -165,11 +116,9 @@ function GameDescriptionScreen() {
   const role = Array.isArray(params.role) ? params.role[0] : params.role;
   const normalizedRole = String(role || "").toLowerCase();
   const game = getGameDetails(gameId);
-  const trailerUri = game?.trailerUrl;
 
   const [selectedScreenshot, setSelectedScreenshot] = useState(0);
   const [isFavorite, setIsFavorite] = useState(false);
-  const [isShowingVideo, setIsShowingVideo] = useState(false);
   const [actionMessage, setActionMessage] = useState("");
 
   useEffect(() => {
@@ -181,28 +130,6 @@ function GameDescriptionScreen() {
 
     return () => clearTimeout(timer);
   }, [actionMessage]);
-
-  // Auto-transition between image (6.5s) and video (8s)
-  useEffect(() => {
-    if (!trailerUri) {
-      setIsShowingVideo(false);
-      return;
-    }
-
-    let timer;
-    if (!isShowingVideo) {
-      // Show image for 6.5 seconds then switch to video
-      timer = setTimeout(() => {
-        setIsShowingVideo(true);
-      }, 6500);
-    } else {
-      // Show video for 8 seconds then switch back to image
-      timer = setTimeout(() => {
-        setIsShowingVideo(false);
-      }, 8000);
-    }
-    return () => clearTimeout(timer);
-  }, [isShowingVideo, trailerUri]);
 
   const handleAddToCart = useCallback(() => {
     if (game) {
@@ -229,12 +156,8 @@ function GameDescriptionScreen() {
       discountPercent: 0,
     });
 
-    if (trailerUri) {
-      setIsShowingVideo(true);
-    }
-
     setActionMessage(`$0.00 demo added: ${game.title} short version.`);
-  }, [game, addToCart, trailerUri]);
+  }, [game, addToCart]);
 
   const handleToggleFavorite = useCallback(() => {
     setIsFavorite((prev) => !prev);
@@ -243,6 +166,16 @@ function GameDescriptionScreen() {
   const handleBack = useCallback(() => {
     router.back();
   }, [router]);
+
+  const handleOpenTrailer = useCallback(async () => {
+    const trailerUrl = game?.trailerUrl;
+    if (!trailerUrl) return;
+
+    const supported = await Linking.canOpenURL(trailerUrl);
+    if (supported) {
+      await Linking.openURL(trailerUrl);
+    }
+  }, [game]);
 
   if (!game) {
     return (
@@ -272,36 +205,22 @@ function GameDescriptionScreen() {
             {game.title}
           </Text>
           <Pressable onPress={handleToggleFavorite} hitSlop={8}>
-            <MaterialIcons
-              name={isFavorite ? "favorite" : "favorite-outline"}
+            <FavoriteIcon
+              filled={isFavorite}
               size={28}
               color={isFavorite ? "#ff6b6b" : "#f6f7fb"}
             />
           </Pressable>
         </View>
 
-        {/* Hero Image/Trailer with Gradient Overlay */}
+        {/* Hero Image with Gradient Overlay */}
         <View style={styles.heroContainer}>
-          {!isShowingVideo || !trailerUri ? (
-            <Image
-              source={game.image}
-              style={styles.heroImage}
-              contentFit="cover"
-              cachePolicy="memory-disk"
-            />
-          ) : (
-            <Video
-              source={{ uri: trailerUri }}
-              style={styles.heroImage}
-              resizeMode="cover"
-              shouldPlay
-              isLooping={false}
-              onError={(error) => {
-                console.log("Video error:", error);
-                setIsShowingVideo(false);
-              }}
-            />
-          )}
+          <Image
+            source={game.image}
+            style={styles.heroImage}
+            contentFit="cover"
+            cachePolicy="memory-disk"
+          />
           <LinearGradient
             colors={[
               "transparent",
@@ -422,6 +341,15 @@ function GameDescriptionScreen() {
                   color="#f6f7fb"
                 />
                 <Text style={styles.tryButtonText}>Try it</Text>
+              </Pressable>
+
+              <Pressable
+                style={styles.tryButton}
+                onPress={handleOpenTrailer}
+                android_ripple={{ color: "rgba(255, 255, 255, 0.08)" }}
+              >
+                <Ionicons name="logo-youtube" size={20} color="#f6f7fb" />
+                <Text style={styles.tryButtonText}>Trailer</Text>
               </Pressable>
             </View>
             {!!actionMessage && (

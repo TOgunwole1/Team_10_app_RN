@@ -7,34 +7,37 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import BottomNav from "../../components/BottomNav";
 import Header from "../../components/Header";
+import { allGames, featuredGames, uiImages } from "../../data/mockData";
+
+const gameCatalog = [...featuredGames, ...allGames];
+const gameByTitle = Object.fromEntries(
+  gameCatalog.map((game) => [game.title, game]),
+);
 
 const listings = [
   {
     id: "lst-1",
-    title: "Neon Valley Nights",
+    title: "Hollow Knight",
     status: "Live",
     revenue: "$4.2k",
     views: "38k",
-    image:
-      "https://images.unsplash.com/photo-1545239351-1141bd82e8a6?auto=format&fit=crop&w=1200&q=80",
+    image: gameByTitle["Hollow Knight"]?.image,
   },
   {
     id: "lst-2",
-    title: "Signal Bloom",
+    title: "Dead Cells",
     status: "Draft",
     revenue: "$0",
     views: "—",
-    image:
-      "https://images.unsplash.com/photo-1493711662062-fa541adb3fc8?auto=format&fit=crop&w=1200&q=80",
+    image: gameByTitle["Dead Cells"]?.image,
   },
   {
     id: "lst-3",
-    title: "Starforge Valley",
+    title: "Celeste",
     status: "Playtest",
     revenue: "$640",
     views: "9.2k",
-    image:
-      "https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1200&q=80",
+    image: gameByTitle["Celeste"]?.image,
   },
 ];
 
@@ -154,7 +157,7 @@ export default function CreatorScreen() {
               </View>
             </View>
             <Image
-              source="https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=1200&q=80"
+              source={uiImages.creatorHero}
               style={styles.heroArt}
               contentFit="cover"
               pointerEvents="none"

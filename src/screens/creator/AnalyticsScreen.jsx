@@ -17,9 +17,9 @@ const revenueSeries = [4.1, 4.8, 5.3, 6.9, 7.6];
 const viewSeries = [22, 25, 29, 33, 38];
 const refundSeries = [0.9, 0.8, 0.7, 0.6, 0.5];
 const revenueByListing = [
-  { name: "Neon Valley Nights", revenue: 4200 },
-  { name: "Signal Bloom", revenue: 1800 },
-  { name: "Starforge Valley", revenue: 1600 },
+  { name: "Hollow Knight", revenue: 4200 },
+  { name: "Stardew Valley", revenue: 1800 },
+  { name: "Celeste", revenue: 1600 },
 ];
 
 function SparkBar({ value, max, color }) {

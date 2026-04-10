@@ -2,10 +2,16 @@ import { Image } from "expo-image";
 import { memo } from "react";
 import { Platform, Pressable, StyleSheet, View } from "react-native";
 import { Appbar, useTheme } from "react-native-paper";
+import { useCreatorProfile } from "../context/CreatorProfileContext";
+import { uiImages } from "../data/mockData";
 import Logo from "./Logo";
+
+const toImageSource = (value) =>
+  typeof value === "string" ? { uri: value } : value;
 
 function Header({ onProfilePress }) {
   const theme = useTheme();
+  const { profile } = useCreatorProfile();
 
   if (Platform.OS === "android") {
     return (
@@ -39,7 +45,7 @@ function Header({ onProfilePress }) {
         hitSlop={8}
       >
         <Image
-          source="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80"
+          source={toImageSource(profile?.avatarUri || uiImages.profileAvatar)}
           style={styles.profileImage}
           contentFit="cover"
           cachePolicy="memory-disk"
