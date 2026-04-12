@@ -35,6 +35,7 @@ const MATERIAL_TO_SF = {
   settings: "gear",
   "shopping-bag": "bag",
   "help-outline": "questionmark.circle",
+  whatshot: "flame",
 };
 
 const SF_ICON_ASSETS = {
@@ -53,8 +54,8 @@ const SF_ICON_ASSETS = {
 const isIos = Platform.OS === "ios";
 
 const creatorNav = [
+  { key: "fyp", icon: "whatshot" },
   { key: "library", icon: "article" },
-  { key: "profile", icon: "person-outline" },
   { key: "store", icon: "store" },
   { key: "rocket", icon: "rocket-launch" },
   { key: "avatar", icon: null, isAvatar: true },
@@ -65,12 +66,11 @@ const adminNav = [
   { key: "products", icon: "sports-esports", badgeCount: 3 },
   { key: "users", icon: "person-outline" },
   { key: "settings", icon: "settings" },
-  { key: "avatar", icon: null, isAvatar: true },
 ];
 
 const customerNav = [
+  { key: "fyp", icon: "whatshot" },
   { key: "library", icon: "article" },
-  { key: "profile", icon: "person-outline" },
   { key: "store", icon: "store" },
   { key: "bag", icon: "shopping-bag", iconLibrary: "fa" },
   { key: "help", icon: "help-outline", iconLibrary: "ion" },
@@ -147,6 +147,7 @@ function AndroidM3Nav({ navItems, activeTab, handlePress }) {
     settings: { active: "cog", inactive: "cog-outline" },
     "shopping-bag": { active: "shopping", inactive: "shopping-outline" },
     "help-outline": { active: "help-circle", inactive: "help-circle-outline" },
+    whatshot: { active: "fire", inactive: "fire" },
   };
 
   const routes = navItems.map((item) => ({
@@ -156,7 +157,9 @@ function AndroidM3Nav({ navItems, activeTab, handlePress }) {
         ? "AI"
         : item.key === "rocket"
           ? "Tools"
-          : item.key.charAt(0).toUpperCase() + item.key.slice(1),
+          : item.key === "fyp"
+            ? "For You"
+            : item.key.charAt(0).toUpperCase() + item.key.slice(1),
     focusedIcon: MATERIAL3_ICON_MAP[item.icon]?.active ?? "robot",
     unfocusedIcon: MATERIAL3_ICON_MAP[item.icon]?.inactive ?? "robot-outline",
   }));
@@ -197,6 +200,11 @@ function BottomNav({ activeTab = "store", role }) {
   };
 
   const handlePress = (item) => {
+    if (item.key === "fyp") {
+      navigate("/fyp", { role });
+      return;
+    }
+
     if (normalizedRole === "admin") {
       if (item.key === "dashboard") {
         navigate("/admin/dashboard", { role });
@@ -261,15 +269,17 @@ function BottomNav({ activeTab = "store", role }) {
     const isActive = item.key === activeTab;
     const title = item.isAvatar
       ? "AI"
-      : item.key === "library"
-        ? "Library"
-        : item.key === "profile"
-          ? "Profile"
-          : item.key === "rocket"
-            ? "Tools"
-            : item.key === "bag"
-              ? "Cart"
-              : item.key.charAt(0).toUpperCase() + item.key.slice(1);
+      : item.key === "fyp"
+        ? "For You"
+        : item.key === "library"
+          ? "Library"
+          : item.key === "profile"
+            ? "Profile"
+            : item.key === "rocket"
+              ? "Tools"
+              : item.key === "bag"
+                ? "Cart"
+                : item.key.charAt(0).toUpperCase() + item.key.slice(1);
     return (
       <Pressable
         key={item.key}

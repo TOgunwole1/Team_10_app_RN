@@ -86,11 +86,6 @@ export default function SignupScreen() {
       return;
     }
 
-    if (normalizedRole === "creator") {
-      router.replace({ pathname: "/home", params: { role } });
-      return;
-    }
-
     router.replace({ pathname: "/home", params: { role } });
   };
 
