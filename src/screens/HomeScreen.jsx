@@ -273,7 +273,6 @@ export default function HomeScreen() {
     if (!game) return;
     const trailerUrl = game.trailerUrl;
     if (!trailerUrl) return;
-
     const supported = await Linking.canOpenURL(trailerUrl);
     if (supported) {
       await Linking.openURL(trailerUrl);

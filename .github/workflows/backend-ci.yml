@@ -1,0 +1,71 @@
+name: backend-ci
+
+on:
+  push:
+    branches: [master, main]
+    paths:
+      - 'backend/**'
+      - '.github/workflows/backend-ci.yml'
+  pull_request:
+    paths:
+      - 'backend/**'
+      - '.github/workflows/backend-ci.yml'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: igm
+          POSTGRES_PASSWORD: igm
+          POSTGRES_DB: igm_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U igm -d igm_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      NODE_ENV: test
+      # Jest tests use in-memory sqlite; Postgres service is available for
+      # integration/migration checks run from CI.
+      DB_DRIVER: sqlite-memory
+      JWT_SECRET: ci_jwt_secret
+      JWT_REFRESH_SECRET: ci_refresh_secret
+      JWT_EXPIRES_IN: 15m
+      JWT_REFRESH_EXPIRES_IN: 7d
+      DATABASE_URL: postgres://igm:igm@localhost:5432/igm_test
+      PGHOST: localhost
+      PGPORT: '5432'
+      PGUSER: igm
+      PGPASSWORD: igm
+      PGDATABASE: igm_test
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run migrations against Postgres
+        env:
+          DB_DRIVER: postgres
+          NODE_ENV: test
+        run: npm run migrate
+
+      - name: Run Jest tests
+        run: npm test

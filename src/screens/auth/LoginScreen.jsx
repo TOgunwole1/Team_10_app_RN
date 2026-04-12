@@ -18,12 +18,14 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import Logo from "../../components/Logo";
 import GradientButton from "../../components/auth/GradientButton";
+import { useAuth } from "../../context/AuthContext";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const ROLE_OPTIONS = ["Admin", "Creator", "Customer"];
 
 export default function LoginScreen() {
   const router = useRouter();
+  const { signInWithEmail, signUpWithEmail } = useAuth();
   const [role, setRole] = useState("");
   const [roleMenuOpen, setRoleMenuOpen] = useState(false);
   const [email, setEmail] = useState("");
@@ -59,9 +61,39 @@ export default function LoginScreen() {
     return Object.keys(nextErrors).length === 0;
   };
 
+  const authenticate = async (emailArg, passwordArg, roleArg) => {
+    // Try login. If it fails for ANY reason other than a real network error,
+    // try register as a fallback (user may not exist yet). Throws on total failure.
+    try {
+      await signInWithEmail(emailArg, passwordArg);
+      return;
+    } catch (loginErr) {
+      // Network error → rethrow immediately so caller can show offline state.
+      if (!loginErr?.status) throw loginErr;
+    }
+    await signUpWithEmail({
+      email: emailArg,
+      password: passwordArg,
+      username: emailArg.split("@")[0] || `user${Date.now()}`,
+      role: roleArg === "creator" ? "creator" : "user",
+    });
+  };
+
   const handleLogin = async () => {
-    setErrors({});
+    if (!validate()) return;
     setLoading(true);
+
+    try {
+      await authenticate(email.trim(), password, role.trim().toLowerCase());
+    } catch (err) {
+      setLoading(false);
+      setErrors((prev) => ({
+        ...prev,
+        password: String(err?.message || err).slice(0, 120),
+      }));
+      return;
+    }
+
     await new Promise((resolve) =>
       Animated.timing(logoCollapse, {
         toValue: 1,
@@ -86,6 +118,7 @@ export default function LoginScreen() {
 
     router.replace({ pathname: "/home", params: { role: resolvedRole } });
   };
+
 
   return (
     <SafeAreaView style={styles.safeArea}>
