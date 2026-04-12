@@ -31,9 +31,17 @@ yarn-error.*
 
 # local env files
 .env
+.env.local
 .env.*
 !.env.example
 .env*.local
+
+# databases / uploads (backend)
+*.sqlite
+*.sqlite3
+*.db
+backend/uploads/
+uploads/
 
 # typescript
 *.tsbuildinfo

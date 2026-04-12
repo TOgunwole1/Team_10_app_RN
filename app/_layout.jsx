@@ -1,20 +1,47 @@
 import { Bungee_400Regular } from "@expo-google-fonts/bungee";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Platform } from "react-native";
 import { PaperProvider } from "react-native-paper";
+import * as Sentry from "sentry-expo";
+import BackButton from "../src/components/BackButton";
+import { AuthProvider } from "../src/context/AuthContext";
 import { CartProvider } from "../src/context/CartContext";
 import { CreatorProfileProvider } from "../src/context/CreatorProfileContext";
 import { material3Theme } from "../src/theme/material3";
 
 SplashScreen.preventAutoHideAsync();
 
+// Sentry is a no-op when EXPO_PUBLIC_SENTRY_DSN is unset.
+if (process.env.EXPO_PUBLIC_SENTRY_DSN) {
+  Sentry.init({
+    dsn: process.env.EXPO_PUBLIC_SENTRY_DSN,
+    enableInExpoDevelopment: false,
+    debug: __DEV__,
+  });
+}
+
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({
     Bungee_400Regular,
   });
+
+  // Single QueryClient instance per app session.
+  const [queryClient] = useState(
+    () =>
+      new QueryClient({
+        defaultOptions: {
+          queries: {
+            staleTime: 30 * 1000,
+            retry: 2,
+            refetchOnWindowFocus: false,
+          },
+        },
+      })
+  );
 
   const isIOS = Platform.OS === "ios";
   const isAndroid = Platform.OS === "android";
@@ -30,6 +57,8 @@ export default function RootLayout() {
   }
 
   return (
+    <QueryClientProvider client={queryClient}>
+    <AuthProvider>
     <PaperProvider theme={material3Theme}>
       <CartProvider>
         <CreatorProfileProvider>
@@ -83,8 +112,11 @@ export default function RootLayout() {
             <Stack.Screen name="creator/new-listing/step4" />
             <Stack.Screen name="index" />
           </Stack>
+          <BackButton />
         </CreatorProfileProvider>
       </CartProvider>
     </PaperProvider>
+    </AuthProvider>
+    </QueryClientProvider>
   );
 }
