@@ -71,6 +71,10 @@
     "npm": ">=10.0.0"
   },
   "jest": {
-    "preset": "jest-expo"
+    "preset": "jest-expo",
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "/backend/"
+    ]
   }
 }

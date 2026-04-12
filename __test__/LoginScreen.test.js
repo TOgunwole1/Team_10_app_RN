@@ -38,6 +38,20 @@ jest.mock('../src/components/Logo', () => {
   return () => <View testID="mock-logo" />;
 });
 
+jest.mock('../src/context/AuthContext', () => ({
+  useAuth: () => ({
+    user: null,
+    loading: false,
+    isAuthenticated: false,
+    signInWithEmail: jest.fn().mockResolvedValue({ role: 'customer' }),
+    signInWithGoogle: jest.fn(),
+    signUpWithEmail: jest.fn(),
+    signOut: jest.fn(),
+    refresh: jest.fn(),
+  }),
+  AuthProvider: ({ children }) => children,
+}));
+
 jest.mock('../src/components/auth/GradientButton', () => {
   const { View, Text } = require('react-native');
   return (props) => (
