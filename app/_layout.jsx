@@ -3,6 +3,7 @@ import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
+import { Platform } from "react-native";
 import { PaperProvider } from "react-native-paper";
 import { CartProvider } from "../src/context/CartContext";
 import { CreatorProfileProvider } from "../src/context/CreatorProfileContext";
@@ -14,6 +15,9 @@ export default function RootLayout() {
   const [fontsLoaded] = useFonts({
     Bungee_400Regular,
   });
+
+  const isIOS = Platform.OS === "ios";
+  const isAndroid = Platform.OS === "android";
 
   useEffect(() => {
     if (fontsLoaded) {
@@ -32,11 +36,29 @@ export default function RootLayout() {
           <Stack
             screenOptions={{
               headerShown: false,
-              animation: "fade_from_bottom",
+              animationEnabled: true,
+              animation: isIOS ? "slide_from_right" : "fade_from_bottom",
+              gestureEnabled: isIOS,
+              gestureDirection: "horizontal",
+              cardStyle: {
+                backgroundColor: "#0d1120",
+              },
+              statusBarHidden: false,
+              statusBarStyle: isIOS ? "light" : "dark",
             }}
           >
-            <Stack.Screen name="login" />
-            <Stack.Screen name="signup" />
+            <Stack.Screen
+              name="login"
+              options={{
+                animationTypeForReplace: true,
+              }}
+            />
+            <Stack.Screen
+              name="signup"
+              options={{
+                animationTypeForReplace: true,
+              }}
+            />
             <Stack.Screen name="home" />
             <Stack.Screen name="library" />
             <Stack.Screen name="game-description" />

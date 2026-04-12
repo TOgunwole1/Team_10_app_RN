@@ -185,67 +185,72 @@ function BottomNav({ activeTab = "store", role }) {
   const normalizedRole = (role || "").toLowerCase();
   const router = useRouter();
   const { openCart } = useContext(CartContext);
+
+  // Use replace for tab navigation on iOS to prevent stack buildup
+  const useReplace = isIos;
+  const navigate = (pathname, params = {}) => {
+    if (useReplace) {
+      router.replace({ pathname, params });
+    } else {
+      router.push({ pathname, params });
+    }
+  };
+
   const handlePress = (item) => {
     if (normalizedRole === "admin") {
       if (item.key === "dashboard") {
-        router.push({ pathname: "/admin/dashboard", params: { role } });
+        navigate("/admin/dashboard", { role });
         return;
       }
 
       if (item.key === "products") {
-        router.push({ pathname: "/admin/products", params: { role } });
+        navigate("/admin/products", { role });
         return;
       }
 
       if (item.key === "users") {
-        router.push({ pathname: "/admin/users", params: { role } });
+        navigate("/admin/users", { role });
         return;
       }
 
       if (item.key === "settings") {
-        router.push({ pathname: "/admin/settings", params: { role } });
+        navigate("/admin/settings", { role });
         return;
       }
     }
 
     if (item.key === "rocket") {
-      router.push({ pathname: "/creator", params: { role: "creator" } });
+      navigate("/creator", { role: "creator" });
       return;
     }
 
     if (item.key === "library") {
-      router.push({
-        pathname: "/creator/library",
-        params: { role: "creator" },
-      });
+      navigate("/creator/library", { role: "creator" });
       return;
     }
 
     if (item.key === "profile") {
-      router.push({
-        pathname: "/creator/profile",
-        params: { role: "creator" },
-      });
+      navigate("/creator/profile", { role: "creator" });
       return;
     }
 
     if (item.key === "list") {
-      router.push({ pathname: "/library", params: { role } });
+      navigate("/library", { role });
       return;
     }
 
     if (item.key === "user") {
-      router.push({ pathname: "/profile" });
+      navigate("/profile");
       return;
     }
 
     if (item.key === "store") {
-      router.push({ pathname: "/home", params: { role } });
+      navigate("/home", { role });
       return;
     }
 
     if (item.key === "help") {
-      router.push({ pathname: "/help", params: { role } });
+      navigate("/help", { role });
       return;
     }
 

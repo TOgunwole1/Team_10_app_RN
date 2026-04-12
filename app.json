@@ -10,9 +10,22 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.toludolu.Team-10-app-RN",
+      "usesNonExemptEncryption": false,
+      "buildNumber": "1",
       "infoPlist": {
         "NSPhotoLibraryUsageDescription": "Allow access to your photo library so you can update your profile picture.",
-        "NSCameraUsageDescription": "Allow access to your camera so you can capture a new profile picture."
+        "NSCameraUsageDescription": "Allow access to your camera so you can capture a new profile picture.",
+        "UIViewControllerBasedStatusBarAppearance": false,
+        "UIStatusBarStyle": "UIStatusBarStyleLightContent"
+      },
+      "animatedSplashScreen": true,
+      "splash": {
+        "backgroundColor": "#0d1120",
+        "resizeMode": "contain",
+        "image": "./assets/images/splash-icon.png"
+      },
+      "entitlements": {
+        "com.apple.developer.associated-domains": ["applinks:team10apprn.app"]
       }
     },
     "android": {

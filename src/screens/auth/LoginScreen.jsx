@@ -81,7 +81,7 @@ export default function LoginScreen() {
     }
 
     if (normalizedRole === "creator") {
-      router.replace({ pathname: "/creator", params: { role } });
+      router.replace({ pathname: "/home", params: { role } });
       return;
     }
 

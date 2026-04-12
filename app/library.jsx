@@ -3,13 +3,13 @@ import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { memo, useState } from "react";
 import {
-    FlatList,
-    Pressable,
-    SafeAreaView,
-    StyleSheet,
-    Text,
-    TextInput,
-    View,
+  FlatList,
+  Pressable,
+  SafeAreaView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
 } from "react-native";
 import BottomNav from "../src/components/BottomNav";
 import FavoriteIcon from "../src/components/FavoriteIcon";
@@ -92,7 +92,11 @@ const mockLibraryData = {
 
 function GameCard({ game, onPress, onToggleFavorite }) {
   return (
-    <Pressable onPress={onPress} style={styles.gameCard}>
+    <Pressable
+      onPress={onPress}
+      style={styles.gameCard}
+      android_ripple={{ color: "rgba(255,255,255,0.1)" }}
+    >
       <View style={styles.gameImageContainer}>
         <Image
           source={game.image}
@@ -106,6 +110,8 @@ function GameCard({ game, onPress, onToggleFavorite }) {
             e.stopPropagation?.();
             onToggleFavorite(game.id);
           }}
+          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          android_ripple={{ color: "rgba(255,105,107,0.3)", radius: 20 }}
         >
           <FavoriteIcon filled={game.isFavorite} size={18} color="#ff6b6b" />
         </Pressable>
@@ -135,10 +141,24 @@ function LibraryScreenContent({ libraryData = mockLibraryData }) {
   const [activeTab, setActiveTab] = useState("all");
   const [searchText, setSearchText] = useState("");
 
-  const filteredGames =
-    activeTab === "favorites"
-      ? library.games.filter((g) => g.isFavorite)
-      : library.games;
+  const filteredGames = (() => {
+    let games =
+      activeTab === "favorites"
+        ? library.games.filter((g) => g.isFavorite)
+        : library.games;
+
+    if (searchText.trim()) {
+      const query = searchText.toLowerCase();
+      games = games.filter(
+        (g) =>
+          g.title.toLowerCase().includes(query) ||
+          g.developer.toLowerCase().includes(query) ||
+          g.genre.toLowerCase().includes(query),
+      );
+    }
+
+    return games;
+  })();
 
   const handleGamePress = (gameId) => {
     const game = library.games.find((g) => g.id === gameId);

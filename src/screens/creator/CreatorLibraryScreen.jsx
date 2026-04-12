@@ -1,6 +1,5 @@
 import { MaterialIcons } from "@expo/vector-icons";
 import { Image } from "expo-image";
-import { useRouter } from "expo-router";
 import { memo, useMemo, useState } from "react";
 import {
     FlatList,
@@ -91,7 +90,7 @@ const mockCreatorLibrary = {
   ],
 };
 
-function ListingCard({ item, onPress }) {
+function ListingCard({ item }) {
   const statusLabel = useMemo(() => {
     if (item.status === "Live") return styles.statusLive;
     if (item.status === "Playtest") return styles.statusPlaytest;
@@ -99,7 +98,7 @@ function ListingCard({ item, onPress }) {
   }, [item.status]);
 
   return (
-    <Pressable onPress={onPress} style={styles.listingCard}>
+    <View style={styles.listingCard}>
       <Image
         source={item.image}
         style={styles.listingImage}
@@ -125,12 +124,11 @@ function ListingCard({ item, onPress }) {
         </Text>
         <Text style={styles.listingOwner}>{item.owner}</Text>
       </View>
-    </Pressable>
+    </View>
   );
 }
 
 function CreatorLibraryScreenContent({ libraryData = mockCreatorLibrary }) {
-  const router = useRouter();
   const [library] = useState(libraryData);
   const [activeTab, setActiveTab] = useState("all");
   const [searchText, setSearchText] = useState("");
@@ -158,10 +156,6 @@ function CreatorLibraryScreenContent({ libraryData = mockCreatorLibrary }) {
 
     return items;
   }, [activeTab, library.listings, searchText]);
-
-  const handleListingPress = (listingId) => {
-    router.push({ pathname: "/creator", params: { listingId } });
-  };
 
   return (
     <View style={styles.contentContainer}>
@@ -219,12 +213,7 @@ function CreatorLibraryScreenContent({ libraryData = mockCreatorLibrary }) {
 
       <FlatList
         data={filteredListings}
-        renderItem={({ item }) => (
-          <ListingCard
-            item={item}
-            onPress={() => handleListingPress(item.id)}
-          />
-        )}
+        renderItem={({ item }) => <ListingCard item={item} />}
         keyExtractor={(item) => item.id}
         numColumns={2}
         columnWrapperStyle={styles.listingGrid}
