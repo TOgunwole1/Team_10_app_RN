@@ -208,9 +208,7 @@ function GameDescriptionScreen() {
           <Pressable onPress={handleBack} hitSlop={8}>
             <Ionicons name="arrow-back" size={28} color="#f6f7fb" />
           </Pressable>
-          <Text style={styles.headerTitle} numberOfLines={2}>
-            {game.title}
-          </Text>
+          {/* Removed game name beside back arrow */}
           <Pressable onPress={handleToggleFavorite} hitSlop={8}>
             <FavoriteIcon
               filled={isFavorite}

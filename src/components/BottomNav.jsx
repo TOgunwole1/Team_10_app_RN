@@ -69,8 +69,8 @@ const adminNav = [
 ];
 
 const customerNav = [
-  { key: "list", icon: "article" },
-  { key: "user", icon: "person-outline" },
+  { key: "library", icon: "article" },
+  { key: "profile", icon: "person-outline" },
   { key: "store", icon: "store" },
   { key: "bag", icon: "shopping-bag", iconLibrary: "fa" },
   { key: "help", icon: "help-outline", iconLibrary: "ion" },
@@ -202,17 +202,14 @@ function BottomNav({ activeTab = "store", role }) {
         navigate("/admin/dashboard", { role });
         return;
       }
-
       if (item.key === "products") {
         navigate("/admin/products", { role });
         return;
       }
-
       if (item.key === "users") {
         navigate("/admin/users", { role });
         return;
       }
-
       if (item.key === "settings") {
         navigate("/admin/settings", { role });
         return;
@@ -234,12 +231,12 @@ function BottomNav({ activeTab = "store", role }) {
       return;
     }
 
-    if (item.key === "list") {
+    if (item.key === "library") {
       navigate("/library", { role });
       return;
     }
 
-    if (item.key === "user") {
+    if (item.key === "profile") {
       navigate("/profile");
       return;
     }
@@ -264,9 +261,9 @@ function BottomNav({ activeTab = "store", role }) {
     const isActive = item.key === activeTab;
     const title = item.isAvatar
       ? "AI"
-      : item.key === "library" || item.key === "list"
+      : item.key === "library"
         ? "Library"
-        : item.key === "profile" || item.key === "user"
+        : item.key === "profile"
           ? "Profile"
           : item.key === "rocket"
             ? "Tools"
