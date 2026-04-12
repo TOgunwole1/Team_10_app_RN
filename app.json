@@ -15,7 +15,7 @@
       "infoPlist": {
         "NSPhotoLibraryUsageDescription": "Allow access to your photo library so you can update your profile picture.",
         "NSCameraUsageDescription": "Allow access to your camera so you can capture a new profile picture.",
-        "UIViewControllerBasedStatusBarAppearance": false,
+        "UIViewControllerBasedStatusBarAppearance": true,
         "UIStatusBarStyle": "UIStatusBarStyleLightContent"
       },
       "animatedSplashScreen": true,
@@ -25,7 +25,9 @@
         "image": "./assets/images/splash-icon.png"
       },
       "entitlements": {
-        "com.apple.developer.associated-domains": ["applinks:team10apprn.app"]
+        "com.apple.developer.associated-domains": [
+          "applinks:team10apprn.app"
+        ]
       }
     },
     "android": {
@@ -55,7 +57,8 @@
             "backgroundColor": "#000000"
           }
         }
-      ]
+      ],
+      "expo-video"
     ],
     "experiments": {
       "reactCompiler": true

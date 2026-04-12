@@ -1,17 +1,19 @@
-import { Ionicons } from "@expo/vector-icons";
+import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { Image } from "expo-image";
+
 import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { memo, useCallback, useContext, useEffect, useState } from "react";
 import {
-    FlatList,
-    Linking,
-    Pressable,
-    SafeAreaView,
-    ScrollView,
-    StyleSheet,
-    Text,
-    View,
+  FlatList,
+  Linking,
+  Platform,
+  Pressable,
+  SafeAreaView,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
 } from "react-native";
 import FavoriteIcon from "../components/FavoriteIcon";
 import { CartContext } from "../context/CartContext";
@@ -111,6 +113,7 @@ function ScreenshotThumbnail({ image, onPress }) {
 }
 
 function GameDescriptionScreen() {
+  // Removed trailer video feature
   const params = useLocalSearchParams();
   const router = useRouter();
   const { addToCart } = useContext(CartContext);
@@ -129,11 +132,9 @@ function GameDescriptionScreen() {
 
   useEffect(() => {
     if (!actionMessage) return;
-
     const timer = setTimeout(() => {
       setActionMessage("");
     }, 2200);
-
     return () => clearTimeout(timer);
   }, [actionMessage]);
 
@@ -235,9 +236,21 @@ function GameDescriptionScreen() {
             ]}
             style={styles.heroGradient}
           />
-          <View style={styles.priceTag}>
-            <Text style={styles.priceText}>{getDisplayPrice(game.price)}</Text>
-          </View>
+          <Text
+            style={[
+              styles.priceText,
+              {
+                position: "absolute",
+                top: 16,
+                right: 16,
+                backgroundColor: "transparent",
+                paddingHorizontal: 0,
+                paddingVertical: 0,
+              },
+            ]}
+          >
+            {getDisplayPrice(game.price)}
+          </Text>
         </View>
 
         {/* Title & Rating */}
@@ -321,19 +334,25 @@ function GameDescriptionScreen() {
           <>
             <View style={styles.actionButtonsRow}>
               <Pressable
-                style={styles.addToCartButton}
+                style={[
+                  styles.addToCartButton,
+                  {
+                    justifyContent: "center",
+                    alignItems: "center",
+                    paddingVertical: 14,
+                  },
+                ]}
                 onPress={handleAddToCart}
                 android_ripple={{ color: "rgba(255, 255, 255, 0.1)" }}
               >
-                <LinearGradient
-                  colors={["#1d61e7", "#0d4ed8"]}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 0 }}
-                  style={styles.addToCartGradient}
-                >
-                  <Ionicons name="add-circle" size={20} color="#fff" />
-                  <Text style={styles.addToCartText}>Add to Cart</Text>
-                </LinearGradient>
+                {Platform.OS === "ios" ? (
+                  <Image
+                    source={require("../../assets/images/plus-ios.svg")}
+                    style={{ width: 28, height: 28 }}
+                  />
+                ) : (
+                  <MaterialCommunityIcons name="plus" size={28} color="#fff" />
+                )}
               </Pressable>
 
               <Pressable
@@ -341,12 +360,7 @@ function GameDescriptionScreen() {
                 onPress={handleTryIt}
                 android_ripple={{ color: "rgba(255, 255, 255, 0.08)" }}
               >
-                <Ionicons
-                  name="play-circle-outline"
-                  size={20}
-                  color="#f6f7fb"
-                />
-                <Text style={styles.tryButtonText}>Try it</Text>
+                <Text style={styles.tryButtonText}>Try it!</Text>
               </Pressable>
 
               <Pressable

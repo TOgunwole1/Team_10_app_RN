@@ -44,19 +44,18 @@ export default function RootLayout() {
                 backgroundColor: "#0d1120",
               },
               statusBarHidden: false,
-              statusBarStyle: isIOS ? "light" : "dark",
             }}
           >
             <Stack.Screen
               name="login"
               options={{
-                animationTypeForReplace: true,
+                animationTypeForReplace: "push",
               }}
             />
             <Stack.Screen
               name="signup"
               options={{
-                animationTypeForReplace: true,
+                animationTypeForReplace: "push",
               }}
             />
             <Stack.Screen name="home" />

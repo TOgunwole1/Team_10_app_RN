@@ -5,12 +5,12 @@ import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { memo, useContext } from "react";
 import {
-  Image,
-  Platform,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
+    Image,
+    Platform,
+    Pressable,
+    StyleSheet,
+    Text,
+    View,
 } from "react-native";
 import { BottomNavigation, useTheme } from "react-native-paper";
 import { CartContext } from "../context/CartContext";
@@ -186,11 +186,11 @@ function BottomNav({ activeTab = "store", role }) {
   const router = useRouter();
   const { openCart } = useContext(CartContext);
 
-  // Use replace for tab navigation on iOS to prevent stack buildup
-  const useReplace = isIos;
+  // iOS tabs should switch root sections, not replace history stacks.
+  const useNavigate = isIos;
   const navigate = (pathname, params = {}) => {
-    if (useReplace) {
-      router.replace({ pathname, params });
+    if (useNavigate && typeof router.navigate === "function") {
+      router.navigate({ pathname, params });
     } else {
       router.push({ pathname, params });
     }

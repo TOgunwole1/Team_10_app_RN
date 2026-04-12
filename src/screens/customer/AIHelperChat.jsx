@@ -1,7 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
+import * as DocumentPicker from "expo-document-picker";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import {
     Platform,
     Pressable,
@@ -14,12 +15,11 @@ import {
 } from "react-native";
 import {
     Appbar,
-    Button,
     Card,
     Chip,
     HelperText,
     TextInput as PaperTextInput,
-    useTheme,
+    useTheme
 } from "react-native-paper";
 import { aiHelperKnowledge } from "../../../assets/training_docs/ai_helper_knowledge";
 
@@ -75,6 +75,22 @@ const AndroidMessageBubble = ({ message }) => (
 );
 
 export default function AIHelperChat() {
+  const [attachedFile, setAttachedFile] = useState(null);
+
+  async function handleAttachFile() {
+    try {
+      const result = await DocumentPicker.getDocumentAsync({
+        type: "*/*",
+        copyToCacheDirectory: true,
+        multiple: false,
+      });
+      if (!result.canceled && result.assets && result.assets.length > 0) {
+        setAttachedFile(result.assets[0]);
+      }
+    } catch (e) {
+      // Optionally handle error
+    }
+  }
   const router = useRouter();
   const theme = useTheme();
   const [input, setInput] = useState("");
@@ -85,16 +101,6 @@ export default function AIHelperChat() {
       text: "Hi! I'm the AI helper. Ask about login, registration, purchase, listings, or moderation, and I'll reply using our training docs.",
     },
   ]);
-
-  const knowledgeSummary = useMemo(() => {
-    const roles = Object.entries(aiHelperKnowledge.roles)
-      .map(([role, desc]) => `${role}: ${desc}`)
-      .join(" | ");
-    const flows = Object.values(aiHelperKnowledge.flows)
-      .slice(0, 4)
-      .join(" | ");
-    return `Roles → ${roles}. Core flows → ${flows}. Source → IGM training docs.`;
-  }, []);
 
   const findLocalAnswer = (question) => {
     const query = question.toLowerCase();
@@ -174,30 +180,6 @@ export default function AIHelperChat() {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.androidScrollContent}
         >
-          <Card mode="elevated" style={styles.androidBannerCard}>
-            <Card.Title
-              title="What it knows"
-              subtitle="Roles, flows, and support content"
-              titleVariant="titleMedium"
-              subtitleVariant="bodyMedium"
-            />
-            <Card.Content>
-              <Text style={styles.androidBannerText}>
-                Roles: customers, creators, admins. Flows: registration,
-                login/reset, purchase, listing, moderation.
-              </Text>
-              <Text style={styles.androidBannerText}>{knowledgeSummary}</Text>
-            </Card.Content>
-            <Card.Actions>
-              <Button
-                mode="contained-tonal"
-                onPress={() => handleQuick(aiHelperKnowledge.quickAnswers[0])}
-              >
-                Try a sample
-              </Button>
-            </Card.Actions>
-          </Card>
-
           <View style={styles.androidChipRow}>
             {aiHelperKnowledge.quickAnswers.slice(0, 3).map((item) => (
               <Chip
@@ -245,20 +227,19 @@ export default function AIHelperChat() {
               onSubmitEditing={handleAsk}
               returnKeyType="send"
               right={
-                <PaperTextInput.Icon
-                  icon="send"
-                  onPress={handleAsk}
-                  disabled={isSending}
-                  forceTextInputFocus={false}
+                <Ionicons
+                  name="send"
+                  size={20}
+                  color={isSending ? "#7e8ca8" : "#0b1022"}
+                  onPress={isSending ? undefined : handleAsk}
+                  style={{ padding: 8, opacity: isSending ? 0.5 : 1 }}
+                  accessibilityLabel="Send"
                 />
               }
             />
           </View>
 
-          <HelperText type="info" visible>
-            Powered by the IGM training docs. Answers are fully local and do not
-            require an external AI key.
-          </HelperText>
+          <HelperText type="info" visible></HelperText>
         </ScrollView>
       </SafeAreaView>
     );
@@ -290,15 +271,6 @@ export default function AIHelperChat() {
               </Text>
             </View>
             <Ionicons name="sparkles" size={18} color="#8ad4a3" />
-          </View>
-
-          <View style={styles.banner}>
-            <Text style={styles.bannerTitle}>What it knows</Text>
-            <Text style={styles.bannerText}>
-              Roles: customers, creators, admins. Flows: registration,
-              login/reset, purchase, listing, moderation.
-            </Text>
-            <Text style={styles.bannerText}>{knowledgeSummary}</Text>
           </View>
 
           <View style={styles.section}>
@@ -340,7 +312,21 @@ export default function AIHelperChat() {
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>Ask something else</Text>
             <View style={styles.inputRow}>
-              <Ionicons name="chatbubbles-outline" size={18} color="#dfe7ff" />
+              <Ionicons
+                name="add-circle-outline"
+                size={22}
+                color="#fff"
+                onPress={handleAttachFile}
+                style={{ marginRight: 8 }}
+                accessibilityLabel="Attach file"
+              />
+              {attachedFile && (
+                <Text
+                  style={{ color: "#cbd4f1", fontSize: 12, marginRight: 8 }}
+                >
+                  {attachedFile.name}
+                </Text>
+              )}
               <TextInput
                 style={styles.input}
                 placeholder="Ask about login, purchase, listing, admin, or support..."
@@ -350,21 +336,16 @@ export default function AIHelperChat() {
                 onSubmitEditing={handleAsk}
                 returnKeyType="send"
               />
-              <Pressable
-                style={[
-                  styles.sendButton,
-                  isSending && styles.sendButtonDisabled,
-                ]}
-                onPress={handleAsk}
-                disabled={isSending}
-              >
-                <Ionicons name="send" size={16} color="#0b1022" />
-              </Pressable>
+              <Ionicons
+                name="send"
+                size={20}
+                color={isSending ? "#cbd4f1" : "#fff"}
+                onPress={isSending ? undefined : handleAsk}
+                style={{ opacity: isSending ? 0.5 : 1, marginLeft: 8 }}
+                accessibilityLabel="Send"
+              />
             </View>
-            <Text style={styles.disclaimer}>
-              Powered by the IGM training docs. Answers are fully local and do
-              not require an external AI key.
-            </Text>
+            <Text style={styles.disclaimer}></Text>
           </View>
         </ScrollView>
       </View>
