@@ -463,13 +463,6 @@ function FeedItem({
           </Pressable>
 
           <ActionButton
-            icon={liked ? "heart" : "heart-outline"}
-            color={liked ? "#ff4d6d" : "#fff"}
-            label="Like"
-            selected={liked}
-            onPress={() => onLike(item, !liked)}
-          />
-          <ActionButton
             icon={saved ? "bookmark" : "bookmark-outline"}
             color={saved ? "#ffd166" : "#fff"}
             label="Save"

@@ -230,22 +230,20 @@ function BottomNav({ activeTab = "store", role }) {
     }
 
     if (item.key === "library") {
-      navigate("/creator/library", { role: "creator" });
+      if (normalizedRole === "creator") {
+        navigate("/creator/library", { role: "creator" });
+      } else {
+        navigate("/library", { role });
+      }
       return;
     }
 
     if (item.key === "profile") {
-      navigate("/creator/profile", { role: "creator" });
-      return;
-    }
-
-    if (item.key === "library") {
-      navigate("/library", { role });
-      return;
-    }
-
-    if (item.key === "profile") {
-      navigate("/profile");
+      if (normalizedRole === "creator") {
+        navigate("/creator/profile", { role: "creator" });
+      } else {
+        navigate("/profile");
+      }
       return;
     }
 
