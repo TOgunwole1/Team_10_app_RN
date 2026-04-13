@@ -1,279 +1,94 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
-exports[`LoginScreen Integration renders correctly and matches snapshot 1`] = `
-<View
-  style={
-    {
-      "backgroundColor": "#0f1117",
-      "flex": 1,
-      "paddingHorizontal": 20,
-      "position": "relative",
-    }
-  }
->
+exports[`LoginScreen renders correctly and generates a valid snapshot 1`] = `
+<View>
+  <View />
+  <View />
   <View
-    onLayout={[Function]}
     style={
-      [
-        {
-          "flex": 1,
-        },
-        {
-          "paddingBottom": 0,
-        },
-      ]
+      {
+        "backgroundColor": "#0f1117",
+        "flex": 1,
+        "paddingHorizontal": 20,
+        "position": "relative",
+      }
     }
   >
-    <RCTScrollView
-      contentContainerStyle={
-        {
-          "flexGrow": 1,
-        }
+    <View
+      onLayout={[Function]}
+      style={
+        [
+          {
+            "flex": 1,
+          },
+          {
+            "paddingBottom": 0,
+          },
+        ]
       }
-      keyboardShouldPersistTaps="handled"
-      showsVerticalScrollIndicator={false}
     >
-      <View>
-        <View
-          style={
-            {
-              "alignItems": "center",
-              "marginBottom": 26,
-              "marginTop": 30,
-            }
+      <RCTScrollView
+        contentContainerStyle={
+          {
+            "flexGrow": 1,
           }
-        >
+        }
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
+        <View>
           <View
             style={
               {
-                "marginBottom": 16,
+                "alignItems": "center",
+                "marginBottom": 26,
+                "marginTop": 30,
               }
             }
           >
             <View
               style={
                 {
-                  "alignItems": "center",
-                  "flexDirection": "row",
-                  "gap": 12,
+                  "marginBottom": 16,
                 }
               }
             >
-              <Text
-                style={
-                  [
-                    {
-                      "color": "#3D4246",
-                      "fontFamily": "Bungee_400Regular",
-                      "letterSpacing": -0.8,
-                      "lineHeight": 32,
-                    },
-                    {
-                      "fontSize": 32,
-                    },
-                  ]
-                }
-              >
-                IGM
-              </Text>
               <View
-                collapsable={false}
-                style={
-                  {
-                    "backgroundColor": "#C17157",
-                    "borderRadius": 1,
-                    "height": 48,
-                    "opacity": 1,
-                    "width": 2,
-                  }
-                }
+                testID="mock-logo"
               />
-              <Text
-                collapsable={false}
-                style={
-                  {
-                    "color": "#1B6B7D",
-                    "fontFamily": "Bungee_400Regular",
-                    "fontSize": 20.8,
-                    "letterSpacing": 0.5,
-                    "lineHeight": 24,
-                    "opacity": 1,
-                    "transform": [
-                      {
-                        "scale": 1,
-                      },
-                    ],
-                  }
-                }
-              >
-                INDIE GAME
-                
-
-                MARKETPLACE
-              </Text>
             </View>
-          </View>
-          <Text
-            style={
-              {
-                "color": "#f3f7ff",
-                "fontSize": 34,
-                "fontWeight": "800",
-                "letterSpacing": 0.2,
+            <Text
+              style={
+                {
+                  "color": "#f3f7ff",
+                  "fontSize": 34,
+                  "fontWeight": "800",
+                  "letterSpacing": 0.2,
+                }
               }
-            }
-          >
-            Welcome Back
-          </Text>
-        </View>
-        <View
-          style={
-            {
-              "marginTop": 10,
-            }
-          }
-        >
+            >
+              Welcome Back
+            </Text>
+          </View>
           <View
             style={
               {
-                "backgroundColor": "rgba(255,255,255,0.06)",
-                "borderColor": "rgba(255,255,255,0.16)",
-                "borderRadius": 14,
-                "borderWidth": 1,
-                "paddingHorizontal": 14,
-                "paddingVertical": 4,
+                "marginTop": 10,
               }
             }
           >
             <View
-              accessibilityState={
-                {
-                  "busy": undefined,
-                  "checked": undefined,
-                  "disabled": undefined,
-                  "expanded": undefined,
-                  "selected": undefined,
-                }
-              }
-              accessibilityValue={
-                {
-                  "max": undefined,
-                  "min": undefined,
-                  "now": undefined,
-                  "text": undefined,
-                }
-              }
-              accessible={true}
-              collapsable={false}
-              focusable={true}
-              onBlur={[Function]}
-              onClick={[Function]}
-              onFocus={[Function]}
-              onResponderGrant={[Function]}
-              onResponderMove={[Function]}
-              onResponderRelease={[Function]}
-              onResponderTerminate={[Function]}
-              onResponderTerminationRequest={[Function]}
-              onStartShouldSetResponder={[Function]}
               style={
                 {
-                  "alignItems": "center",
-                  "flexDirection": "row",
-                  "paddingVertical": 6,
+                  "backgroundColor": "rgba(255,255,255,0.06)",
+                  "borderColor": "rgba(255,255,255,0.16)",
+                  "borderRadius": 14,
+                  "borderWidth": 1,
+                  "paddingHorizontal": 14,
+                  "paddingVertical": 4,
                 }
               }
             >
-              <Text
-                style={
-                  [
-                    {
-                      "color": "#f3f7ff",
-                      "flex": 1,
-                      "fontSize": 15,
-                      "fontWeight": "500",
-                      "paddingVertical": 12,
-                    },
-                    {
-                      "color": "#7f8ba3",
-                    },
-                  ]
-                }
-              >
-                Select your role
-              </Text>
-            </View>
-            <View
-              style={
-                {
-                  "backgroundColor": "rgba(255,255,255,0.12)",
-                  "height": 1,
-                  "marginLeft": 38,
-                }
-              }
-            />
-            <View
-              style={
-                {
-                  "alignItems": "center",
-                  "flexDirection": "row",
-                  "paddingVertical": 6,
-                }
-              }
-            >
-              <TextInput
-                autoCapitalize="none"
-                autoComplete="email"
-                keyboardType="email-address"
-                onChangeText={[Function]}
-                placeholder="Email address"
-                placeholderTextColor="#7f8ba3"
-                style={
-                  {
-                    "color": "#f3f7ff",
-                    "flex": 1,
-                    "fontSize": 15,
-                    "fontWeight": "500",
-                    "paddingVertical": 12,
-                  }
-                }
-                value=""
-              />
-            </View>
-            <View
-              style={
-                {
-                  "backgroundColor": "rgba(255,255,255,0.12)",
-                  "height": 1,
-                  "marginLeft": 38,
-                }
-              }
-            />
-            <View
-              style={
-                {
-                  "alignItems": "center",
-                  "flexDirection": "row",
-                  "paddingVertical": 6,
-                }
-              }
-            >
-              <TextInput
-                autoComplete="password"
-                onChangeText={[Function]}
-                placeholder="Password"
-                placeholderTextColor="#7f8ba3"
-                secureTextEntry={true}
-                style={
-                  {
-                    "color": "#f3f7ff",
-                    "flex": 1,
-                    "fontSize": 15,
-                    "fontWeight": "500",
-                    "paddingVertical": 12,
-                  }
-                }
-                value=""
-              />
               <View
                 accessibilityState={
                   {
@@ -307,362 +122,493 @@ exports[`LoginScreen Integration renders correctly and matches snapshot 1`] = `
                 style={
                   {
                     "alignItems": "center",
-                    "height": 32,
-                    "justifyContent": "center",
-                    "width": 32,
+                    "flexDirection": "row",
+                    "paddingVertical": 6,
+                  }
+                }
+              >
+                <View
+                  color="#93a4c4"
+                  name="briefcase-outline"
+                  size={18}
+                  style={
+                    {
+                      "marginRight": 12,
+                    }
+                  }
+                  testID="icon-briefcase-outline"
+                />
+                <Text
+                  style={
+                    [
+                      {
+                        "color": "#f3f7ff",
+                        "flex": 1,
+                        "fontSize": 15,
+                        "fontWeight": "500",
+                        "paddingVertical": 12,
+                      },
+                      {
+                        "color": "#7f8ba3",
+                      },
+                    ]
+                  }
+                >
+                  Select your role
+                </Text>
+                <View
+                  color="#93a4c4"
+                  name="chevron-down"
+                  size={18}
+                  testID="icon-chevron-down"
+                />
+              </View>
+              <View
+                style={
+                  {
+                    "backgroundColor": "rgba(255,255,255,0.12)",
+                    "height": 1,
+                    "marginLeft": 38,
+                  }
+                }
+              />
+              <View
+                style={
+                  {
+                    "alignItems": "center",
+                    "flexDirection": "row",
+                    "paddingVertical": 6,
+                  }
+                }
+              >
+                <View
+                  color="#93a4c4"
+                  name="mail-outline"
+                  size={18}
+                  style={
+                    {
+                      "marginRight": 12,
+                    }
+                  }
+                  testID="icon-mail-outline"
+                />
+                <TextInput
+                  autoCapitalize="none"
+                  autoComplete="email"
+                  keyboardType="email-address"
+                  onChangeText={[Function]}
+                  placeholder="Email address"
+                  placeholderTextColor="#7f8ba3"
+                  style={
+                    {
+                      "color": "#f3f7ff",
+                      "flex": 1,
+                      "fontSize": 15,
+                      "fontWeight": "500",
+                      "paddingVertical": 12,
+                    }
+                  }
+                  value=""
+                />
+              </View>
+              <View
+                style={
+                  {
+                    "backgroundColor": "rgba(255,255,255,0.12)",
+                    "height": 1,
+                    "marginLeft": 38,
+                  }
+                }
+              />
+              <View
+                style={
+                  {
+                    "alignItems": "center",
+                    "flexDirection": "row",
+                    "paddingVertical": 6,
+                  }
+                }
+              >
+                <View
+                  color="#93a4c4"
+                  name="lock-closed-outline"
+                  size={18}
+                  style={
+                    {
+                      "marginRight": 12,
+                    }
+                  }
+                  testID="icon-lock-closed-outline"
+                />
+                <TextInput
+                  autoComplete="password"
+                  onChangeText={[Function]}
+                  placeholder="Password"
+                  placeholderTextColor="#7f8ba3"
+                  secureTextEntry={true}
+                  style={
+                    {
+                      "color": "#f3f7ff",
+                      "flex": 1,
+                      "fontSize": 15,
+                      "fontWeight": "500",
+                      "paddingVertical": 12,
+                    }
+                  }
+                  value=""
+                />
+                <View
+                  accessibilityState={
+                    {
+                      "busy": undefined,
+                      "checked": undefined,
+                      "disabled": undefined,
+                      "expanded": undefined,
+                      "selected": undefined,
+                    }
+                  }
+                  accessibilityValue={
+                    {
+                      "max": undefined,
+                      "min": undefined,
+                      "now": undefined,
+                      "text": undefined,
+                    }
+                  }
+                  accessible={true}
+                  collapsable={false}
+                  focusable={true}
+                  onBlur={[Function]}
+                  onClick={[Function]}
+                  onFocus={[Function]}
+                  onResponderGrant={[Function]}
+                  onResponderMove={[Function]}
+                  onResponderRelease={[Function]}
+                  onResponderTerminate={[Function]}
+                  onResponderTerminationRequest={[Function]}
+                  onStartShouldSetResponder={[Function]}
+                  style={
+                    {
+                      "alignItems": "center",
+                      "height": 32,
+                      "justifyContent": "center",
+                      "width": 32,
+                    }
+                  }
+                >
+                  <View
+                    color="#93a4c4"
+                    name="eye-off-outline"
+                    size={18}
+                    testID="icon-eye-off-outline"
+                  />
+                </View>
+              </View>
+            </View>
+            <View
+              accessibilityState={
+                {
+                  "busy": undefined,
+                  "checked": undefined,
+                  "disabled": undefined,
+                  "expanded": undefined,
+                  "selected": undefined,
+                }
+              }
+              accessibilityValue={
+                {
+                  "max": undefined,
+                  "min": undefined,
+                  "now": undefined,
+                  "text": undefined,
+                }
+              }
+              accessible={true}
+              collapsable={false}
+              focusable={true}
+              onBlur={[Function]}
+              onClick={[Function]}
+              onFocus={[Function]}
+              onResponderGrant={[Function]}
+              onResponderMove={[Function]}
+              onResponderRelease={[Function]}
+              onResponderTerminate={[Function]}
+              onResponderTerminationRequest={[Function]}
+              onStartShouldSetResponder={[Function]}
+              style={
+                {
+                  "alignSelf": "flex-end",
+                  "marginBottom": 18,
+                  "marginTop": 12,
+                }
+              }
+            >
+              <Text
+                style={
+                  {
+                    "color": "#8ea4d4",
+                    "fontSize": 13,
+                    "fontWeight": "600",
+                  }
+                }
+              >
+                Forgot Your Password ?
+              </Text>
+            </View>
+            <View
+              testID="mock-button"
+            >
+              <Text>
+                Log In
+              </Text>
+            </View>
+            <View
+              style={
+                {
+                  "alignItems": "center",
+                  "flexDirection": "row",
+                  "marginTop": 18,
+                }
+              }
+            >
+              <View
+                style={
+                  {
+                    "backgroundColor": "rgba(236,243,255,0.12)",
+                    "flex": 1,
+                    "height": 1,
+                  }
+                }
+              />
+              <Text
+                style={
+                  {
+                    "color": "#8b97ae",
+                    "fontSize": 12,
+                    "fontWeight": "700",
+                    "letterSpacing": 1,
+                    "marginHorizontal": 12,
+                  }
+                }
+              >
+                OR
+              </Text>
+              <View
+                style={
+                  {
+                    "backgroundColor": "rgba(236,243,255,0.12)",
+                    "flex": 1,
+                    "height": 1,
                   }
                 }
               />
             </View>
-          </View>
-          <View
-            accessibilityState={
-              {
-                "busy": undefined,
-                "checked": undefined,
-                "disabled": undefined,
-                "expanded": undefined,
-                "selected": undefined,
-              }
-            }
-            accessibilityValue={
-              {
-                "max": undefined,
-                "min": undefined,
-                "now": undefined,
-                "text": undefined,
-              }
-            }
-            accessible={true}
-            collapsable={false}
-            focusable={true}
-            onBlur={[Function]}
-            onClick={[Function]}
-            onFocus={[Function]}
-            onResponderGrant={[Function]}
-            onResponderMove={[Function]}
-            onResponderRelease={[Function]}
-            onResponderTerminate={[Function]}
-            onResponderTerminationRequest={[Function]}
-            onStartShouldSetResponder={[Function]}
-            style={
-              {
-                "alignSelf": "flex-end",
-                "marginBottom": 18,
-                "marginTop": 12,
-              }
-            }
-          >
-            <Text
+            <View
               style={
                 {
-                  "color": "#8ea4d4",
-                  "fontSize": 13,
-                  "fontWeight": "600",
+                  "flexDirection": "row",
+                  "gap": 10,
+                  "marginTop": 16,
                 }
               }
             >
-              Forgot Your Password ?
-            </Text>
-          </View>
-          <View
-            accessibilityState={
-              {
-                "busy": undefined,
-                "checked": undefined,
-                "disabled": true,
-                "expanded": undefined,
-                "selected": undefined,
-              }
-            }
-            accessibilityValue={
-              {
-                "max": undefined,
-                "min": undefined,
-                "now": undefined,
-                "text": undefined,
-              }
-            }
-            accessible={true}
-            collapsable={false}
-            focusable={true}
-            onBlur={[Function]}
-            onClick={[Function]}
-            onFocus={[Function]}
-            onResponderGrant={[Function]}
-            onResponderMove={[Function]}
-            onResponderRelease={[Function]}
-            onResponderTerminate={[Function]}
-            onResponderTerminationRequest={[Function]}
-            onStartShouldSetResponder={[Function]}
-            style={
-              {
-                "borderRadius": 18,
-                "opacity": 1,
-                "overflow": "hidden",
-                "shadowColor": "#356bff",
-                "shadowOffset": {
-                  "height": 10,
-                  "width": 0,
-                },
-                "shadowOpacity": 0.35,
-                "shadowRadius": 16,
-                "transform": [
+              <View
+                accessibilityState={
                   {
-                    "scale": 1,
-                  },
-                ],
-              }
-            }
-            testID="login-button"
-          >
-            <Text
-              style={
-                {
-                  "color": "#f9fbff",
-                  "fontSize": 16,
-                  "fontWeight": "700",
-                  "letterSpacing": 0.2,
+                    "busy": undefined,
+                    "checked": undefined,
+                    "disabled": undefined,
+                    "expanded": undefined,
+                    "selected": undefined,
+                  }
                 }
-              }
-            >
-              Log In
-            </Text>
+                accessibilityValue={
+                  {
+                    "max": undefined,
+                    "min": undefined,
+                    "now": undefined,
+                    "text": undefined,
+                  }
+                }
+                accessible={true}
+                collapsable={false}
+                focusable={true}
+                onBlur={[Function]}
+                onClick={[Function]}
+                onFocus={[Function]}
+                onResponderGrant={[Function]}
+                onResponderMove={[Function]}
+                onResponderRelease={[Function]}
+                onResponderTerminate={[Function]}
+                onResponderTerminationRequest={[Function]}
+                onStartShouldSetResponder={[Function]}
+                style={
+                  {
+                    "alignItems": "center",
+                    "backgroundColor": "rgba(255,255,255,0.06)",
+                    "borderColor": "rgba(255,255,255,0.15)",
+                    "borderRadius": 16,
+                    "borderWidth": 1,
+                    "flex": 1,
+                    "flexDirection": "row",
+                    "justifyContent": "center",
+                    "minHeight": 52,
+                  }
+                }
+              >
+                <View
+                  color="#edf3ff"
+                  name="logo-google"
+                  size={18}
+                  testID="icon-logo-google"
+                />
+                <Text
+                  style={
+                    {
+                      "color": "#ebf1ff",
+                      "fontSize": 14,
+                      "fontWeight": "600",
+                      "marginLeft": 8,
+                    }
+                  }
+                >
+                  Google
+                </Text>
+              </View>
+              <View
+                accessibilityState={
+                  {
+                    "busy": undefined,
+                    "checked": undefined,
+                    "disabled": undefined,
+                    "expanded": undefined,
+                    "selected": undefined,
+                  }
+                }
+                accessibilityValue={
+                  {
+                    "max": undefined,
+                    "min": undefined,
+                    "now": undefined,
+                    "text": undefined,
+                  }
+                }
+                accessible={true}
+                collapsable={false}
+                focusable={true}
+                onBlur={[Function]}
+                onClick={[Function]}
+                onFocus={[Function]}
+                onResponderGrant={[Function]}
+                onResponderMove={[Function]}
+                onResponderRelease={[Function]}
+                onResponderTerminate={[Function]}
+                onResponderTerminationRequest={[Function]}
+                onStartShouldSetResponder={[Function]}
+                style={
+                  {
+                    "alignItems": "center",
+                    "backgroundColor": "rgba(255,255,255,0.06)",
+                    "borderColor": "rgba(255,255,255,0.15)",
+                    "borderRadius": 16,
+                    "borderWidth": 1,
+                    "flex": 1,
+                    "flexDirection": "row",
+                    "justifyContent": "center",
+                    "minHeight": 52,
+                  }
+                }
+              >
+                <View
+                  color="#edf3ff"
+                  name="logo-apple"
+                  size={18}
+                  testID="icon-logo-apple"
+                />
+                <Text
+                  style={
+                    {
+                      "color": "#ebf1ff",
+                      "fontSize": 14,
+                      "fontWeight": "600",
+                      "marginLeft": 8,
+                    }
+                  }
+                >
+                  Apple
+                </Text>
+              </View>
+            </View>
           </View>
           <View
             style={
               {
                 "alignItems": "center",
                 "flexDirection": "row",
-                "marginTop": 18,
+                "justifyContent": "center",
+                "marginTop": "auto",
+                "paddingBottom": 18,
               }
             }
-          >
-            <View
-              style={
-                {
-                  "backgroundColor": "rgba(236,243,255,0.12)",
-                  "flex": 1,
-                  "height": 1,
-                }
-              }
-            />
-            <Text
-              style={
-                {
-                  "color": "#8b97ae",
-                  "fontSize": 12,
-                  "fontWeight": "700",
-                  "letterSpacing": 1,
-                  "marginHorizontal": 12,
-                }
-              }
-            >
-              OR
-            </Text>
-            <View
-              style={
-                {
-                  "backgroundColor": "rgba(236,243,255,0.12)",
-                  "flex": 1,
-                  "height": 1,
-                }
-              }
-            />
-          </View>
-          <View
-            style={
-              {
-                "flexDirection": "row",
-                "gap": 10,
-                "marginTop": 16,
-              }
-            }
-          >
-            <View
-              accessibilityState={
-                {
-                  "busy": undefined,
-                  "checked": undefined,
-                  "disabled": undefined,
-                  "expanded": undefined,
-                  "selected": undefined,
-                }
-              }
-              accessibilityValue={
-                {
-                  "max": undefined,
-                  "min": undefined,
-                  "now": undefined,
-                  "text": undefined,
-                }
-              }
-              accessible={true}
-              collapsable={false}
-              focusable={true}
-              onBlur={[Function]}
-              onClick={[Function]}
-              onFocus={[Function]}
-              onResponderGrant={[Function]}
-              onResponderMove={[Function]}
-              onResponderRelease={[Function]}
-              onResponderTerminate={[Function]}
-              onResponderTerminationRequest={[Function]}
-              onStartShouldSetResponder={[Function]}
-              style={
-                {
-                  "alignItems": "center",
-                  "backgroundColor": "rgba(255,255,255,0.06)",
-                  "borderColor": "rgba(255,255,255,0.15)",
-                  "borderRadius": 16,
-                  "borderWidth": 1,
-                  "flex": 1,
-                  "flexDirection": "row",
-                  "justifyContent": "center",
-                  "minHeight": 52,
-                }
-              }
-            >
-              <Text
-                style={
-                  {
-                    "color": "#ebf1ff",
-                    "fontSize": 14,
-                    "fontWeight": "600",
-                    "marginLeft": 8,
-                  }
-                }
-              >
-                Google
-              </Text>
-            </View>
-            <View
-              accessibilityState={
-                {
-                  "busy": undefined,
-                  "checked": undefined,
-                  "disabled": undefined,
-                  "expanded": undefined,
-                  "selected": undefined,
-                }
-              }
-              accessibilityValue={
-                {
-                  "max": undefined,
-                  "min": undefined,
-                  "now": undefined,
-                  "text": undefined,
-                }
-              }
-              accessible={true}
-              collapsable={false}
-              focusable={true}
-              onBlur={[Function]}
-              onClick={[Function]}
-              onFocus={[Function]}
-              onResponderGrant={[Function]}
-              onResponderMove={[Function]}
-              onResponderRelease={[Function]}
-              onResponderTerminate={[Function]}
-              onResponderTerminationRequest={[Function]}
-              onStartShouldSetResponder={[Function]}
-              style={
-                {
-                  "alignItems": "center",
-                  "backgroundColor": "rgba(255,255,255,0.06)",
-                  "borderColor": "rgba(255,255,255,0.15)",
-                  "borderRadius": 16,
-                  "borderWidth": 1,
-                  "flex": 1,
-                  "flexDirection": "row",
-                  "justifyContent": "center",
-                  "minHeight": 52,
-                }
-              }
-            >
-              <Text
-                style={
-                  {
-                    "color": "#ebf1ff",
-                    "fontSize": 14,
-                    "fontWeight": "600",
-                    "marginLeft": 8,
-                  }
-                }
-              >
-                Apple
-              </Text>
-            </View>
-          </View>
-        </View>
-        <View
-          style={
-            {
-              "alignItems": "center",
-              "flexDirection": "row",
-              "justifyContent": "center",
-              "marginTop": "auto",
-              "paddingBottom": 18,
-            }
-          }
-        >
-          <Text
-            style={
-              {
-                "color": "#8f9bb3",
-                "fontSize": 14,
-                "fontWeight": "500",
-              }
-            }
-          >
-            New here? 
-          </Text>
-          <View
-            accessibilityState={
-              {
-                "busy": undefined,
-                "checked": undefined,
-                "disabled": undefined,
-                "expanded": undefined,
-                "selected": undefined,
-              }
-            }
-            accessibilityValue={
-              {
-                "max": undefined,
-                "min": undefined,
-                "now": undefined,
-                "text": undefined,
-              }
-            }
-            accessible={true}
-            collapsable={false}
-            focusable={true}
-            onBlur={[Function]}
-            onClick={[Function]}
-            onFocus={[Function]}
-            onResponderGrant={[Function]}
-            onResponderMove={[Function]}
-            onResponderRelease={[Function]}
-            onResponderTerminate={[Function]}
-            onResponderTerminationRequest={[Function]}
-            onStartShouldSetResponder={[Function]}
           >
             <Text
               style={
                 {
-                  "color": "#96b5ff",
+                  "color": "#8f9bb3",
                   "fontSize": 14,
-                  "fontWeight": "700",
+                  "fontWeight": "500",
                 }
               }
             >
-              Create account
+              New here? 
             </Text>
+            <View
+              accessibilityState={
+                {
+                  "busy": undefined,
+                  "checked": undefined,
+                  "disabled": undefined,
+                  "expanded": undefined,
+                  "selected": undefined,
+                }
+              }
+              accessibilityValue={
+                {
+                  "max": undefined,
+                  "min": undefined,
+                  "now": undefined,
+                  "text": undefined,
+                }
+              }
+              accessible={true}
+              collapsable={false}
+              focusable={true}
+              onBlur={[Function]}
+              onClick={[Function]}
+              onFocus={[Function]}
+              onResponderGrant={[Function]}
+              onResponderMove={[Function]}
+              onResponderRelease={[Function]}
+              onResponderTerminate={[Function]}
+              onResponderTerminationRequest={[Function]}
+              onStartShouldSetResponder={[Function]}
+            >
+              <Text
+                style={
+                  {
+                    "color": "#96b5ff",
+                    "fontSize": 14,
+                    "fontWeight": "700",
+                  }
+                }
+              >
+                Create account
+              </Text>
+            </View>
           </View>
         </View>
-      </View>
-    </RCTScrollView>
+      </RCTScrollView>
+    </View>
   </View>
 </View>
 `;
