@@ -38,7 +38,12 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
+      "edgeToEdgeEnabled": true,
       "package": "com.toludolu.Team_10_app_RN"
+    },
+    "androidStatusBar": {
+      "translucent": true,
+      "barStyle": "light-content"
     },
     "web": {
       "output": "static",

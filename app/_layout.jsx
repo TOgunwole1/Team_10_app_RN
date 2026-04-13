@@ -3,26 +3,18 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
+import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
 import { Platform } from "react-native";
 import { PaperProvider } from "react-native-paper";
-import * as Sentry from "sentry-expo";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 import BackButton from "../src/components/BackButton";
 import { AuthProvider } from "../src/context/AuthContext";
 import { CartProvider } from "../src/context/CartContext";
 import { CreatorProfileProvider } from "../src/context/CreatorProfileContext";
 import { material3Theme } from "../src/theme/material3";
 
-SplashScreen.preventAutoHideAsync();
-
-// Sentry is a no-op when EXPO_PUBLIC_SENTRY_DSN is unset.
-if (process.env.EXPO_PUBLIC_SENTRY_DSN) {
-  Sentry.init({
-    dsn: process.env.EXPO_PUBLIC_SENTRY_DSN,
-    enableInExpoDevelopment: false,
-    debug: __DEV__,
-  });
-}
+SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({
@@ -48,7 +40,7 @@ export default function RootLayout() {
 
   useEffect(() => {
     if (fontsLoaded) {
-      SplashScreen.hideAsync();
+      SplashScreen.hideAsync().catch(() => {});
     }
   }, [fontsLoaded]);
 
@@ -57,11 +49,13 @@ export default function RootLayout() {
   }
 
   return (
+    <SafeAreaProvider>
     <QueryClientProvider client={queryClient}>
     <AuthProvider>
     <PaperProvider theme={material3Theme}>
       <CartProvider>
         <CreatorProfileProvider>
+          <StatusBar style="light" translucent backgroundColor="transparent" />
           <Stack
             screenOptions={{
               headerShown: false,
@@ -69,10 +63,9 @@ export default function RootLayout() {
               animation: isIOS ? "slide_from_right" : "fade_from_bottom",
               gestureEnabled: isIOS,
               gestureDirection: "horizontal",
-              cardStyle: {
+              contentStyle: {
                 backgroundColor: "#0d1120",
               },
-              statusBarHidden: false,
             }}
           >
             <Stack.Screen
@@ -118,5 +111,6 @@ export default function RootLayout() {
     </PaperProvider>
     </AuthProvider>
     </QueryClientProvider>
+    </SafeAreaProvider>
   );
 }

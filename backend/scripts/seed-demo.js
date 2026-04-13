@@ -3,48 +3,40 @@
 const { sequelize, User, Game, Trailer } = require('../models');
 const argon2 = require('argon2');
 
-const SAMPLES = [
-  {
-    game: { title: 'Neon Drift', genre: 'Racing', description: 'Synthwave arcade racer.', priceCents: 1999 },
-    trailer: {
-      title: 'Neon Drift — Launch Trailer',
-      videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
-      thumbnailUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/BigBuckBunny.jpg',
-    },
-  },
-  {
-    game: { title: 'Hollow Depths', genre: 'Metroidvania', description: 'Atmospheric 2D exploration.', priceCents: 2499 },
-    trailer: {
-      title: 'Hollow Depths — Gameplay',
-      videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4',
-      thumbnailUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/ElephantsDream.jpg',
-    },
-  },
-  {
-    game: { title: 'Pixel Forge', genre: 'Simulation', description: 'Cozy blacksmith sim.', priceCents: 1499 },
-    trailer: {
-      title: 'Pixel Forge — Reveal',
-      videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
-      thumbnailUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/ForBiggerBlazes.jpg',
-    },
-  },
-  {
-    game: { title: 'Starbound Saga', genre: 'RPG', description: 'Space opera RPG.', priceCents: 2999 },
-    trailer: {
-      title: 'Starbound Saga — Cinematic',
-      videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4',
-      thumbnailUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/ForBiggerEscapes.jpg',
-    },
-  },
-  {
-    game: { title: 'Gravity Well', genre: 'Puzzle', description: 'Physics puzzle platformer.', priceCents: 999 },
-    trailer: {
-      title: 'Gravity Well — Announce',
-      videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4',
-      thumbnailUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/ForBiggerFun.jpg',
-    },
-  },
+// Public domain MP4 samples that actually work (probed Apr 2026).
+// samplelib.com clips are CC0; w3schools mov_bbb is the Big Buck Bunny excerpt.
+const CLIPS = [
+  'https://download.samplelib.com/mp4/sample-5s.mp4',
+  'https://download.samplelib.com/mp4/sample-10s.mp4',
+  'https://download.samplelib.com/mp4/sample-15s.mp4',
+  'https://download.samplelib.com/mp4/sample-20s.mp4',
+  'https://download.samplelib.com/mp4/sample-30s.mp4',
+  'https://www.w3schools.com/html/mov_bbb.mp4',
 ];
+
+const POSTER = 'https://picsum.photos/seed/';
+
+const SAMPLES = [
+  { game: { title: 'Neon Drift',      genre: 'Racing',       description: 'Synthwave arcade racer set in a neon-drenched megacity.' }, trailer: { title: 'Neon Drift — Launch Trailer' } },
+  { game: { title: 'Hollow Depths',   genre: 'Metroidvania', description: 'Atmospheric 2D exploration through forgotten ruins.' },     trailer: { title: 'Hollow Depths — Gameplay' } },
+  { game: { title: 'Pixel Forge',     genre: 'Simulation',   description: 'Cozy blacksmith sim with deep crafting systems.' },         trailer: { title: 'Pixel Forge — Reveal' } },
+  { game: { title: 'Starbound Saga',  genre: 'RPG',          description: 'Space opera RPG with hand-painted vistas.' },               trailer: { title: 'Starbound Saga — Cinematic' } },
+  { game: { title: 'Gravity Well',    genre: 'Puzzle',       description: 'Physics puzzle platformer about bending gravity.' },        trailer: { title: 'Gravity Well — Announce' } },
+  { game: { title: 'Iron Vanguard',   genre: 'Strategy',     description: 'Real-time mech tactics in a war-torn future.' },            trailer: { title: 'Iron Vanguard — Reveal' } },
+  { game: { title: 'Lantern Lake',    genre: 'Adventure',    description: 'A folklore mystery told through hand-drawn vignettes.' },   trailer: { title: 'Lantern Lake — Story Trailer' } },
+  { game: { title: 'Echo Bloom',      genre: 'Action',       description: 'Fast-paced rhythm-based combat in a bioluminescent world.' },trailer: { title: 'Echo Bloom — Combat Showcase' } },
+  { game: { title: 'Steel Horizon',   genre: 'Shooter',      description: 'Tactical FPS set on a doomed orbital station.' },           trailer: { title: 'Steel Horizon — Cinematic' } },
+  { game: { title: 'Wildline Rally',  genre: 'Racing',       description: 'Off-road rally with dynamic weather and terrain.' },        trailer: { title: 'Wildline Rally — Gameplay' } },
+  { game: { title: 'Drift Theory',    genre: 'Racing',       description: 'Pure drifting sim built by ex-rally engineers.' },          trailer: { title: 'Drift Theory — Showcase' } },
+  { game: { title: 'Bullrun Legends', genre: 'Open World',   description: 'Cross-continent road trip with crew co-op.' },              trailer: { title: 'Bullrun Legends — Announce' } },
+].map((s, i) => ({
+  game: s.game,
+  trailer: {
+    title: s.trailer.title,
+    videoUrl: CLIPS[i % CLIPS.length],
+    thumbnailUrl: `${POSTER}${encodeURIComponent(s.game.title)}/640/360`,
+  },
+}));
 
 (async () => {
   try {
