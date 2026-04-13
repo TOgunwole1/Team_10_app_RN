@@ -60,9 +60,7 @@ export default function LoginScreen() {
   };
 
   const handleLogin = async () => {
-    if (!validate()) {
-      return;
-    }
+    setErrors({});
     setLoading(true);
     await new Promise((resolve) =>
       Animated.timing(logoCollapse, {
@@ -74,18 +72,19 @@ export default function LoginScreen() {
     );
     setLoading(false);
     const normalizedRole = role.trim().toLowerCase();
+    const resolvedRole = normalizedRole || "customer";
 
-    if (normalizedRole === "admin") {
-      router.replace({ pathname: "/admin/dashboard", params: { role } });
+    if (resolvedRole === "admin") {
+      router.replace({ pathname: "/admin/dashboard", params: { role: resolvedRole } });
       return;
     }
 
-    if (normalizedRole === "creator") {
-      router.replace({ pathname: "/home", params: { role } });
+    if (resolvedRole === "creator") {
+      router.replace({ pathname: "/creator", params: { role: resolvedRole } });
       return;
     }
 
-    router.replace({ pathname: "/home", params: { role } });
+    router.replace({ pathname: "/home", params: { role: resolvedRole } });
   };
 
   return (
@@ -274,7 +273,6 @@ export default function LoginScreen() {
                 label="Log In"
                 loading={loading}
                 onPress={handleLogin}
-                disabled={!isFormFilled}
               />
 
               <View style={styles.dividerWrap}>
