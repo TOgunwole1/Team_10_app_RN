@@ -158,7 +158,7 @@ function AndroidM3Nav({ navItems, activeTab, handlePress }) {
         : item.key === "rocket"
           ? "Tools"
           : item.key === "fyp"
-            ? "For You"
+            ? "Discover"
             : item.key.charAt(0).toUpperCase() + item.key.slice(1),
     focusedIcon: MATERIAL3_ICON_MAP[item.icon]?.active ?? "robot",
     unfocusedIcon: MATERIAL3_ICON_MAP[item.icon]?.inactive ?? "robot-outline",
@@ -268,7 +268,7 @@ function BottomNav({ activeTab = "store", role }) {
     const title = item.isAvatar
       ? "AI"
       : item.key === "fyp"
-        ? "For You"
+        ? "Discover"
         : item.key === "library"
           ? "Library"
           : item.key === "profile"
