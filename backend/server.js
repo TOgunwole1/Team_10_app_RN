@@ -27,6 +27,7 @@ const gameRoutes = require('./routes/games');
 const trailerRoutes = require('./routes/trailers');
 const feedRoutes = require('./routes/feed');
 const reportRoutes = require('./routes/reports');
+const orderRoutes = require('./routes/orders');
 
 const app = express();
 const PORT = process.env.PORT || 5001;
@@ -108,6 +109,7 @@ app.use('/api/profiles', profileRoutes);
 app.use('/api/games', gameRoutes);
 app.use('/api/trailers', trailerRoutes);
 app.use('/api/feed', feedRoutes);
+app.use('/api/orders', orderRoutes);
 app.use('/api', reportRoutes);
 
 app.use((req, res) => {

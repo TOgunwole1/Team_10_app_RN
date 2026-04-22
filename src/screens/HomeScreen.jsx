@@ -214,28 +214,11 @@ export default function HomeScreen() {
   const normalizedRole = role.trim().toLowerCase();
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [carouselTab, setCarouselTab] = useState("Featured");
-  const [isLoading, setIsLoading] = useState(false);
-
   useEffect(() => {
     if (normalizedRole === "admin") {
       router.replace({ pathname: "/admin/dashboard", params: { role } });
     }
   }, [normalizedRole, role, router]);
-
-  const handleCheckout = async () => {
-    setIsLoading(true);
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-    setIsLoading(false);
-    // Don't navigate - the modal will handle showing the notification
-  };
-
-  const handleQuantityChange = (itemId, change) => {
-    updateCartQuantity(itemId, change);
-  };
-
-  const handleRemoveItem = (itemId) => {
-    removeFromCart(itemId);
-  };
 
   const listingGames = useMemo(() => allGames.slice(0, 6), []);
   const carouselData = useMemo(
@@ -344,10 +327,8 @@ export default function HomeScreen() {
       {/* Cart Modal - displays when opened */}
       <CartModal
         items={cartItems}
-        onCheckout={handleCheckout}
-        onQuantityChange={handleQuantityChange}
-        onRemoveItem={handleRemoveItem}
-        isLoading={isLoading}
+        onQuantityChange={updateCartQuantity}
+        onRemoveItem={removeFromCart}
       />
       {/* Success Modal */}
       <SuccessModal />

@@ -16,12 +16,14 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import Logo from "../../components/Logo";
 import GradientButton from "../../components/auth/GradientButton";
 import InputField from "../../components/auth/InputField";
+import { useAuth } from "../../context/AuthContext";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const ROLE_OPTIONS = ["Admin", "Creator", "Customer"];
 
 export default function SignupScreen() {
   const router = useRouter();
+  const { signUpWithEmail } = useAuth();
   const [fullName, setFullName] = useState("");
   const [role, setRole] = useState("");
   const [roleMenuOpen, setRoleMenuOpen] = useState(false);
@@ -73,19 +75,32 @@ export default function SignupScreen() {
   };
 
   const handleSignup = async () => {
-    if (!validate()) {
+    if (!validate()) return;
+    setLoading(true);
+
+    const normalizedRole = role.trim().toLowerCase();
+    try {
+      await signUpWithEmail({
+        username: fullName.trim().replace(/\s+/g, "_").toLowerCase(),
+        email: email.trim(),
+        password,
+        role: normalizedRole === "creator" ? "creator" : "user",
+      });
+    } catch (err) {
+      setLoading(false);
+      const msg = err?.status === 409
+        ? "An account with this email already exists."
+        : String(err?.message || err).slice(0, 120);
+      setErrors((prev) => ({ ...prev, email: msg }));
       return;
     }
-    setLoading(true);
-    await new Promise((resolve) => setTimeout(resolve, 1400));
+
     setLoading(false);
-    const normalizedRole = role.trim().toLowerCase();
 
     if (normalizedRole === "admin") {
       router.replace({ pathname: "/admin/dashboard", params: { role } });
       return;
     }
-
     router.replace({ pathname: "/home", params: { role } });
   };
 
