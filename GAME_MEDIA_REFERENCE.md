@@ -83,3 +83,37 @@ import { getLocalImagePath } from "./mockData";
 const cover = getLocalImagePath("featured-1", "hero");
 const shot1 = getLocalImagePath("featured-1", "screenshot1");
 ```
+
+## Transition Steps
+
+1. **Folders Created** - All game media folders are created and organized
+2. **Download/Place Images** - Add actual game images to respective folders
+3. **Update Image References** - Change mockData.js from external Unsplash URLs to local paths
+4. **Test & Verify** - Ensure all images load correctly from local folders
+
+## Example Usage in Components
+
+When transitioning from Unsplash to local images:
+
+```javascript
+// BEFORE (External URL)
+const game = {
+  id: "featured-1",
+  image: "https://images.unsplash.com/...",
+};
+
+// AFTER (Local Path)
+const game = {
+  id: "featured-1",
+  image: require("../../assets/item-media/ghost-of-tsushima/hero.jpg"),
+  // OR with dynamic path using getLocalImagePath()
+};
+```
+
+## Notes
+
+- All folders are empty and ready for media files
+- Game IDs in the code match the folder structure
+- Media organization is now decoupled from data structure
+- Easy to swap between external URLs and local assets
+- Scalable structure for future games and media types

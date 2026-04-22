@@ -12,7 +12,7 @@ import { Button as PaperButton, useTheme } from "react-native-paper";
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
-function GradientButton({ disabled = false, label, loading = false, onPress }) {
+function GradientButton({ disabled = false, label, loading = false, onPress, testID}) {
   const scaleAnim = useRef(new Animated.Value(1)).current;
   const opacityAnim = useRef(new Animated.Value(1)).current;
   const theme = useTheme();
@@ -37,6 +37,7 @@ function GradientButton({ disabled = false, label, loading = false, onPress }) {
   if (Platform.OS === "android") {
     return (
       <PaperButton
+        testID={testID}
         mode="contained"
         onPress={onPress}
         loading={loading}
@@ -54,6 +55,7 @@ function GradientButton({ disabled = false, label, loading = false, onPress }) {
 
   return (
     <AnimatedPressable
+      testID={testID}
       onPress={onPress}
       onPressIn={() => animateTo(0.985, 0.9)}
       onPressOut={() => animateTo(1, 1)}

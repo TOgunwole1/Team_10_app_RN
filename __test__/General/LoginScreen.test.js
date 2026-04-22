@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import React from 'react';
-import LoginScreen from '../src/screens/auth/LoginScreen';
+import LoginScreen from '../../src/screens/auth/LoginScreen';
 
 // 1. MOCK NATIVE LIBRARIES (Prevents crashes in Node environment)
 const mockUseRouter = jest.fn();
@@ -33,12 +33,12 @@ jest.mock('@expo/vector-icons', () => {
 });
 
 // 2. MOCK CUSTOM COMPONENTS (Simplifies the snapshot)
-jest.mock('../src/components/Logo', () => {
+jest.mock('../../src/components/Logo', () => {
   const { View } = require('react-native');
   return () => <View testID="mock-logo" />;
 });
 
-jest.mock('../src/context/AuthContext', () => ({
+jest.mock('../../src/context/AuthContext', () => ({
   useAuth: () => ({
     user: null,
     loading: false,
@@ -52,7 +52,7 @@ jest.mock('../src/context/AuthContext', () => ({
   AuthProvider: ({ children }) => children,
 }));
 
-jest.mock('../src/components/auth/GradientButton', () => {
+jest.mock('../../src/components/auth/GradientButton', () => {
   const { View, Text } = require('react-native');
   return (props) => (
     <View testID="mock-button">
