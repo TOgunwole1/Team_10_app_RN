@@ -1,4 +1,5 @@
 import { Feather, Ionicons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
 import { useContext } from "react";
 import {
   ActivityIndicator,
@@ -20,21 +21,15 @@ const { height: SCREEN_HEIGHT } = Dimensions.get("window");
 
 export default function CartModal({
   items = [],
-  onCheckout = () => {},
   onQuantityChange = () => {},
   onRemoveItem = () => {},
-  isLoading = false,
 }) {
-  const { isCartModalVisible, closeCart, showSuccessNotification } =
-    useContext(CartContext);
+  const router = useRouter();
+  const { isCartModalVisible, closeCart } = useContext(CartContext);
 
-  const handleCheckoutPress = async () => {
-    await onCheckout();
-    // After checkout completes
-    setTimeout(() => {
-      closeCart();
-      showSuccessNotification("Thank you for your order!");
-    }, 100);
+  const handleCheckoutPress = () => {
+    closeCart();
+    router.push("/checkout");
   };
 
   const calculatePrice = (originalPrice, discountPercent) => {
@@ -163,31 +158,19 @@ export default function CartModal({
                 mode="contained"
                 icon="cart-outline"
                 onPress={handleCheckoutPress}
-                loading={isLoading}
-                disabled={isLoading}
                 style={styles.androidCheckoutButton}
               >
                 Checkout
               </Button>
             ) : (
               <TouchableOpacity
-                style={[
-                  styles.checkoutButton,
-                  isLoading && styles.checkoutDisabled,
-                ]}
+                style={styles.checkoutButton}
                 onPress={handleCheckoutPress}
-                disabled={isLoading}
               >
-                {isLoading ? (
-                  <ActivityIndicator size="small" color="#fff" />
-                ) : (
-                  <>
-                    <Text style={styles.checkoutText}>Checkout</Text>
-                    <View style={styles.checkoutIconContainer}>
-                      <Ionicons name="cart-outline" size={16} color="#1D61E7" />
-                    </View>
-                  </>
-                )}
+                <Text style={styles.checkoutText}>Checkout</Text>
+                <View style={styles.checkoutIconContainer}>
+                  <Ionicons name="cart-outline" size={16} color="#1D61E7" />
+                </View>
               </TouchableOpacity>
             )}
           </View>

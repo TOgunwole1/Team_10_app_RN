@@ -158,7 +158,7 @@ function AndroidM3Nav({ navItems, activeTab, handlePress }) {
         : item.key === "rocket"
           ? "Tools"
           : item.key === "fyp"
-            ? "For You"
+            ? "Discover"
             : item.key.charAt(0).toUpperCase() + item.key.slice(1),
     focusedIcon: MATERIAL3_ICON_MAP[item.icon]?.active ?? "robot",
     unfocusedIcon: MATERIAL3_ICON_MAP[item.icon]?.inactive ?? "robot-outline",
@@ -230,22 +230,20 @@ function BottomNav({ activeTab = "store", role }) {
     }
 
     if (item.key === "library") {
-      navigate("/creator/library", { role: "creator" });
+      if (normalizedRole === "creator") {
+        navigate("/creator/library", { role: "creator" });
+      } else {
+        navigate("/library", { role });
+      }
       return;
     }
 
     if (item.key === "profile") {
-      navigate("/creator/profile", { role: "creator" });
-      return;
-    }
-
-    if (item.key === "library") {
-      navigate("/library", { role });
-      return;
-    }
-
-    if (item.key === "profile") {
-      navigate("/profile");
+      if (normalizedRole === "creator") {
+        navigate("/creator/profile", { role: "creator" });
+      } else {
+        navigate("/profile");
+      }
       return;
     }
 
@@ -270,7 +268,7 @@ function BottomNav({ activeTab = "store", role }) {
     const title = item.isAvatar
       ? "AI"
       : item.key === "fyp"
-        ? "For You"
+        ? "Discover"
         : item.key === "library"
           ? "Library"
           : item.key === "profile"

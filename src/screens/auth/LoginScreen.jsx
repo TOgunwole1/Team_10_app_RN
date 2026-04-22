@@ -25,7 +25,7 @@ const ROLE_OPTIONS = ["Admin", "Creator", "Customer"];
 
 export default function LoginScreen() {
   const router = useRouter();
-  const { signInWithEmail, signUpWithEmail } = useAuth();
+  const { signInWithEmail } = useAuth();
   const [role, setRole] = useState("");
   const [roleMenuOpen, setRoleMenuOpen] = useState(false);
   const [email, setEmail] = useState("");
@@ -61,36 +61,18 @@ export default function LoginScreen() {
     return Object.keys(nextErrors).length === 0;
   };
 
-  const authenticate = async (emailArg, passwordArg, roleArg) => {
-    // Try login. If it fails for ANY reason other than a real network error,
-    // try register as a fallback (user may not exist yet). Throws on total failure.
-    try {
-      await signInWithEmail(emailArg, passwordArg);
-      return;
-    } catch (loginErr) {
-      // Network error → rethrow immediately so caller can show offline state.
-      if (!loginErr?.status) throw loginErr;
-    }
-    await signUpWithEmail({
-      email: emailArg,
-      password: passwordArg,
-      username: emailArg.split("@")[0] || `user${Date.now()}`,
-      role: roleArg === "creator" ? "creator" : "user",
-    });
-  };
-
   const handleLogin = async () => {
     if (!validate()) return;
     setLoading(true);
 
     try {
-      await authenticate(email.trim(), password, role.trim().toLowerCase());
+      await signInWithEmail(email.trim(), password);
     } catch (err) {
       setLoading(false);
-      setErrors((prev) => ({
-        ...prev,
-        password: String(err?.message || err).slice(0, 120),
-      }));
+      const msg = err?.status === 401
+        ? "Invalid email or password."
+        : String(err?.message || err).slice(0, 120);
+      setErrors((prev) => ({ ...prev, password: msg }));
       return;
     }
 
@@ -104,12 +86,19 @@ export default function LoginScreen() {
     );
     setLoading(false);
     const normalizedRole = role.trim().toLowerCase();
+    const resolvedRole = normalizedRole || "customer";
 
-    if (normalizedRole === "admin") {
-      router.replace({ pathname: "/admin/dashboard", params: { role } });
+    if (resolvedRole === "admin") {
+      router.replace({ pathname: "/admin/dashboard", params: { role: resolvedRole } });
       return;
     }
-    router.replace({ pathname: "/home", params: { role } });
+
+    if (resolvedRole === "creator") {
+      router.replace({ pathname: "/creator", params: { role: resolvedRole } });
+      return;
+    }
+
+    router.replace({ pathname: "/home", params: { role: resolvedRole } });
   };
 
 
@@ -300,7 +289,6 @@ export default function LoginScreen() {
                 label="Log In"
                 loading={loading}
                 onPress={handleLogin}
-                disabled={!isFormFilled}
               />
 
               <View style={styles.dividerWrap}>

@@ -101,7 +101,17 @@ export async function apiFetch(path, { method = "GET", body, auth = true, header
   const text = await res.text();
   const data = text ? safeJson(text) : null;
   if (!res.ok) {
-    const message = (data && (data.error || data.message)) || `Request failed (${res.status})`;
+    const validatorMsg =
+      data && Array.isArray(data.errors) && data.errors.length
+        ? data.errors
+            .map((e) => (e?.path ? `${e.path}: ${e.msg}` : e?.msg))
+            .filter(Boolean)
+            .join(", ")
+        : null;
+    const message =
+      (data && (data.error || data.message)) ||
+      validatorMsg ||
+      `Request failed (${res.status})`;
     const error = new Error(message);
     error.status = res.status;
     error.data = data;
