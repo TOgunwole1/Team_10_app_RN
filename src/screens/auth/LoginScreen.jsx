@@ -92,6 +92,7 @@ export default function LoginScreen() {
       router.replace({ pathname: "/admin/dashboard", params: { role: resolvedRole } });
       return;
     }
+<<<<<<< HEAD
 
     if (resolvedRole === "creator") {
       router.replace({ pathname: "/creator", params: { role: resolvedRole } });
@@ -99,6 +100,9 @@ export default function LoginScreen() {
     }
 
     router.replace({ pathname: "/home", params: { role: resolvedRole } });
+=======
+    router.replace({ pathname: "/home", params: { role } });
+>>>>>>> 3c1377fb3dc0337785cfc2128f7e22e9080774b5
   };
 
 
