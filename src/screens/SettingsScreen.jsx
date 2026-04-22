@@ -70,6 +70,7 @@ const settingGroups = [
     rows: [
       { id: "r1", label: "Profile information", icon: "person-outline" },
       { id: "r2", label: "Email and password", icon: "mail-outline" },
+      { id: "r7", label: "Order history", icon: "receipt-outline" },
     ],
   },
   {
@@ -568,6 +569,8 @@ function SettingsScreen({ forcedRole, hideBackButton = false }) {
                             pathname: "/edit-profile",
                             params: { role },
                           });
+                        } else if (row.id === "r7") {
+                          router.push("/order-history");
                         }
                       }}
                     >
@@ -598,6 +601,8 @@ function SettingsScreen({ forcedRole, hideBackButton = false }) {
                           pathname: "/edit-profile",
                           params: { role },
                         });
+                      } else if (row.id === "r7") {
+                        router.push("/order-history");
                       }
                     }}
                   >

@@ -10,6 +10,8 @@ const Follow = require('./Follow');
 const AuthSession = require('./AuthSession');
 const Report = require('./Report');
 const ModerationAction = require('./ModerationAction');
+const Order = require('./Order');
+const OrderItem = require('./OrderItem');
 
 User.hasOne(Profile, { foreignKey: 'userId', as: 'profile', onDelete: 'CASCADE' });
 Profile.belongsTo(User, { foreignKey: 'userId', as: 'user' });
@@ -47,6 +49,13 @@ Follow.belongsTo(User, { foreignKey: 'creatorId', as: 'creator' });
 User.hasMany(AuthSession, { foreignKey: 'userId', as: 'authSessions', onDelete: 'CASCADE' });
 AuthSession.belongsTo(User, { foreignKey: 'userId', as: 'user' });
 
+// Orders
+User.hasMany(Order, { foreignKey: 'userId', as: 'orders', onDelete: 'CASCADE' });
+Order.belongsTo(User, { foreignKey: 'userId', as: 'user' });
+Order.hasMany(OrderItem, { foreignKey: 'orderId', as: 'items', onDelete: 'CASCADE' });
+OrderItem.belongsTo(Order, { foreignKey: 'orderId', as: 'order' });
+OrderItem.belongsTo(Game, { foreignKey: 'gameId', as: 'game' });
+
 module.exports = {
   sequelize,
   User,
@@ -60,4 +69,6 @@ module.exports = {
   AuthSession,
   Report,
   ModerationAction,
+  Order,
+  OrderItem,
 };

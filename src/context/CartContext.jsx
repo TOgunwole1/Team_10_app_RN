@@ -1,4 +1,4 @@
-import React, { createContext, useState } from "react";
+import { createContext, useCallback, useMemo, useState } from "react";
 
 export const CartContext = createContext();
 
@@ -10,10 +10,10 @@ export function CartProvider({ children }) {
   );
   const [cartItems, setCartItems] = useState([]);
 
-  const openCart = () => setIsCartModalVisible(true);
-  const closeCart = () => setIsCartModalVisible(false);
+  const openCart = useCallback(() => setIsCartModalVisible(true), []);
+  const closeCart = useCallback(() => setIsCartModalVisible(false), []);
 
-  const addToCart = (item) => {
+  const addToCart = useCallback((item) => {
     if (!item?.id) return;
 
     setCartItems((prevItems) => {
@@ -42,9 +42,9 @@ export function CartProvider({ children }) {
         },
       ];
     });
-  };
+  }, []);
 
-  const updateCartQuantity = (itemId, change) => {
+  const updateCartQuantity = useCallback((itemId, change) => {
     setCartItems((prevItems) =>
       prevItems.map((item) =>
         item.id === itemId
@@ -52,38 +52,68 @@ export function CartProvider({ children }) {
           : item,
       ),
     );
-  };
+  }, []);
 
-  const removeFromCart = (itemId) => {
+  const removeFromCart = useCallback((itemId) => {
     setCartItems((prevItems) => prevItems.filter((item) => item.id !== itemId));
-  };
+  }, []);
 
-  const clearCart = () => setCartItems([]);
+  const clearCart = useCallback(() => setCartItems([]), []);
 
-  const showSuccessNotification = (message = "Order placed successfully!") => {
-    setNotificationMessage(message);
-    setShowNotification(true);
-  };
+  const showSuccessNotification = useCallback(
+    (message = "Order placed successfully!") => {
+      setNotificationMessage(message);
+      setShowNotification(true);
+    },
+    [],
+  );
 
-  const hideNotification = () => setShowNotification(false);
+  const hideNotification = useCallback(() => setShowNotification(false), []);
+
+  const cartTotal = useMemo(
+    () =>
+      cartItems.reduce((sum, item) => {
+        const price = item.originalPrice * (1 - (item.discountPercent || 0) / 100);
+        return sum + price * item.quantity;
+      }, 0),
+    [cartItems],
+  );
+
+  const value = useMemo(
+    () => ({
+      isCartModalVisible,
+      cartItems,
+      cartTotal,
+      openCart,
+      closeCart,
+      addToCart,
+      updateCartQuantity,
+      removeFromCart,
+      clearCart,
+      showNotification,
+      hideNotification,
+      showSuccessNotification,
+      notificationMessage,
+    }),
+    [
+      isCartModalVisible,
+      cartItems,
+      cartTotal,
+      openCart,
+      closeCart,
+      addToCart,
+      updateCartQuantity,
+      removeFromCart,
+      clearCart,
+      showNotification,
+      hideNotification,
+      showSuccessNotification,
+      notificationMessage,
+    ],
+  );
 
   return (
-    <CartContext.Provider
-      value={{
-        isCartModalVisible,
-        cartItems,
-        openCart,
-        closeCart,
-        addToCart,
-        updateCartQuantity,
-        removeFromCart,
-        clearCart,
-        showNotification,
-        hideNotification,
-        showSuccessNotification,
-        notificationMessage,
-      }}
-    >
+    <CartContext.Provider value={value}>
       {children}
     </CartContext.Provider>
   );

@@ -3,7 +3,7 @@ import { Image } from "expo-image";
 
 import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { memo, useCallback, useContext, useEffect, useState } from "react";
+import { memo, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import {
   FlatList,
   Linking,
@@ -24,55 +24,59 @@ function getDisplayPrice(price) {
   return price;
 }
 
-// Mock detailed game data
-const getGameDetails = (gameId) => {
-  const allGamesList = [...featuredGames, ...allGames];
-  const game = allGamesList.find((g) => g.id === gameId);
+// Pre-built lookup map avoids re-scanning arrays every render
+const allGamesList = [...featuredGames, ...allGames];
+const gameMap = new Map(allGamesList.map((g) => [g.id, g]));
 
+const DEFAULT_DETAILS = {
+  description:
+    "Immerse yourself in an unforgettable adventure. This indie masterpiece combines stunning visuals with compelling storytelling. Experience a world filled with mystery, danger, and wonder.",
+  longDescription:
+    "A critically acclaimed indie game that pushes the boundaries of what's possible in game design. With over 50 hours of gameplay, challenging puzzles, and a branching narrative with multiple endings, this game offers incredible replay value.",
+  platform: "Windows, macOS, Linux",
+  releaseDate: "March 15, 2024",
+  developer: "Indie Studio Games",
+  publisher: "Independent",
+  features: [
+    "50+ hours of gameplay",
+    "Multiple endings",
+    "Challenging puzzles",
+    "Stunning visuals",
+    "Original soundtrack",
+    "Multiplayer modes",
+  ],
+  reviews: [
+    {
+      id: "review-1",
+      author: "GameMaster_92",
+      date: "15 March 2024",
+      rating: 5,
+      text: "Absolutely exceptional! One of the best indie games I've ever played.",
+    },
+    {
+      id: "review-2",
+      author: "CasualGamer",
+      date: "12 March 2024",
+      rating: 4,
+      text: "Really enjoyed it, took me 40+ hours to complete. Highly recommend!",
+    },
+    {
+      id: "review-3",
+      author: "PixelArtLover",
+      date: "10 March 2024",
+      rating: 5,
+      text: "The art direction is phenomenal. A true gem in the indie scene.",
+    },
+  ],
+};
+
+function getGameDetails(gameId) {
+  const game = gameMap.get(gameId);
   if (!game) return null;
 
-  // Default generic details for other games
   return {
+    ...DEFAULT_DETAILS,
     ...game,
-    description:
-      "Immerse yourself in an unforgettable adventure. This indie masterpiece combines stunning visuals with compelling storytelling. Experience a world filled with mystery, danger, and wonder.",
-    longDescription:
-      "A critically acclaimed indie game that pushes the boundaries of what's possible in game design. With over 50 hours of gameplay, challenging puzzles, and a branching narrative with multiple endings, this game offers incredible replay value.",
-    platform: "Windows, macOS, Linux",
-    releaseDate: "March 15, 2024",
-    developer: "Indie Studio Games",
-    publisher: "Independent",
-    features: [
-      "50+ hours of gameplay",
-      "Multiple endings",
-      "Challenging puzzles",
-      "Stunning visuals",
-      "Original soundtrack",
-      "Multiplayer modes",
-    ],
-    reviews: [
-      {
-        id: "review-1",
-        author: "GameMaster_92",
-        date: "15 March 2024",
-        rating: 5,
-        text: "Absolutely exceptional! One of the best indie games I've ever played.",
-      },
-      {
-        id: "review-2",
-        author: "CasualGamer",
-        date: "12 March 2024",
-        rating: 4,
-        text: "Really enjoyed it, took me 40+ hours to complete. Highly recommend!",
-      },
-      {
-        id: "review-3",
-        author: "PixelArtLover",
-        date: "10 March 2024",
-        rating: 5,
-        text: "The art direction is phenomenal. A true gem in the indie scene.",
-      },
-    ],
     screenshots: [
       game.image,
       getLocalImagePath(game.id, "screenshot1") || game.image,
@@ -80,7 +84,7 @@ const getGameDetails = (gameId) => {
       getLocalImagePath(game.id, "screenshot3") || game.image,
     ],
   };
-};
+}
 
 function ReviewCard({ review }) {
   return (
@@ -113,7 +117,6 @@ function ScreenshotThumbnail({ image, onPress }) {
 }
 
 function GameDescriptionScreen() {
-  // Removed trailer video feature
   const params = useLocalSearchParams();
   const router = useRouter();
   const { addToCart } = useContext(CartContext);
@@ -123,7 +126,7 @@ function GameDescriptionScreen() {
     : params.gameId;
   const role = Array.isArray(params.role) ? params.role[0] : params.role;
   const normalizedRole = String(role || "").toLowerCase();
-  const game = getGameDetails(gameId);
+  const game = useMemo(() => getGameDetails(gameId), [gameId]);
   const isDemoItem = game?.price === "$0.00" || game?.price === "DEMO";
 
   const [selectedScreenshot, setSelectedScreenshot] = useState(0);
@@ -397,8 +400,7 @@ function GameDescriptionScreen() {
   );
 }
 
-const MemoizedGameDescriptionScreen = memo(GameDescriptionScreen);
-export default MemoizedGameDescriptionScreen;
+export default memo(GameDescriptionScreen);
 
 const styles = StyleSheet.create({
   container: {

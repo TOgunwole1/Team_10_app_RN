@@ -7,7 +7,8 @@ import { CartContext } from "../context/CartContext";
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
 export default function SuccessModal() {
-  const { showNotification, hideNotification } = useContext(CartContext);
+  const { showNotification, hideNotification, notificationMessage } =
+    useContext(CartContext);
 
   const handleContinue = () => {
     hideNotification();
@@ -26,7 +27,7 @@ export default function SuccessModal() {
           <Dialog.Title>Thank You!</Dialog.Title>
           <Dialog.Content>
             <Text style={styles.androidSubtitle}>
-              Your purchase was successful. Enjoy your game!
+              {notificationMessage || "Your purchase was successful. Enjoy your game!"}
             </Text>
           </Dialog.Content>
           <Dialog.Actions>
@@ -60,7 +61,7 @@ export default function SuccessModal() {
 
           {/* Subtitle message */}
           <Text style={styles.subtitle}>
-            Your purchase was successful. Enjoy your game!
+            {notificationMessage || "Your purchase was successful. Enjoy your game!"}
           </Text>
 
           {/* Continue button */}
