@@ -7,7 +7,9 @@ const USER_ID_KEY = "igm.userId";
 
 const extra = Constants.expoConfig?.extra || {};
 export const API_BASE_URL =
-  extra.apiBaseUrl || process.env.EXPO_PUBLIC_API_URL || "http://localhost:5001";
+  extra.apiBaseUrl ||
+  process.env.EXPO_PUBLIC_API_URL ||
+  "https://team-10-app-rn.onrender.com";
 
 export const tokenStore = {
   async getAccess() {
@@ -41,7 +43,9 @@ export function onForceLogout(fn) {
 async function triggerForceLogout() {
   await tokenStore.clear();
   forceLogoutSubscribers.forEach((fn) => {
-    try { fn(); } catch {}
+    try {
+      fn();
+    } catch {}
   });
 }
 
@@ -71,7 +75,10 @@ async function refreshAccessToken() {
   return null;
 }
 
-export async function apiFetch(path, { method = "GET", body, auth = true, headers = {} } = {}) {
+export async function apiFetch(
+  path,
+  { method = "GET", body, auth = true, headers = {} } = {},
+) {
   const url = path.startsWith("http") ? path : `${API_BASE_URL}${path}`;
   const finalHeaders = { "Content-Type": "application/json", ...headers };
 
