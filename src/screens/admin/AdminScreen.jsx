@@ -1,7 +1,9 @@
 import { Ionicons, MaterialIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
+import { useRouter } from "expo-router";
 import { memo } from "react";
 import {
+    Alert,
     Platform,
     Pressable,
     ScrollView,
@@ -26,18 +28,24 @@ const defaultActions = [
     title: "Review submissions",
     subtitle: "Approve or reject new games",
     icon: "fact-check",
+    route: "/admin/products",
+    params: { filter: "Pending" },
   },
   {
     id: "a2",
     title: "Manage categories",
     subtitle: "Keep marketplace navigation tidy",
     icon: "category",
+    route: "/admin/products",
+    params: { filter: "All" },
   },
   {
     id: "a3",
     title: "Moderation queue",
     subtitle: "Follow up on flagged items",
     icon: "report",
+    route: "/admin/users",
+    params: { filter: "Flagged" },
   },
 ];
 
@@ -53,9 +61,9 @@ function MetricCard({ item }) {
   );
 }
 
-function ActionRow({ item }) {
+function ActionRow({ item, onPress }) {
   return (
-    <Pressable style={styles.actionRow}>
+    <Pressable style={styles.actionRow} onPress={onPress}>
       <View style={styles.actionIconWrap}>
         <MaterialIcons name={item.icon} size={18} color="#f6f8ff" />
       </View>
@@ -68,6 +76,22 @@ function ActionRow({ item }) {
   );
 }
 
+const FILTER_OPTIONS = ["All", "Live", "Pending", "Draft", "Archived"];
+
+function handleTunePress() {
+  Alert.alert(
+    "Filter products",
+    "Select a status to filter the product list.",
+    [
+      ...FILTER_OPTIONS.map((opt) => ({
+        text: opt,
+        onPress: () => {},
+      })),
+      { text: "Cancel", style: "cancel" },
+    ],
+  );
+}
+
 function AdminScreen({
   title = "Dashboard",
   subtitle = "Monitor the marketplace and keep everything moving.",
@@ -76,6 +100,7 @@ function AdminScreen({
   actions = defaultActions,
 }) {
   const theme = useTheme();
+  const router = useRouter();
 
   return (
     <SafeAreaView style={styles.safeArea} edges={["top"]}>
@@ -93,7 +118,7 @@ function AdminScreen({
             titleStyle={styles.androidAppbarTitle}
             subtitleStyle={styles.androidAppbarSubtitle}
           />
-          <Appbar.Action icon="tune" onPress={() => {}} />
+          <Appbar.Action icon="tune" onPress={handleTunePress} />
         </Appbar.Header>
       ) : null}
       <View style={styles.backgroundLayer} pointerEvents="none">
@@ -123,7 +148,7 @@ function AdminScreen({
                 <Button
                   mode="contained-tonal"
                   icon="insights"
-                  onPress={() => {}}
+                  onPress={() => router.push("/admin/reports")}
                 >
                   View reports
                 </Button>
@@ -147,7 +172,10 @@ function AdminScreen({
               <Text style={styles.heroSubtitle}>{subtitle}</Text>
 
               <View style={styles.heroActions}>
-                <Pressable style={styles.secondaryButton}>
+                <Pressable
+                  style={styles.secondaryButton}
+                  onPress={() => router.push("/admin/reports")}
+                >
                   <MaterialIcons name="insights" size={16} color="#dfe7ff" />
                   <Text style={styles.secondaryButtonText}>View reports</Text>
                 </Pressable>
@@ -192,7 +220,16 @@ function AdminScreen({
                 style={styles.androidActionCard}
               >
                 <Card.Content>
-                  <Pressable style={styles.actionRow}>
+                  <Pressable
+                    style={styles.actionRow}
+                    onPress={() =>
+                      item.route &&
+                      router.push({
+                        pathname: item.route,
+                        params: item.params,
+                      })
+                    }
+                  >
                     <View style={styles.actionIconWrap}>
                       <MaterialIcons
                         name={item.icon}
@@ -213,7 +250,14 @@ function AdminScreen({
                 </Card.Content>
               </Card>
             ) : (
-              <ActionRow key={item.id} item={item} />
+              <ActionRow
+                key={item.id}
+                item={item}
+                onPress={() =>
+                  item.route &&
+                  router.push({ pathname: item.route, params: item.params })
+                }
+              />
             ),
           )}
         </View>

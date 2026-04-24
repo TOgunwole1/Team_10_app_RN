@@ -3,8 +3,10 @@ import { BlurView } from "expo-blur";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { memo } from "react";
+import { memo, useState } from "react";
 import {
+    ActivityIndicator,
+    Alert,
     Platform,
     Pressable,
     ScrollView,
@@ -13,6 +15,7 @@ import {
     View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { api } from "../../utils/api";
 
 const isIos = Platform.OS === "ios";
 
@@ -25,11 +28,76 @@ function AdminProductDescriptionScreen() {
   const category = Array.isArray(params.category)
     ? params.category[0]
     : params.category;
-  const status = Array.isArray(params.status)
+  const initialStatus = Array.isArray(params.status)
     ? params.status[0]
     : params.status;
   const sales = Array.isArray(params.sales) ? params.sales[0] : params.sales;
   const image = Array.isArray(params.image) ? params.image[0] : params.image;
+
+  const [currentStatus, setCurrentStatus] = useState(initialStatus || "Live");
+  const [submitting, setSubmitting] = useState(false);
+
+  const gameId = Array.isArray(params.id) ? params.id[0] : params.id;
+
+  const handleReject = () => {
+    Alert.alert(
+      "Archive product",
+      `Archive "${title}"? It will be removed from the storefront.`,
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Archive",
+          style: "destructive",
+          onPress: async () => {
+            setSubmitting(true);
+            try {
+              await api.put(`/api/games/${gameId}`, { status: "archived" });
+              setCurrentStatus("Archived");
+              Alert.alert(
+                "Archived",
+                `"${title}" has been archived.`,
+                [{ text: "OK", onPress: () => router.back() }],
+              );
+            } catch (err) {
+              Alert.alert("Error", err.message || "Failed to archive product.");
+            } finally {
+              setSubmitting(false);
+            }
+          },
+        },
+      ],
+    );
+  };
+
+  const handleApprove = () => {
+    Alert.alert(
+      "Approve product",
+      `Set "${title}" to Live? It will be visible on the storefront.`,
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Approve",
+          style: "default",
+          onPress: async () => {
+            setSubmitting(true);
+            try {
+              await api.put(`/api/games/${gameId}`, { status: "published" });
+              setCurrentStatus("Live");
+              Alert.alert(
+                "Approved",
+                `"${title}" is now Live.`,
+                [{ text: "OK", onPress: () => router.back() }],
+              );
+            } catch (err) {
+              Alert.alert("Error", err.message || "Failed to approve product.");
+            } finally {
+              setSubmitting(false);
+            }
+          },
+        },
+      ],
+    );
+  };
 
   return (
     <SafeAreaView style={styles.safeArea} edges={["top"]}>
@@ -73,7 +141,7 @@ function AdminProductDescriptionScreen() {
           <View style={styles.heroBody}>
             <View style={styles.badgeRow}>
               <View style={styles.statusBadge}>
-                <Text style={styles.statusText}>{status || "Live"}</Text>
+                <Text style={styles.statusText}>{currentStatus}</Text>
               </View>
               <View />
             </View>
@@ -105,30 +173,78 @@ function AdminProductDescriptionScreen() {
 
         <View style={styles.actionRow}>
           {isIos ? (
-            <Pressable style={[styles.glassButton, styles.glassRejectButton]}>
+            <Pressable
+              style={[
+                styles.glassButton,
+                styles.glassRejectButton,
+                submitting && styles.buttonDisabled,
+              ]}
+              onPress={handleReject}
+              disabled={submitting}
+            >
               <BlurView intensity={48} tint="dark" style={styles.glassFill}>
-                <Ionicons name="close" size={16} color="#f6f8ff" />
-                <Text style={styles.glassActionText}>Reject</Text>
+                {submitting ? (
+                  <ActivityIndicator size="small" color="#f6f8ff" />
+                ) : (
+                  <>
+                    <Ionicons name="close" size={16} color="#f6f8ff" />
+                    <Text style={styles.glassActionText}>Reject</Text>
+                  </>
+                )}
               </BlurView>
             </Pressable>
           ) : (
-            <Pressable style={styles.rejectButton}>
-              <Ionicons name="close" size={16} color="#ffd2d8" />
-              <Text style={styles.rejectText}>Reject</Text>
+            <Pressable
+              style={[styles.rejectButton, submitting && styles.buttonDisabled]}
+              onPress={handleReject}
+              disabled={submitting}
+            >
+              {submitting ? (
+                <ActivityIndicator size="small" color="#ffd2d8" />
+              ) : (
+                <>
+                  <Ionicons name="close" size={16} color="#ffd2d8" />
+                  <Text style={styles.rejectText}>Reject</Text>
+                </>
+              )}
             </Pressable>
           )}
 
           {isIos ? (
-            <Pressable style={[styles.glassButton, styles.glassApproveButton]}>
+            <Pressable
+              style={[
+                styles.glassButton,
+                styles.glassApproveButton,
+                submitting && styles.buttonDisabled,
+              ]}
+              onPress={handleApprove}
+              disabled={submitting}
+            >
               <BlurView intensity={48} tint="dark" style={styles.glassFill}>
-                <Ionicons name="checkmark" size={16} color="#f6f8ff" />
-                <Text style={styles.glassActionText}>Approve</Text>
+                {submitting ? (
+                  <ActivityIndicator size="small" color="#f6f8ff" />
+                ) : (
+                  <>
+                    <Ionicons name="checkmark" size={16} color="#f6f8ff" />
+                    <Text style={styles.glassActionText}>Approve</Text>
+                  </>
+                )}
               </BlurView>
             </Pressable>
           ) : (
-            <Pressable style={styles.approveButton}>
-              <Ionicons name="checkmark" size={16} color="#d4ffe7" />
-              <Text style={styles.approveText}>Approve</Text>
+            <Pressable
+              style={[styles.approveButton, submitting && styles.buttonDisabled]}
+              onPress={handleApprove}
+              disabled={submitting}
+            >
+              {submitting ? (
+                <ActivityIndicator size="small" color="#d4ffe7" />
+              ) : (
+                <>
+                  <Ionicons name="checkmark" size={16} color="#d4ffe7" />
+                  <Text style={styles.approveText}>Approve</Text>
+                </>
+              )}
             </Pressable>
           )}
         </View>
@@ -258,4 +374,5 @@ const styles = StyleSheet.create({
     borderColor: "rgba(30,180,114,0.42)",
   },
   approveText: { color: "#d4ffe7", fontWeight: "800" },
+  buttonDisabled: { opacity: 0.5 },
 });

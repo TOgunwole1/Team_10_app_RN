@@ -2,8 +2,9 @@ import { MaterialIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
-import { memo, useMemo, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import {
+  ActivityIndicator,
   Platform,
   Pressable,
   ScrollView,
@@ -13,6 +14,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import BottomNav from "../../components/BottomNav";
+import { api } from "../../utils/api";
 
 const isIos = Platform.OS === "ios";
 
@@ -66,12 +68,7 @@ const kpis = [
   },
 ];
 
-const liveProductPerformance = [
-  { id: "p1", title: "Neon Dungeon", revenue: "$3,120", conversion: "6.8%" },
-  { id: "p2", title: "Sky Forge", revenue: "$2,780", conversion: "6.1%" },
-  { id: "p3", title: "Circuit Drifter", revenue: "$2,140", conversion: "5.7%" },
-  { id: "p4", title: "Echo Valley", revenue: "$1,690", conversion: "4.9%" },
-];
+// liveProductPerformance is now fetched from GET /api/games/
 
 const revenueTrend = [44, 52, 61, 58, 66, 72, 79];
 const categoryOrders = [
@@ -81,18 +78,7 @@ const categoryOrders = [
   { id: "c4", label: "Sim", value: 29 },
 ];
 
-const alerts = [
-  {
-    id: "a1",
-    title: "Refund spike detected",
-    subtitle: "Echo Valley exceeded 4% refunds in the last 24h.",
-  },
-  {
-    id: "a2",
-    title: "Low engagement",
-    subtitle: "Circuit Drifter had a 23% drop in add-to-cart this week.",
-  },
-];
+// alerts are now fetched from GET /api/admin/reports?status=open
 
 function PlatformIcon({ materialName, size, color }) {
   if (isIos && MATERIAL_TO_SF[materialName]) {
@@ -136,6 +122,53 @@ function KpiCard({ item }) {
 function AdminReportsScreen() {
   const router = useRouter();
   const [activeRange, setActiveRange] = useState("7D");
+
+  // --- live reports (alerts section) ---
+  const [openReports, setOpenReports] = useState([]);
+  const [reportsLoading, setReportsLoading] = useState(true);
+  const [reportsError, setReportsError] = useState(null);
+
+  // --- live games (product performance section) ---
+  const [gamesList, setGamesList] = useState([]);
+  const [gamesLoading, setGamesLoading] = useState(true);
+  const [gamesError, setGamesError] = useState(null);
+
+  const fetchOpenReports = useCallback(async () => {
+    setReportsLoading(true);
+    setReportsError(null);
+    try {
+      const data = await api.get("/api/admin/reports?status=open");
+      const reports = Array.isArray(data)
+        ? data
+        : Array.isArray(data?.reports)
+          ? data.reports
+          : [];
+      setOpenReports(reports);
+    } catch (err) {
+      setReportsError(err.message || "Failed to load reports.");
+    } finally {
+      setReportsLoading(false);
+    }
+  }, []);
+
+  const fetchGames = useCallback(async () => {
+    setGamesLoading(true);
+    setGamesError(null);
+    try {
+      const data = await api.get("/api/games/");
+      const games = Array.isArray(data) ? data : data?.games ?? [];
+      setGamesList(games);
+    } catch (err) {
+      setGamesError(err.message || "Failed to load games.");
+    } finally {
+      setGamesLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchOpenReports();
+    fetchGames();
+  }, [fetchOpenReports, fetchGames]);
 
   const maxCategoryValue = useMemo(
     () => Math.max(...categoryOrders.map((item) => item.value)),
@@ -261,45 +294,112 @@ function AdminReportsScreen() {
 
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>Live product performance</Text>
-          <Text style={styles.sectionNote}>Revenue + conversion</Text>
+          <Text style={styles.sectionNote}>
+            {gamesLoading ? "Loading…" : `${gamesList.length} games`}
+          </Text>
         </View>
 
         <View style={styles.tableCard}>
-          {liveProductPerformance.map((item) => (
-            <View key={item.id} style={styles.tableRow}>
-              <View style={styles.tableTitleWrap}>
-                <Text style={styles.tableTitle}>{item.title}</Text>
-                <Text style={styles.tableMeta}>Live listing</Text>
-              </View>
-              <View style={styles.tableMetricWrap}>
-                <Text style={styles.tableMetric}>{item.revenue}</Text>
-                <Text style={styles.tableMeta}>{item.conversion}</Text>
-              </View>
+          {gamesLoading ? (
+            <View style={styles.inlineLoader}>
+              <ActivityIndicator size="small" color="#5680ff" />
             </View>
-          ))}
+          ) : gamesError ? (
+            <View style={styles.inlineError}>
+              <Text style={styles.inlineErrorText}>{gamesError}</Text>
+              <Pressable style={styles.retryButton} onPress={fetchGames}>
+                <Text style={styles.retryButtonText}>Retry</Text>
+              </Pressable>
+            </View>
+          ) : gamesList.length === 0 ? (
+            <View style={styles.emptyState}>
+              <Text style={styles.emptyStateText}>No games found.</Text>
+            </View>
+          ) : (
+            gamesList.map((game) => {
+              const price =
+                game.price != null
+                  ? `$${Number(game.price).toFixed(2)}`
+                  : "—";
+              const statusLabel =
+                game.status
+                  ? game.status.charAt(0).toUpperCase() +
+                    game.status.slice(1).toLowerCase()
+                  : "Unknown";
+              return (
+                <View key={String(game.id)} style={styles.tableRow}>
+                  <View style={styles.tableTitleWrap}>
+                    <Text style={styles.tableTitle} numberOfLines={1}>
+                      {game.title || "Untitled"}
+                    </Text>
+                    <Text style={styles.tableMeta}>{statusLabel}</Text>
+                  </View>
+                  <View style={styles.tableMetricWrap}>
+                    <Text style={styles.tableMetric}>{price}</Text>
+                    <Text style={styles.tableMeta}>
+                      {game.genre || "Uncategorized"}
+                    </Text>
+                  </View>
+                </View>
+              );
+            })
+          )}
         </View>
 
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>Operational alerts</Text>
-          <Text style={styles.sectionNote}>Needs action</Text>
+          <Text style={styles.sectionNote}>
+            {reportsLoading
+              ? "Loading…"
+              : `${openReports.length} open`}
+          </Text>
         </View>
 
         <View style={styles.alertsWrap}>
-          {alerts.map((item) => (
-            <View key={item.id} style={styles.alertRow}>
-              <View style={styles.alertIconWrap}>
-                <PlatformIcon
-                  materialName="warning"
-                  size={14}
-                  color="#ffd7a8"
-                />
-              </View>
-              <View style={styles.alertTextWrap}>
-                <Text style={styles.alertTitle}>{item.title}</Text>
-                <Text style={styles.alertSubtitle}>{item.subtitle}</Text>
-              </View>
+          {reportsLoading ? (
+            <View style={styles.inlineLoader}>
+              <ActivityIndicator size="small" color="#5680ff" />
             </View>
-          ))}
+          ) : reportsError ? (
+            <View style={styles.inlineError}>
+              <Text style={styles.inlineErrorText}>{reportsError}</Text>
+              <Pressable style={styles.retryButton} onPress={fetchOpenReports}>
+                <Text style={styles.retryButtonText}>Retry</Text>
+              </Pressable>
+            </View>
+          ) : openReports.length === 0 ? (
+            <View style={styles.emptyState}>
+              <Text style={styles.emptyStateText}>No open reports.</Text>
+            </View>
+          ) : (
+            openReports.map((report) => {
+              const title = report.reason
+                ? report.reason.charAt(0).toUpperCase() +
+                  report.reason.slice(1).toLowerCase()
+                : "Report";
+              const targetLabel = report.targetType
+                ? `${report.targetType.charAt(0).toUpperCase()}${report.targetType.slice(1)} #${report.targetId}`
+                : `Report #${report.id}`;
+              const subtitle = report.notes
+                ? `${targetLabel} — ${report.notes}`
+                : targetLabel;
+              return (
+                <View key={String(report.id)} style={styles.alertRow}>
+                  <View style={styles.alertIconWrap}>
+                    <PlatformIcon
+                      materialName="warning"
+                      size={14}
+                      color="#ffd7a8"
+                    />
+                  </View>
+                  <View style={styles.alertTextWrap}>
+                    <Text style={styles.alertTitle}>{title}</Text>
+                    <Text style={styles.alertSubtitle}>{subtitle}</Text>
+                  </View>
+                </View>
+              );
+            })
+          )}
         </View>
       </ScrollView>
 
@@ -571,5 +671,40 @@ const styles = StyleSheet.create({
     color: "#ffd2dd",
     fontSize: 12,
     lineHeight: 17,
+  },
+  inlineLoader: {
+    paddingVertical: 20,
+    alignItems: "center",
+  },
+  inlineError: {
+    padding: 14,
+    alignItems: "center",
+    gap: 10,
+  },
+  inlineErrorText: {
+    color: "#ffbfca",
+    fontSize: 13,
+    textAlign: "center",
+  },
+  retryButton: {
+    paddingHorizontal: 16,
+    paddingVertical: 7,
+    borderRadius: 8,
+    backgroundColor: "rgba(29,97,231,0.28)",
+    borderWidth: 1,
+    borderColor: "rgba(29,97,231,0.55)",
+  },
+  retryButtonText: {
+    color: "#dfe7ff",
+    fontSize: 13,
+    fontWeight: "700",
+  },
+  emptyState: {
+    paddingVertical: 18,
+    alignItems: "center",
+  },
+  emptyStateText: {
+    color: "#7f8aa8",
+    fontSize: 13,
   },
 });

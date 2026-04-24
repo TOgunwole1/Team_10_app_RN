@@ -1,6 +1,6 @@
 import { Ionicons, MaterialIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useMemo } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -23,6 +23,7 @@ function UploadTile({ label, icon, helper }) {
 
 function NewListingStep2() {
   const router = useRouter();
+  const params = useLocalSearchParams();
   const stepNumber = useMemo(() => 2, []);
 
   return (
@@ -115,7 +116,18 @@ function NewListingStep2() {
         <View style={commonStyles.footerActions}>
           <Pressable
             style={[commonStyles.primaryButton, { width: "100%" }]}
-            onPress={() => router.push("/creator/new-listing/step3")}
+            onPress={() =>
+              router.push({
+                pathname: "/creator/new-listing/step3",
+                params: {
+                  title: params.title,
+                  tagline: params.tagline,
+                  genre: params.genre,
+                  platforms: params.platforms,
+                  description: params.description,
+                },
+              })
+            }
           >
             <Text style={commonStyles.primaryButtonText}>Next: Pricing</Text>
           </Pressable>

@@ -5,16 +5,18 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { memo, useState } from "react";
 import {
-    Alert,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    View,
+  ActivityIndicator,
+  Alert,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useCreatorProfile } from "../../context/CreatorProfileContext";
+import { api } from "../../utils/api";
 
 const toImageSource = (value) =>
   typeof value === "string" ? { uri: value } : value;
@@ -22,9 +24,15 @@ const toImageSource = (value) =>
 function CreatorEditProfileScreen() {
   const router = useRouter();
   const { profile, updateProfile } = useCreatorProfile();
+
   const [displayName, setDisplayName] = useState(profile.displayName);
-  const [tagline, setTagline] = useState(profile.tagline);
+  // bio is the backend field; tagline is the display alias — keep them in sync
+  const [bio, setBio] = useState(profile.bio || profile.tagline || "");
+  const [websiteUrl, setWebsiteUrl] = useState(profile.websiteUrl || "");
+  const [location, setLocation] = useState(profile.location || "");
   const [avatarUri, setAvatarUri] = useState(profile.avatarUri);
+
+  const [saving, setSaving] = useState(false);
 
   const handlePickAvatar = async () => {
     try {
@@ -56,14 +64,46 @@ function CreatorEditProfileScreen() {
     }
   };
 
-  const handleSave = () => {
-    updateProfile({
-      displayName: displayName.trim() || profile.displayName,
-      tagline: tagline.trim() || profile.tagline,
-      avatarUri,
-    });
+  const handleSave = async () => {
+    if (saving) return;
 
-    router.back();
+    const trimmedName = displayName.trim() || profile.displayName;
+    const trimmedBio = bio.trim();
+    const trimmedWebsite = websiteUrl.trim();
+    const trimmedLocation = location.trim();
+
+    try {
+      setSaving(true);
+
+      await api.put("/api/profiles/", {
+        displayName: trimmedName,
+        bio: trimmedBio,
+        websiteUrl: trimmedWebsite,
+        location: trimmedLocation,
+      });
+
+      // Sync the local context so the profile screen reflects changes immediately
+      // without needing another network round-trip.
+      updateProfile({
+        displayName: trimmedName,
+        bio: trimmedBio,
+        tagline: trimmedBio,      // tagline mirrors bio for display
+        websiteUrl: trimmedWebsite,
+        location: trimmedLocation,
+        avatarUri,                 // local optimistic update for avatar
+      });
+
+      Alert.alert("Saved", "Your profile has been updated.", [
+        { text: "OK", onPress: () => router.back() },
+      ]);
+    } catch (err) {
+      Alert.alert(
+        "Save failed",
+        err?.message || "Something went wrong. Please try again.",
+      );
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -83,7 +123,7 @@ function CreatorEditProfileScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.topRow}>
-          <Pressable onPress={() => router.back()}>
+          <Pressable onPress={() => router.back()} disabled={saving}>
             <Ionicons name="chevron-back" size={24} color="#f6f8ff" />
           </Pressable>
         </View>
@@ -106,7 +146,7 @@ function CreatorEditProfileScreen() {
             <Text style={styles.heroName}>
               {displayName || profile.displayName}
             </Text>
-            <Text style={styles.heroTagline}>{tagline || profile.tagline}</Text>
+            <Text style={styles.heroTagline}>{bio || profile.tagline}</Text>
           </View>
         </View>
 
@@ -118,19 +158,47 @@ function CreatorEditProfileScreen() {
             onChangeText={setDisplayName}
             placeholder="Your display name"
             placeholderTextColor="#718099"
+            editable={!saving}
           />
 
-          <Text style={styles.fieldLabel}>Description</Text>
+          <Text style={styles.fieldLabel}>Bio</Text>
           <TextInput
             style={[styles.textField, styles.multilineField]}
-            value={tagline}
-            onChangeText={setTagline}
+            value={bio}
+            onChangeText={setBio}
             placeholder="Tell people about yourself"
             placeholderTextColor="#718099"
             multiline
+            editable={!saving}
           />
 
-          <Pressable style={styles.avatarButton} onPress={handlePickAvatar}>
+          <Text style={styles.fieldLabel}>Website URL</Text>
+          <TextInput
+            style={styles.textField}
+            value={websiteUrl}
+            onChangeText={setWebsiteUrl}
+            placeholder="https://yoursite.com"
+            placeholderTextColor="#718099"
+            autoCapitalize="none"
+            keyboardType="url"
+            editable={!saving}
+          />
+
+          <Text style={styles.fieldLabel}>Location</Text>
+          <TextInput
+            style={styles.textField}
+            value={location}
+            onChangeText={setLocation}
+            placeholder="City, Country"
+            placeholderTextColor="#718099"
+            editable={!saving}
+          />
+
+          <Pressable
+            style={[styles.avatarButton, saving && styles.disabledButton]}
+            onPress={handlePickAvatar}
+            disabled={saving}
+          >
             <Ionicons name="camera-outline" size={18} color="#f6f8ff" />
             <Text style={styles.avatarButtonText}>Change profile picture</Text>
           </Pressable>
@@ -138,13 +206,22 @@ function CreatorEditProfileScreen() {
 
         <View style={styles.footerActions}>
           <Pressable
-            style={styles.secondaryButton}
+            style={[styles.secondaryButton, saving && styles.disabledButton]}
             onPress={() => router.back()}
+            disabled={saving}
           >
             <Text style={styles.secondaryButtonText}>Cancel</Text>
           </Pressable>
-          <Pressable style={styles.primaryButton} onPress={handleSave}>
-            <Text style={styles.primaryButtonText}>Save changes</Text>
+          <Pressable
+            style={[styles.primaryButton, saving && styles.primaryButtonSaving]}
+            onPress={handleSave}
+            disabled={saving}
+          >
+            {saving ? (
+              <ActivityIndicator size="small" color="#f6f8ff" />
+            ) : (
+              <Text style={styles.primaryButtonText}>Save changes</Text>
+            )}
           </Pressable>
         </View>
       </ScrollView>
@@ -254,6 +331,9 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: "700",
   },
+  disabledButton: {
+    opacity: 0.5,
+  },
   footerActions: {
     flexDirection: "row",
     gap: 10,
@@ -281,6 +361,10 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     borderRadius: 14,
     backgroundColor: "#1d61e7",
+    minHeight: 48,
+  },
+  primaryButtonSaving: {
+    opacity: 0.75,
   },
   primaryButtonText: {
     color: "#f6f8ff",

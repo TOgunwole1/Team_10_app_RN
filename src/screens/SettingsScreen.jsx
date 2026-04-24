@@ -15,6 +15,7 @@ import {
 import { Appbar, Button, Card } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
 import BottomNav from "../components/BottomNav";
+import { useAuth } from "../context/AuthContext";
 
 const PAYMENT_TOOLTIPS = {
   card: "Scan with camera or upload a card photo. We parse the image text and save detected card details.",
@@ -93,6 +94,21 @@ const settingGroups = [
 
 function SettingsScreen({ forcedRole, hideBackButton = false }) {
   const router = useRouter();
+  const { signOut } = useAuth();
+
+  const handleLogout = () => {
+    Alert.alert("Log out", "Are you sure you want to log out?", [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Log out",
+        style: "destructive",
+        onPress: async () => {
+          await signOut();
+          router.replace("/login");
+        },
+      },
+    ]);
+  };
   const params = useLocalSearchParams();
   const roleParam = Array.isArray(params.role) ? params.role[0] : params.role;
   const role = (forcedRole || roleParam || "customer").toLowerCase();
@@ -571,6 +587,8 @@ function SettingsScreen({ forcedRole, hideBackButton = false }) {
                           });
                         } else if (row.id === "r7") {
                           router.push("/order-history");
+                        } else if (row.id === "r6") {
+                          handleLogout();
                         }
                       }}
                     >

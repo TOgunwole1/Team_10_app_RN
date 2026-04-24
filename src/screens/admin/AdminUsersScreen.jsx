@@ -1,8 +1,11 @@
 import { MaterialIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { SymbolView } from "expo-symbols";
-import { memo, useMemo, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useState } from "react";
+import { api } from "../../utils/api";
 import {
+    ActionSheetIOS,
+    Alert,
     Platform,
     Pressable,
     ScrollView,
@@ -48,62 +51,34 @@ function PlatformIcon({ materialName, size, color }) {
   return <MaterialIcons name={materialName} size={size} color={color} />;
 }
 
-const initialUsers = [
-  {
-    id: "u1",
-    name: "Maya Henderson",
-    email: "maya.henderson@indiegames.dev",
-    role: "Creator",
-    status: "Active",
-    joined: "Jan 12, 2026",
-    listings: 6,
-  },
-  {
-    id: "u2",
-    name: "Noah Carter",
-    email: "noah.carter@mail.com",
-    role: "Customer",
-    status: "Active",
-    joined: "Feb 04, 2026",
-    listings: 0,
-  },
-  {
-    id: "u3",
-    name: "Ari Singh",
-    email: "ari.singh@pixelfoundry.io",
-    role: "Creator",
-    status: "Pending",
-    joined: "Mar 18, 2026",
-    listings: 2,
-  },
-  {
-    id: "u4",
-    name: "Jules Ramirez",
-    email: "jules.ramirez@mail.com",
-    role: "Customer",
-    status: "Flagged",
-    joined: "Dec 30, 2025",
-    listings: 0,
-  },
-  {
-    id: "u5",
-    name: "Selena Park",
-    email: "selena.park@admin.indiehub.com",
-    role: "Admin",
-    status: "Active",
-    joined: "Nov 21, 2025",
-    listings: 0,
-  },
-];
+function formatDate(dateStr) {
+  if (!dateStr) return "—";
+  const d = new Date(dateStr);
+  return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+}
+
+function mapUser(u) {
+  const role = u.role ? u.role.charAt(0).toUpperCase() + u.role.slice(1) : "User";
+  const status = u.bannedAt ? "Flagged" : "Active";
+  return {
+    id: u.id,
+    name: u.username || u.email,
+    email: u.email,
+    role,
+    status,
+    joined: formatDate(u.createdAt),
+  };
+}
 
 function getInitials(name) {
   const parts = String(name).trim().split(/\s+/).slice(0, 2);
   return parts.map((part) => part.charAt(0).toUpperCase()).join("");
 }
 
-function UserCard({ item, onDelete }) {
+function UserCard({ item, onDelete, onReject, onApprove, banningId }) {
   const isFlagged = item.status === "Flagged";
   const isPending = item.status === "Pending";
+  const isBanning = banningId === item.id;
 
   return (
     <View style={styles.userCard}>
@@ -155,10 +130,21 @@ function UserCard({ item, onDelete }) {
           >
             <PlatformIcon materialName="delete" size={15} color="#ffd2d8" />
           </Pressable>
-          <Pressable style={styles.iconOnlyAction}>
-            <PlatformIcon materialName="close" size={15} color="#ffd2d8" />
+          <Pressable
+            style={[styles.iconOnlyAction, isBanning && styles.iconActionDisabled]}
+            onPress={() => !isBanning && onReject(item.id, item.name)}
+            disabled={isBanning}
+          >
+            <PlatformIcon
+              materialName="close"
+              size={15}
+              color={isBanning ? "#6b7280" : "#ffd2d8"}
+            />
           </Pressable>
-          <Pressable style={styles.iconOnlyAction}>
+          <Pressable
+            style={styles.iconOnlyAction}
+            onPress={() => onApprove(item.id, item.name)}
+          >
             <PlatformIcon materialName="check" size={15} color="#d4ffe7" />
           </Pressable>
         </View>
@@ -180,12 +166,113 @@ function StatCard({ icon, label, value }) {
 }
 
 function AdminUsersScreen() {
-  const [users, setUsers] = useState(initialUsers);
+  const [users, setUsers] = useState([]);
   const [activeFilter, setActiveFilter] = useState("All");
   const [searchText, setSearchText] = useState("");
+  const [banningId, setBanningId] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  const fetchUsers = useCallback(async () => {
+    try {
+      const data = await api.get("/api/admin/users");
+      setUsers((data.users || []).map(mapUser));
+    } catch {
+      // keep current list on error
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchUsers();
+  }, [fetchUsers]);
 
   const handleDeleteUser = (userId) => {
     setUsers((current) => current.filter((item) => item.id !== userId));
+  };
+
+  const handleRejectUser = (userId, userName) => {
+    Alert.alert(
+      "Ban User",
+      `Ban ${userName}? Their account will be flagged and access suspended.`,
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Ban",
+          style: "destructive",
+          onPress: async () => {
+            setBanningId(userId);
+            try {
+              await api.post(`/api/admin/users/${userId}/ban`, {
+                notes: "Flagged by admin",
+              });
+              setUsers((current) =>
+                current.map((item) =>
+                  item.id === userId ? { ...item, status: "Flagged" } : item
+                )
+              );
+              Alert.alert("User Banned", `${userName} has been banned successfully.`);
+            } catch (err) {
+              const message =
+                err?.message || "Something went wrong. Please try again.";
+              Alert.alert("Ban Failed", message);
+            } finally {
+              setBanningId(null);
+            }
+          },
+        },
+      ]
+    );
+  };
+
+  const handleApproveUser = (userId, userName) => {
+    Alert.alert(
+      "Activate User",
+      `Activate ${userName}? Their status will be set to Active.`,
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Activate",
+          onPress: () => {
+            setUsers((current) =>
+              current.map((item) =>
+                item.id === userId ? { ...item, status: "Active" } : item
+              )
+            );
+            Alert.alert("User Activated", `${userName} has been activated.`);
+          },
+        },
+      ]
+    );
+  };
+
+  const handleFilterPress = () => {
+    if (isIos) {
+      ActionSheetIOS.showActionSheetWithOptions(
+        {
+          options: [...filters, "Cancel"],
+          cancelButtonIndex: filters.length,
+          title: "Filter Users",
+        },
+        (buttonIndex) => {
+          if (buttonIndex < filters.length) {
+            setActiveFilter(filters[buttonIndex]);
+          }
+        }
+      );
+    } else {
+      Alert.alert(
+        "Filter Users",
+        "Select a filter",
+        [
+          ...filters.map((filter) => ({
+            text: filter,
+            onPress: () => setActiveFilter(filter),
+          })),
+          { text: "Cancel", style: "cancel" },
+        ]
+      );
+    }
   };
 
   const stats = useMemo(() => {
@@ -268,7 +355,7 @@ function AdminUsersScreen() {
             value={searchText}
             onChangeText={setSearchText}
           />
-          <Pressable style={styles.searchAction}>
+          <Pressable style={styles.searchAction} onPress={handleFilterPress}>
             <PlatformIcon materialName="tune" size={18} color="#dfe7ff" />
           </Pressable>
         </View>
@@ -321,7 +408,14 @@ function AdminUsersScreen() {
 
         <View style={styles.userList}>
           {filteredUsers.map((item) => (
-            <UserCard key={item.id} item={item} onDelete={handleDeleteUser} />
+            <UserCard
+              key={item.id}
+              item={item}
+              onDelete={handleDeleteUser}
+              onReject={handleRejectUser}
+              onApprove={handleApproveUser}
+              banningId={banningId}
+            />
           ))}
         </View>
       </ScrollView>
@@ -543,5 +637,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     padding: 0,
+  },
+  iconActionDisabled: {
+    opacity: 0.4,
   },
 });

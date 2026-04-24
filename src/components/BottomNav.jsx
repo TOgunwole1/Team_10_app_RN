@@ -1,7 +1,7 @@
 import { FontAwesome5, Ionicons, MaterialIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
-import { useRouter } from "expo-router";
+import { usePathname, useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { memo, useContext } from "react";
 import {
@@ -183,11 +183,42 @@ function AndroidM3Nav({ navItems, activeTab, handlePress }) {
   );
 }
 
-function BottomNav({ activeTab = "store", role }) {
+// Map route pathnames to nav item keys so the correct tab highlights automatically.
+function tabFromPath(pathname, role) {
+  const p = (pathname || "").toLowerCase();
+  if (p.includes("/fyp")) return "fyp";
+  if (p.includes("/help")) return "help";
+
+  if (role === "admin") {
+    if (p.includes("/admin/products")) return "products";
+    if (p.includes("/admin/users")) return "users";
+    if (p.includes("/admin/settings")) return "settings";
+    if (p.includes("/admin")) return "dashboard";
+  }
+
+  if (role === "creator") {
+    if (p.includes("/creator/library")) return "library";
+    if (p.includes("/creator/profile")) return "avatar";
+    if (p.includes("/creator") || p.includes("/analytics")) return "rocket";
+  }
+
+  if (p.includes("/library")) return "library";
+  if (p.includes("/home")) return "store";
+  if (p.includes("/cart") || p.includes("/checkout")) return "bag";
+  return null;
+}
+
+function BottomNav({ activeTab: activeTabProp, role }) {
   const navItems = getNavItemsForRole(role);
   const normalizedRole = (role || "").toLowerCase();
   const router = useRouter();
+  const pathname = usePathname();
   const { openCart } = useContext(CartContext);
+
+  // Use the prop if it matches a real nav key; otherwise derive from the current route.
+  const detectedTab = tabFromPath(pathname, normalizedRole);
+  const activeTab =
+    navItems.some((i) => i.key === activeTabProp) ? activeTabProp : (detectedTab ?? "store");
 
   // iOS tabs should switch root sections, not replace history stacks.
   const useNavigate = isIos;

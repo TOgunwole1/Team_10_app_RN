@@ -11,8 +11,10 @@ import {
   useState,
 } from "react";
 import {
+  ActionSheetIOS,
   FlatList,
   Linking,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -98,7 +100,7 @@ const GameofTheWeekBanner = memo(function HeroBanner({
   );
 });
 
-const SearchBar = memo(function SearchBar() {
+const SearchBar = memo(function SearchBar({ onFilterPress }) {
   return (
     <View style={styles.searchBar}>
       <Ionicons name="search" size={18} color="#94a3c4" />
@@ -107,9 +109,9 @@ const SearchBar = memo(function SearchBar() {
         placeholderTextColor="#7e8ca8"
         style={styles.searchInput}
       />
-      <View style={styles.filterButton}>
+      <Pressable style={styles.filterButton} onPress={onFilterPress} hitSlop={8}>
         <Ionicons name="filter" size={16} color="#dce6ff" />
-      </View>
+      </Pressable>
     </View>
   );
 });
@@ -171,11 +173,12 @@ const ListHeader = memo(function ListHeader({
   onPressGame,
   onWatchTrailer,
   onPressProfile,
+  onFilterPress,
 }) {
   return (
     <>
       <Header onProfilePress={onPressProfile} />
-      <SearchBar />
+      <SearchBar onFilterPress={onFilterPress} />
       <GameofTheWeekBanner
         onPress={onPressGame}
         onWatchTrailer={onWatchTrailer}
@@ -252,6 +255,28 @@ export default function HomeScreen() {
     });
   }, [role, router]);
 
+  const handleFilterPress = useCallback(() => {
+    // categories already includes "All" as the first entry
+    const options = [...categories, "Cancel"];
+    const cancelIndex = options.length - 1;
+    if (Platform.OS === "ios") {
+      ActionSheetIOS.showActionSheetWithOptions(
+        { options, cancelButtonIndex: cancelIndex, title: "Filter by Category" },
+        (index) => {
+          if (index !== cancelIndex) {
+            setSelectedCategory(options[index]);
+          }
+        },
+      );
+    } else {
+      // On Android cycle to the next category as a lightweight fallback
+      setSelectedCategory((prev) => {
+        const currentIndex = categories.indexOf(prev);
+        return categories[(currentIndex + 1) % categories.length];
+      });
+    }
+  }, []);
+
   const handleWatchTrailer = useCallback(async (game) => {
     if (!game) return;
     const trailerUrl = game.trailerUrl;
@@ -306,6 +331,7 @@ export default function HomeScreen() {
               onPressGame={handleGamePress}
               onWatchTrailer={handleWatchTrailer}
               onPressProfile={handleProfilePress}
+              onFilterPress={handleFilterPress}
             />
           }
           ListEmptyComponent={

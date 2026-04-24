@@ -1,11 +1,20 @@
 import { Ionicons, MaterialIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
-import { useRouter } from "expo-router";
-import { useMemo } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { useMemo, useState } from "react";
+import {
+  ActivityIndicator,
+  Alert,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import StepHeader from "../../../src/components/newListing/StepHeader";
 import { commonStyles } from "../../../src/screens/creator/newListingStyles";
+import { api } from "../../../src/utils/api";
 
 function SummaryRow({ label, value, icon }) {
   return (
@@ -14,14 +23,65 @@ function SummaryRow({ label, value, icon }) {
         <MaterialIcons name={icon} size={16} color="#dfe7ff" />
         <Text style={styles.summaryLabel}>{label}</Text>
       </View>
-      <Text style={styles.summaryValue}>{value}</Text>
+      <Text style={styles.summaryValue} numberOfLines={2} style={styles.summaryValue}>
+        {value || "—"}
+      </Text>
     </View>
   );
 }
 
 function NewListingStep4() {
   const router = useRouter();
+  const params = useLocalSearchParams();
   const stepNumber = useMemo(() => 4, []);
+  const [publishing, setPublishing] = useState(false);
+
+  const {
+    title = "",
+    tagline = "",
+    genre = "",
+    platforms = "",
+    description = "",
+    price = "0",
+    pricingLabel = "$19.99 — Standard",
+  } = params;
+
+  // price arrives as a string via route params — coerce back to number.
+  const numericPrice = parseFloat(price) || 0;
+
+  async function handlePublish() {
+    if (!title.trim()) {
+      Alert.alert(
+        "Missing info",
+        "Title is required. Please go back to step 1 and fill it in."
+      );
+      return;
+    }
+
+    setPublishing(true);
+    try {
+      await api.post("/api/games/", {
+        title: title.trim(),
+        description: description.trim(),
+        genre: genre.trim(),
+        price: numericPrice,
+      });
+
+      Alert.alert("Listing published!", `"${title}" has been created as a draft.`, [
+        {
+          text: "Go to dashboard",
+          onPress: () => router.push("/creator"),
+        },
+      ]);
+    } catch (err) {
+      Alert.alert(
+        "Publish failed",
+        err?.message || "Something went wrong. Please try again."
+      );
+    } finally {
+      setPublishing(false);
+    }
+  }
 
   return (
     <SafeAreaView style={commonStyles.safeArea} edges={["top", "bottom"]}>
@@ -67,26 +127,11 @@ function NewListingStep4() {
               </View>
             </View>
 
-            <SummaryRow
-              label="Title"
-              value="Neon Valley Nights"
-              icon="description"
-            />
-            <SummaryRow
-              label="Tagline"
-              value="Co-op sci-fi roguelite"
-              icon="short-text"
-            />
-            <SummaryRow
-              label="Pricing"
-              value="$19.99 (launch -10%)"
-              icon="payments"
-            />
-            <SummaryRow
-              label="Platforms"
-              value="PC, Steam Deck"
-              icon="devices"
-            />
+            <SummaryRow label="Title" value={title} icon="description" />
+            <SummaryRow label="Tagline" value={tagline} icon="short-text" />
+            <SummaryRow label="Genre" value={genre} icon="category" />
+            <SummaryRow label="Platforms" value={platforms} icon="devices" />
+            <SummaryRow label="Pricing" value={pricingLabel} icon="payments" />
             <SummaryRow
               label="Status"
               value="Draft — not yet published"
@@ -96,7 +141,8 @@ function NewListingStep4() {
             <View style={styles.callout}>
               <Ionicons name="bulb-outline" size={16} color="#8ad4a3" />
               <Text style={styles.calloutText}>
-                Tip: You can publish now or schedule a launch window.
+                Tip: Your listing will be saved as a draft. You can edit it
+                from the creator dashboard at any time.
               </Text>
             </View>
           </View>
@@ -104,10 +150,18 @@ function NewListingStep4() {
 
         <View style={commonStyles.footerActions}>
           <Pressable
-            style={[commonStyles.primaryButton, { width: "100%" }]}
-            onPress={() => router.push("/creator")}
+            style={[
+              commonStyles.primaryButton,
+              { width: "100%", opacity: publishing ? 0.7 : 1 },
+            ]}
+            onPress={handlePublish}
+            disabled={publishing}
           >
-            <Text style={commonStyles.primaryButtonText}>Publish listing</Text>
+            {publishing ? (
+              <ActivityIndicator size="small" color="#ffffff" />
+            ) : (
+              <Text style={commonStyles.primaryButtonText}>Publish listing</Text>
+            )}
           </Pressable>
         </View>
       </View>
@@ -123,6 +177,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderBottomWidth: 1,
     borderBottomColor: "rgba(223,231,255,0.08)",
+    gap: 12,
   },
   summaryLabelRow: {
     flexDirection: "row",
@@ -138,6 +193,8 @@ const styles = StyleSheet.create({
     color: "#f6f8ff",
     fontSize: 14,
     fontWeight: "800",
+    flexShrink: 1,
+    textAlign: "right",
   },
   callout: {
     marginTop: 12,

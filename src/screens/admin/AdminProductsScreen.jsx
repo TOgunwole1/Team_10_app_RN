@@ -3,8 +3,10 @@ import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
-import { memo, useMemo, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import {
+  ActivityIndicator,
+  Alert,
   Modal,
   Platform,
   Pressable,
@@ -16,6 +18,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import BottomNav from "../../components/BottomNav";
+import { api } from "../../utils/api";
 
 const filters = ["All", "Live", "Draft", "Pending", "Archived"];
 
@@ -48,43 +51,32 @@ function PlatformIcon({ materialName, size, color }) {
   return <MaterialIcons name={materialName} size={size} color={color} />;
 }
 
-const products = [
-  {
-    id: "p1",
-    title: "Overcooked 3",
-    status: "Live",
-    category: "Metroidvania",
-    sales: "1.4k sold",
-    image:
-      "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1243830/header.jpg",
-  },
-  {
-    id: "p2",
-    title: "Brawlhalla",
-    status: "Draft",
-    category: "Fighting",
-    sales: "Draft saved",
-    image:
-      "https://cms.brawlhalla.com/c/uploads/2023/05/AllUnlocked_1920x1080.jpg",
-  },
-  {
-    id: "p3",
-    title: "Feed the Void",
-    status: "Pending",
-    category: "Roguelike",
-    image:
-      "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/4476320/a2f1827bae05bbce4ff83aaee3df43e77f5418f0/header.jpg?t=1774559402",
-  },
-  {
-    id: "p4",
-    title: "Spelunky 2",
-    status: "Live",
-    category: "Platformer",
-    sales: "2.1k sold",
-    image:
-      "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/418530/header.jpg",
-  },
-];
+// Maps backend status values to the UI labels used in filters and cards.
+function mapStatus(backendStatus) {
+  switch (backendStatus) {
+    case "published":
+      return "Live";
+    case "draft":
+      return "Draft";
+    case "archived":
+      return "Archived";
+    default:
+      return "Pending";
+  }
+}
+
+// Normalises a raw game object from the API into the shape the UI expects.
+function normaliseGame(game) {
+  return {
+    id: String(game.id),
+    title: game.title || "Untitled",
+    status: mapStatus(game.status),
+    category: game.genre || "Uncategorized",
+    sales: game.price != null ? `$${Number(game.price).toFixed(2)}` : "",
+    price: game.price != null ? `$${Number(game.price).toFixed(2)}` : "$0.00",
+    image: game.coverImageUrl || null,
+  };
+}
 
 const spotlight = {
   title: "Featured game spotlight",
@@ -111,7 +103,7 @@ function parseSalesCount(salesText) {
   return match[2] ? Math.round(base * 1000) : Math.round(base);
 }
 
-function ProductCard({ item, onPress }) {
+function ProductCard({ item, onPress, onReject, onApprove }) {
   return (
     <Pressable style={styles.productCard} onPress={() => onPress(item)}>
       <Image
@@ -137,10 +129,22 @@ function ProductCard({ item, onPress }) {
 
         <View style={styles.productFooter}>
           <View style={styles.productActions}>
-            <Pressable style={[styles.actionButton, styles.rejectButton]}>
+            <Pressable
+              style={[styles.actionButton, styles.rejectButton]}
+              onPress={(e) => {
+                e.stopPropagation?.();
+                onReject(item);
+              }}
+            >
               <PlatformIcon materialName="close" size={14} color="#ffd2d8" />
             </Pressable>
-            <Pressable style={[styles.actionButton, styles.approveButton]}>
+            <Pressable
+              style={[styles.actionButton, styles.approveButton]}
+              onPress={(e) => {
+                e.stopPropagation?.();
+                onApprove(item);
+              }}
+            >
               <PlatformIcon materialName="check" size={14} color="#d4ffe7" />
             </Pressable>
           </View>
@@ -150,7 +154,7 @@ function ProductCard({ item, onPress }) {
   );
 }
 
-function SpotlightCard({ item }) {
+function SpotlightCard({ item, onViewListing }) {
   return (
     <View style={styles.spotlightCard}>
       <Image
@@ -172,7 +176,7 @@ function SpotlightCard({ item }) {
         <Text style={styles.spotlightDescription}>{item.description}</Text>
 
         <View style={styles.spotlightActions}>
-          <Pressable style={styles.secondaryButton}>
+          <Pressable style={styles.secondaryButton} onPress={onViewListing}>
             <PlatformIcon materialName="visibility" size={16} color="#dfe7ff" />
             <Text style={styles.secondaryButtonText}>View listing</Text>
           </Pressable>
@@ -286,13 +290,34 @@ function PerformanceModal({ visible, onClose, liveProducts }) {
 
 function AdminProductsScreen() {
   const router = useRouter();
+  const [productList, setProductList] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [activeFilter, setActiveFilter] = useState("All");
   const [searchText, setSearchText] = useState("");
   const [showPerformance, setShowPerformance] = useState(false);
 
-  const liveProducts = useMemo(() => {
-    return products.filter((item) => item.status === "Live");
+  const fetchGames = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const data = await api.get("/api/games/");
+      const games = Array.isArray(data) ? data : data?.games ?? [];
+      setProductList(games.map(normaliseGame));
+    } catch (err) {
+      setError(err.message || "Failed to load products.");
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    fetchGames();
+  }, [fetchGames]);
+
+  const liveProducts = useMemo(() => {
+    return productList.filter((item) => item.status === "Live");
+  }, [productList]);
 
   const handleOpenProduct = (item) => {
     router.push({
@@ -309,8 +334,68 @@ function AdminProductsScreen() {
     });
   };
 
+  const handleReject = (item) => {
+    Alert.alert(
+      "Archive product",
+      `Archive "${item.title}"? It will be removed from the storefront.`,
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Archive",
+          style: "destructive",
+          onPress: async () => {
+            try {
+              await api.put(`/api/games/${item.id}`, { status: "archived" });
+              await fetchGames();
+              Alert.alert("Archived", `"${item.title}" has been archived.`);
+            } catch (err) {
+              Alert.alert("Error", err.message || "Failed to archive product.");
+            }
+          },
+        },
+      ],
+    );
+  };
+
+  const handleApprove = (item) => {
+    Alert.alert(
+      "Approve product",
+      `Set "${item.title}" to Live? It will be visible on the storefront.`,
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Approve",
+          style: "default",
+          onPress: async () => {
+            try {
+              await api.put(`/api/games/${item.id}`, { status: "published" });
+              await fetchGames();
+              Alert.alert("Approved", `"${item.title}" is now Live.`);
+            } catch (err) {
+              Alert.alert("Error", err.message || "Failed to approve product.");
+            }
+          },
+        },
+      ],
+    );
+  };
+
+  const handleViewSpotlightListing = () => {
+    router.push({
+      pathname: "/admin/product-description",
+      params: {
+        title: spotlight.title,
+        price: spotlight.price,
+        category: "Featured",
+        status: "Live",
+        sales: spotlight.label,
+        image: spotlight.image,
+      },
+    });
+  };
+
   const filteredProducts = useMemo(() => {
-    return products.filter((item) => {
+    return productList.filter((item) => {
       const matchesFilter =
         activeFilter === "All" || item.status === activeFilter;
       const matchesSearch =
@@ -320,7 +405,7 @@ function AdminProductsScreen() {
 
       return matchesFilter && matchesSearch;
     });
-  }, [activeFilter, searchText]);
+  }, [productList, activeFilter, searchText]);
 
   return (
     <SafeAreaView style={styles.safeArea} edges={["top"]}>
@@ -378,24 +463,42 @@ function AdminProductsScreen() {
           })}
         </ScrollView>
 
-        <SpotlightCard item={spotlight} />
+        <SpotlightCard item={spotlight} onViewListing={handleViewSpotlightListing} />
 
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>Activity</Text>
           <Text style={styles.sectionNote}>
-            {filteredProducts.length} items
+            {loading ? "Loading…" : `${filteredProducts.length} items`}
           </Text>
         </View>
 
-        <View style={styles.productGrid}>
-          {filteredProducts.map((item) => (
-            <ProductCard
-              key={item.id}
-              item={item}
-              onPress={handleOpenProduct}
-            />
-          ))}
-        </View>
+        {loading ? (
+          <View style={styles.loadingContainer}>
+            <ActivityIndicator size="large" color="#5680ff" />
+          </View>
+        ) : error ? (
+          <View style={styles.errorContainer}>
+            <Text style={styles.errorText}>{error}</Text>
+            <Pressable style={styles.retryButton} onPress={fetchGames}>
+              <Text style={styles.retryButtonText}>Retry</Text>
+            </Pressable>
+          </View>
+        ) : (
+          <View style={styles.productGrid}>
+            {filteredProducts.map((item) => (
+              <ProductCard
+                key={item.id}
+                item={item}
+                onPress={handleOpenProduct}
+                onReject={handleReject}
+                onApprove={handleApprove}
+              />
+            ))}
+            {filteredProducts.length === 0 && (
+              <Text style={styles.emptyText}>No products match this filter.</Text>
+            )}
+          </View>
+        )}
 
         <Pressable
           style={styles.performanceButton}
@@ -753,5 +856,39 @@ const styles = StyleSheet.create({
     color: "#b9c6e7",
     fontSize: 12,
     fontWeight: "600",
+  },
+  loadingContainer: {
+    paddingVertical: 48,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  errorContainer: {
+    paddingVertical: 32,
+    alignItems: "center",
+    gap: 14,
+  },
+  errorText: {
+    color: "#ffb3b3",
+    fontSize: 13,
+    textAlign: "center",
+  },
+  retryButton: {
+    paddingHorizontal: 24,
+    paddingVertical: 10,
+    borderRadius: 12,
+    backgroundColor: "rgba(86, 128, 255, 0.22)",
+    borderWidth: 1,
+    borderColor: "rgba(86, 128, 255, 0.42)",
+  },
+  retryButtonText: {
+    color: "#dfe7ff",
+    fontWeight: "700",
+    fontSize: 13,
+  },
+  emptyText: {
+    color: "#7f8aa8",
+    fontSize: 13,
+    textAlign: "center",
+    paddingVertical: 24,
   },
 });

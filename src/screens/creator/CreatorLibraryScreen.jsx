@@ -1,7 +1,10 @@
 import { MaterialIcons } from "@expo/vector-icons";
 import { Image } from "expo-image";
-import { memo, useMemo, useState } from "react";
+import { useRouter } from "expo-router";
+import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import {
+    ActivityIndicator,
+    Alert,
     FlatList,
     Pressable,
     SafeAreaView,
@@ -11,94 +14,76 @@ import {
     View,
 } from "react-native";
 import BottomNav from "../../components/BottomNav";
-import { allGames, featuredGames } from "../../data/mockData";
+import { useAuth } from "../../context/AuthContext";
+import { api } from "../../utils/api";
 
-const gameCatalog = [...featuredGames, ...allGames];
-const gameByTitle = Object.fromEntries(
-  gameCatalog.map((game) => [game.title, game]),
-);
+// ---------------------------------------------------------------------------
+// Backend → UI field mapping
+// ---------------------------------------------------------------------------
+function capitalizeStatus(rawStatus) {
+  if (!rawStatus) return "Draft";
+  const map = {
+    published: "Live",
+    draft: "Draft",
+    archived: "Archived",
+  };
+  return map[rawStatus.toLowerCase()] ?? rawStatus.charAt(0).toUpperCase() + rawStatus.slice(1);
+}
 
-const mockCreatorLibrary = {
-  listingsCount: 6,
-  listings: [
-    {
-      id: "lst_1",
-      title: "Hollow Knight",
-      status: "Live",
-      revenue: "$4.2k",
-      views: "38k",
-      owner: "You",
-      image: gameByTitle["Hollow Knight"]?.image,
-      category: "Metroidvania",
-      lastUpdated: "Mar 18, 2026",
-    },
-    {
-      id: "lst_2",
-      title: "Stardew Valley",
-      status: "Draft",
-      revenue: "$0",
-      views: "—",
-      owner: "You",
-      image: gameByTitle["Stardew Valley"]?.image,
-      category: "Farming Sim",
-      lastUpdated: "Mar 22, 2026",
-    },
-    {
-      id: "lst_3",
-      title: "Celeste",
-      status: "Playtest",
-      revenue: "$640",
-      views: "9.2k",
-      owner: "You",
-      image: gameByTitle["Celeste"]?.image,
-      category: "Platformer",
-      lastUpdated: "Mar 20, 2026",
-    },
-    {
-      id: "lst_4",
-      title: "Cuphead",
-      status: "Live",
-      revenue: "$2.1k",
-      views: "12.5k",
-      owner: "You",
-      image: gameByTitle["Cuphead"]?.image,
-      category: "Action",
-      lastUpdated: "Mar 25, 2026",
-    },
-    {
-      id: "lst_5",
-      title: "Katana ZERO",
-      status: "Draft",
-      revenue: "$0",
-      views: "—",
-      owner: "You",
-      image: gameByTitle["Katana ZERO"]?.image,
-      category: "Roguelite",
-      lastUpdated: "Mar 21, 2026",
-    },
-    {
-      id: "lst_6",
-      title: "Undertale",
-      status: "Playtest",
-      revenue: "$580",
-      views: "6.1k",
-      owner: "You",
-      image: gameByTitle["Undertale"]?.image,
-      category: "RPG",
-      lastUpdated: "Mar 19, 2026",
-    },
-  ],
-};
+function mapGameToListing(game) {
+  return {
+    id: String(game.id),
+    title: game.title ?? "Untitled",
+    status: capitalizeStatus(game.status),
+    // views and revenue are not in the backend model — use placeholder values
+    views: "—",
+    revenue: game.price != null ? `$${Number(game.price).toFixed(0)}` : "$0",
+    owner: "You",
+    // coverImageUrl can be a remote URI string or null
+    image: game.coverImageUrl ? { uri: game.coverImageUrl } : null,
+    category: game.genre ?? "Game",
+    lastUpdated: game.updatedAt
+      ? new Date(game.updatedAt).toLocaleDateString("en-US", {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+        })
+      : "—",
+  };
+}
 
-function ListingCard({ item }) {
+// ---------------------------------------------------------------------------
+// ListingCard
+// ---------------------------------------------------------------------------
+function ListingCard({ item, onDelete, onPress }) {
   const statusLabel = useMemo(() => {
     if (item.status === "Live") return styles.statusLive;
     if (item.status === "Playtest") return styles.statusPlaytest;
     return styles.statusDraft;
   }, [item.status]);
 
+  const handleLongPress = useCallback(() => {
+    Alert.alert(
+      "Delete game",
+      `Remove "${item.title}" from your library?`,
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Delete",
+          style: "destructive",
+          onPress: () => onDelete(item.id),
+        },
+      ],
+    );
+  }, [item.id, item.title, onDelete]);
+
   return (
-    <View style={styles.listingCard}>
+    <Pressable
+      style={styles.listingCard}
+      onPress={() => onPress?.(item.id)}
+      onLongPress={handleLongPress}
+      accessibilityLabel={`${item.title}, ${item.status}. Long press to delete.`}
+    >
       <Image
         source={item.image}
         style={styles.listingImage}
@@ -124,17 +109,76 @@ function ListingCard({ item }) {
         </Text>
         <Text style={styles.listingOwner}>{item.owner}</Text>
       </View>
-    </View>
+    </Pressable>
   );
 }
 
-function CreatorLibraryScreenContent({ libraryData = mockCreatorLibrary }) {
-  const [library] = useState(libraryData);
+// ---------------------------------------------------------------------------
+// Main content
+// ---------------------------------------------------------------------------
+function CreatorLibraryScreenContent() {
+  const { user } = useAuth();
+  const router = useRouter();
+
+  const [listings, setListings] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [activeTab, setActiveTab] = useState("all");
   const [searchText, setSearchText] = useState("");
 
+  // Fetch creator's games from the real API
+  const fetchGames = useCallback(async () => {
+    if (!user?.id) return;
+    try {
+      setLoading(true);
+      setError(null);
+      const data = await api.get(`/api/games/?creatorId=${user.id}`);
+      const mapped = (data?.games ?? []).map(mapGameToListing);
+      setListings(mapped);
+    } catch (err) {
+      setError(err?.message ?? "Failed to load your games.");
+    } finally {
+      setLoading(false);
+    }
+  }, [user?.id]);
+
+  useEffect(() => {
+    fetchGames();
+  }, [fetchGames]);
+
+  // Delete a game and remove it from local state on success
+  const handleDelete = useCallback(async (gameId) => {
+    try {
+      await api.delete(`/api/games/${gameId}`);
+      setListings((prev) => prev.filter((g) => g.id !== gameId));
+    } catch (err) {
+      Alert.alert("Delete failed", err?.message ?? "Could not delete the game. Please try again.");
+    }
+  }, []);
+
+  const handleViewGame = useCallback((gameId) => {
+    router.push({
+      pathname: "/game-description",
+      params: { gameId, role: "creator" },
+    });
+  }, [router]);
+
+  const handleFilterPress = useCallback(() => {
+    Alert.alert(
+      "Filter games",
+      "Show listings by status",
+      [
+        { text: "All Games", onPress: () => setActiveTab("all") },
+        { text: "Live", onPress: () => setActiveTab("live") },
+        { text: "Drafts", onPress: () => setActiveTab("drafts") },
+        { text: "Playtests", onPress: () => setActiveTab("playtest") },
+        { text: "Cancel", style: "cancel" },
+      ],
+    );
+  }, []);
+
   const filteredListings = useMemo(() => {
-    let items = library.listings;
+    let items = listings;
 
     if (activeTab !== "all") {
       items = items.filter((listing) => {
@@ -155,7 +199,30 @@ function CreatorLibraryScreenContent({ libraryData = mockCreatorLibrary }) {
     }
 
     return items;
-  }, [activeTab, library.listings, searchText]);
+  }, [activeTab, listings, searchText]);
+
+  // ---- Loading state ----
+  if (loading) {
+    return (
+      <View style={styles.centeredFeedback}>
+        <ActivityIndicator size="large" color="#1d61e7" />
+        <Text style={styles.feedbackText}>Loading your games…</Text>
+      </View>
+    );
+  }
+
+  // ---- Error state ----
+  if (error) {
+    return (
+      <View style={styles.centeredFeedback}>
+        <MaterialIcons name="error-outline" size={48} color="#ef4444" />
+        <Text style={styles.feedbackText}>{error}</Text>
+        <Pressable style={styles.retryButton} onPress={fetchGames}>
+          <Text style={styles.retryButtonText}>Retry</Text>
+        </Pressable>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.contentContainer}>
@@ -163,10 +230,14 @@ function CreatorLibraryScreenContent({ libraryData = mockCreatorLibrary }) {
         <View>
           <Text style={styles.headerTitle}>My Games</Text>
           <Text style={styles.headerSubtitle}>
-            {library.listingsCount} games you have created
+            {listings.length} {listings.length === 1 ? "game" : "games"} you have created
           </Text>
         </View>
-        <Pressable style={styles.filterButton}>
+        <Pressable
+          style={styles.filterButton}
+          onPress={handleFilterPress}
+          accessibilityLabel="Filter games by status"
+        >
           <MaterialIcons name="tune" size={24} color="#f6f7fb" />
         </Pressable>
       </View>
@@ -211,20 +282,32 @@ function CreatorLibraryScreenContent({ libraryData = mockCreatorLibrary }) {
         ))}
       </View>
 
-      <FlatList
-        data={filteredListings}
-        renderItem={({ item }) => <ListingCard item={item} />}
-        keyExtractor={(item) => item.id}
-        numColumns={2}
-        columnWrapperStyle={styles.listingGrid}
-        contentContainerStyle={styles.gridContent}
-        scrollEnabled={true}
-        showsVerticalScrollIndicator={false}
-      />
+      {filteredListings.length === 0 ? (
+        <View style={styles.centeredFeedback}>
+          <MaterialIcons name="library-add" size={48} color="#718099" />
+          <Text style={styles.feedbackText}>No games found</Text>
+        </View>
+      ) : (
+        <FlatList
+          data={filteredListings}
+          renderItem={({ item }) => (
+            <ListingCard item={item} onDelete={handleDelete} onPress={handleViewGame} />
+          )}
+          keyExtractor={(item) => item.id}
+          numColumns={2}
+          columnWrapperStyle={styles.listingGrid}
+          contentContainerStyle={styles.gridContent}
+          scrollEnabled={true}
+          showsVerticalScrollIndicator={false}
+        />
+      )}
     </View>
   );
 }
 
+// ---------------------------------------------------------------------------
+// Screen root
+// ---------------------------------------------------------------------------
 function CreatorLibraryScreen() {
   return (
     <SafeAreaView style={styles.container}>
@@ -238,6 +321,9 @@ function CreatorLibraryScreen() {
 const MemoizedCreatorLibraryScreen = memo(CreatorLibraryScreen);
 export default MemoizedCreatorLibraryScreen;
 
+// ---------------------------------------------------------------------------
+// Styles
+// ---------------------------------------------------------------------------
 const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -254,6 +340,30 @@ const styles = StyleSheet.create({
   contentContainer: {
     flex: 1,
     paddingBottom: 80,
+  },
+  centeredFeedback: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    gap: 16,
+    paddingHorizontal: 24,
+  },
+  feedbackText: {
+    color: "#9eb1d6",
+    fontSize: 15,
+    textAlign: "center",
+  },
+  retryButton: {
+    marginTop: 8,
+    paddingVertical: 10,
+    paddingHorizontal: 28,
+    backgroundColor: "#1d61e7",
+    borderRadius: 10,
+  },
+  retryButtonText: {
+    color: "#f6f7fb",
+    fontSize: 14,
+    fontWeight: "700",
   },
   header: {
     flexDirection: "row",

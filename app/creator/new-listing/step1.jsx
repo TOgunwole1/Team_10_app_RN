@@ -3,6 +3,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import {
+    Alert,
     Pressable,
     ScrollView,
     StyleSheet,
@@ -22,6 +23,17 @@ function NewListingStep1() {
   const [platforms, setPlatforms] = useState("");
   const [description, setDescription] = useState("");
   const stepNumber = useMemo(() => 1, []);
+
+  function handleNext() {
+    if (!title.trim()) {
+      Alert.alert("Required", "Please enter a title before continuing.");
+      return;
+    }
+    router.push({
+      pathname: "/creator/new-listing/step2",
+      params: { title, tagline, genre, platforms, description },
+    });
+  }
 
   return (
     <SafeAreaView style={commonStyles.safeArea} edges={["top", "bottom"]}>
@@ -131,7 +143,7 @@ function NewListingStep1() {
         <View style={commonStyles.footerActions}>
           <Pressable
             style={[commonStyles.primaryButton, { width: "100%" }]}
-            onPress={() => router.push("/creator/new-listing/step2")}
+            onPress={handleNext}
           >
             <Text style={commonStyles.primaryButtonText}>Next: Media</Text>
           </Pressable>

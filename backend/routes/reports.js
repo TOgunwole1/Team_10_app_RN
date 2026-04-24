@@ -21,5 +21,11 @@ router.post(
   requireRole('admin'),
   ctrl.banUser
 );
+router.get(
+  '/admin/users',
+  requireAuth,
+  requireRole('admin'),
+  ctrl.listUsers
+);
 
 module.exports = router;

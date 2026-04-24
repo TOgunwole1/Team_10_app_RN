@@ -1,8 +1,9 @@
 import { Ionicons, MaterialIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
-import { memo, useMemo } from "react";
+import { memo, useEffect, useMemo, useState } from "react";
 import {
+    ActivityIndicator,
     Pressable,
     ScrollView,
     Share,
@@ -12,15 +13,13 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import BottomNav from "../../components/BottomNav";
+import { useAuth } from "../../context/AuthContext";
+import { api } from "../../utils/api";
 
+// These time-series datasets have no backend source — shown as sample data only
 const revenueSeries = [4.1, 4.8, 5.3, 6.9, 7.6];
 const viewSeries = [22, 25, 29, 33, 38];
 const refundSeries = [0.9, 0.8, 0.7, 0.6, 0.5];
-const revenueByListing = [
-  { name: "Hollow Knight", revenue: 4200 },
-  { name: "Stardew Valley", revenue: 1800 },
-  { name: "Celeste", revenue: 1600 },
-];
 
 function SparkBar({ value, max, color }) {
   const height = useMemo(
@@ -88,16 +87,64 @@ const MemoSeriesCard = memo(SeriesCard);
 
 export default function AnalyticsScreen() {
   const router = useRouter();
+  const { user } = useAuth();
 
-  // Creates a small CSV from the in-memory revenue data and opens the native share sheet
+  const [games, setGames] = useState([]);
+  const [gamesLoading, setGamesLoading] = useState(true);
+  const [gamesError, setGamesError] = useState(null);
+
+  useEffect(() => {
+    if (!user?.id) return;
+    let cancelled = false;
+
+    (async () => {
+      try {
+        setGamesLoading(true);
+        setGamesError(null);
+        const data = await api.get(`/api/games/?creatorId=${user.id}`);
+        if (!cancelled) {
+          setGames(data?.games || []);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          console.warn("AnalyticsScreen: failed to load games", err.message);
+          setGamesError(err.message);
+        }
+      } finally {
+        if (!cancelled) setGamesLoading(false);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.id]);
+
+  // Real computed totals derived from the games list
+  const gameCount = games.length;
+  const totalPriceSum = useMemo(
+    () => games.reduce((sum, g) => sum + (parseFloat(g.price) || 0), 0),
+    [games],
+  );
+  const totalPriceDisplay = useMemo(
+    () =>
+      totalPriceSum >= 1000
+        ? `$${(totalPriceSum / 1000).toFixed(1)}k`
+        : `$${totalPriceSum.toFixed(2)}`,
+    [totalPriceSum],
+  );
+
+  // Creates a CSV from real game data and opens the native share sheet
   const handleExportCsv = async () => {
-    const header = "Revenue CSV";
-    const rows = revenueByListing.map((row) => `${row.name},${row.revenue}`);
+    const header = "Title,Price,Status";
+    const rows = games.map(
+      (g) => `${g.title},${g.price ?? ""},${g.status ?? ""}`,
+    );
     const csv = [header, ...rows].join("\n");
 
     try {
       await Share.share({
-        title: "Revenue by listing (CSV)",
+        title: "Games by listing (CSV)",
         message: csv,
       });
     } catch (error) {
@@ -151,21 +198,33 @@ export default function AnalyticsScreen() {
               </Text>
               <View style={styles.heroMetrics}>
                 <View style={styles.heroMetric}>
-                  <Text style={styles.heroMetricLabel}>Revenue</Text>
-                  <Text style={styles.heroMetricValue}>$7.6k</Text>
-                  <Text style={styles.heroMetricDelta}>+18% vs prev 30d</Text>
+                  <Text style={styles.heroMetricLabel}>Listings</Text>
+                  {gamesLoading ? (
+                    <ActivityIndicator size="small" color="#7dd0ff" />
+                  ) : (
+                    <Text style={styles.heroMetricValue}>{gameCount}</Text>
+                  )}
+                  <Text style={styles.heroMetricDelta}>total games</Text>
                 </View>
                 <View style={styles.heroMetricDivider} />
                 <View style={styles.heroMetric}>
-                  <Text style={styles.heroMetricLabel}>Views</Text>
-                  <Text style={styles.heroMetricValue}>38.2k</Text>
-                  <Text style={styles.heroMetricDelta}>+12% vs prev 30d</Text>
+                  <Text style={styles.heroMetricLabel}>Price sum</Text>
+                  {gamesLoading ? (
+                    <ActivityIndicator size="small" color="#7dd0ff" />
+                  ) : (
+                    <Text style={styles.heroMetricValue}>
+                      {totalPriceDisplay}
+                    </Text>
+                  )}
+                  <Text style={styles.heroMetricDelta}>catalogue value</Text>
                 </View>
                 <View style={styles.heroMetricDivider} />
                 <View style={styles.heroMetric}>
                   <Text style={styles.heroMetricLabel}>Refund rate</Text>
                   <Text style={styles.heroMetricValue}>0.6%</Text>
-                  <Text style={styles.heroMetricDelta}>-0.2 pts vs prev</Text>
+                  <Text style={[styles.heroMetricDelta, styles.sampleLabel]}>
+                    sample data
+                  </Text>
                 </View>
               </View>
             </View>
@@ -173,7 +232,7 @@ export default function AnalyticsScreen() {
 
           <View style={styles.seriesGrid}>
             <MemoSeriesCard
-              title="Revenue"
+              title="Revenue (sample)"
               value="$7.6k"
               delta="▲ +18%"
               icon="payments"
@@ -182,7 +241,7 @@ export default function AnalyticsScreen() {
               suffix=""
             />
             <MemoSeriesCard
-              title="Views"
+              title="Views (sample)"
               value="38.2k"
               delta="▲ +12%"
               icon="show-chart"
@@ -191,7 +250,7 @@ export default function AnalyticsScreen() {
               suffix=""
             />
             <MemoSeriesCard
-              title="Refunds"
+              title="Refunds (sample)"
               value="0.6%"
               delta="▼ -0.2 pts"
               icon="undo"
@@ -199,6 +258,15 @@ export default function AnalyticsScreen() {
               color="#ffb56b"
               suffix=""
             />
+          </View>
+
+          {/* Sample data notice for time-series charts */}
+          <View style={styles.sampleNotice}>
+            <MaterialIcons name="info-outline" size={13} color="#9eb1d6" />
+            <Text style={styles.sampleNoticeText}>
+              Chart trends are sample data — time-series analytics endpoints are
+              not yet available.
+            </Text>
           </View>
 
           <View style={styles.sectionCard}>
@@ -209,20 +277,53 @@ export default function AnalyticsScreen() {
                   size={18}
                   color="#dfe7ff"
                 />
-                <Text style={styles.sectionTitle}>Revenue by listing</Text>
+                <Text style={styles.sectionTitle}>Games by listing</Text>
               </View>
-              <Pressable style={styles.linkButton} onPress={handleExportCsv}>
+              <Pressable
+                style={[
+                  styles.linkButton,
+                  (gamesLoading || games.length === 0) &&
+                    styles.linkButtonDisabled,
+                ]}
+                onPress={handleExportCsv}
+                disabled={gamesLoading || games.length === 0}
+              >
                 <Text style={styles.linkButtonText}>Export CSV</Text>
               </Pressable>
             </View>
-            {revenueByListing.map((item) => (
-              <View key={item.name} style={styles.listRow}>
-                <Text style={styles.listLabel}>{item.name}</Text>
-                <Text style={styles.listValue}>
-                  ${item.revenue.toLocaleString()}
-                </Text>
+
+            {gamesLoading && (
+              <View style={styles.loadingRow}>
+                <ActivityIndicator size="small" color="#7dd0ff" />
+                <Text style={styles.loadingText}>Loading games…</Text>
               </View>
-            ))}
+            )}
+
+            {!gamesLoading && gamesError && (
+              <Text style={styles.errorText}>
+                Could not load games: {gamesError}
+              </Text>
+            )}
+
+            {!gamesLoading && !gamesError && games.length === 0 && (
+              <Text style={styles.emptyText}>No games found.</Text>
+            )}
+
+            {!gamesLoading &&
+              !gamesError &&
+              games.map((game) => (
+                <View key={game.id} style={styles.listRow}>
+                  <View style={styles.listLabelGroup}>
+                    <Text style={styles.listLabel}>{game.title}</Text>
+                    {game.status ? (
+                      <Text style={styles.listStatus}>{game.status}</Text>
+                    ) : null}
+                  </View>
+                  <Text style={styles.listValue}>
+                    {game.price != null ? `$${parseFloat(game.price).toFixed(2)}` : "—"}
+                  </Text>
+                </View>
+              ))}
           </View>
 
           <View style={styles.sectionCard}>
@@ -232,7 +333,7 @@ export default function AnalyticsScreen() {
                 <Text style={styles.sectionTitle}>View funnel</Text>
               </View>
               <Text style={styles.sectionHint}>
-                Landing → Wishlist → Checkout
+                Sample data
               </Text>
             </View>
             <View style={styles.funnelRow}>
@@ -543,15 +644,77 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingVertical: 6,
   },
+  listLabelGroup: {
+    flexDirection: "column",
+    gap: 2,
+    flex: 1,
+    marginRight: 8,
+  },
   listLabel: {
     color: "#cbd4f1",
     fontSize: 14,
     fontWeight: "700",
   },
+  listStatus: {
+    color: "#9eb1d6",
+    fontSize: 11,
+    fontWeight: "600",
+    textTransform: "capitalize",
+  },
   listValue: {
     color: "#f6f8ff",
     fontSize: 14,
     fontWeight: "800",
+  },
+  loadingRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingVertical: 8,
+  },
+  loadingText: {
+    color: "#9eb1d6",
+    fontSize: 13,
+    fontWeight: "600",
+  },
+  errorText: {
+    color: "#ff8080",
+    fontSize: 13,
+    fontWeight: "600",
+    paddingVertical: 4,
+  },
+  emptyText: {
+    color: "#9eb1d6",
+    fontSize: 13,
+    fontWeight: "600",
+    paddingVertical: 4,
+  },
+  linkButtonDisabled: {
+    opacity: 0.4,
+  },
+  sampleNotice: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 6,
+    marginHorizontal: 18,
+    marginTop: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    borderRadius: 10,
+    backgroundColor: "rgba(158,177,214,0.07)",
+    borderWidth: 1,
+    borderColor: "rgba(158,177,214,0.15)",
+  },
+  sampleNoticeText: {
+    color: "#9eb1d6",
+    fontSize: 12,
+    fontWeight: "600",
+    flex: 1,
+    lineHeight: 17,
+  },
+  sampleLabel: {
+    color: "#9eb1d6",
+    fontStyle: "italic",
   },
   funnelRow: {
     flexDirection: "row",

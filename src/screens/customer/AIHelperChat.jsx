@@ -4,6 +4,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
+    Alert,
     Platform,
     Pressable,
     SafeAreaView,
@@ -153,6 +154,27 @@ export default function AIHelperChat() {
     setIsSending(false);
   };
 
+  const handleInfo = () => {
+    Alert.alert(
+      "AI helper",
+      "Powered by IGM training docs. Ask about login, registration, purchases, listings, or moderation.",
+      [
+        {
+          text: "Clear chat",
+          style: "destructive",
+          onPress: () =>
+            setMessages([
+              {
+                role: "assistant",
+                text: "Hi! I'm the AI helper. Ask about login, registration, purchase, listings, or moderation, and I'll reply using our training docs.",
+              },
+            ]),
+        },
+        { text: "Dismiss", style: "cancel" },
+      ],
+    );
+  };
+
   if (Platform.OS === "android") {
     return (
       <SafeAreaView
@@ -173,7 +195,7 @@ export default function AIHelperChat() {
             titleStyle={styles.androidAppbarTitle}
             subtitleStyle={styles.androidAppbarSubtitle}
           />
-          <Appbar.Action icon="auto-awesome" onPress={() => {}} />
+          <Appbar.Action icon="auto-awesome" onPress={handleInfo} />
         </Appbar.Header>
 
         <ScrollView
@@ -270,7 +292,9 @@ export default function AIHelperChat() {
                 Instant answers from IGM knowledge
               </Text>
             </View>
-            <Ionicons name="sparkles" size={18} color="#8ad4a3" />
+            <Pressable style={styles.iconButton} onPress={handleInfo} accessibilityLabel="AI helper info and options">
+              <Ionicons name="sparkles" size={18} color="#8ad4a3" />
+            </Pressable>
           </View>
 
           <View style={styles.section}>

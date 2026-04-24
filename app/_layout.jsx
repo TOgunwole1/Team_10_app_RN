@@ -82,7 +82,12 @@ export default function RootLayout() {
             />
             <Stack.Screen name="home" />
             <Stack.Screen name="library" />
-            <Stack.Screen name="game-description" />
+            <Stack.Screen
+              name="game-description"
+              options={{
+                animation: "fade",
+              }}
+            />
             <Stack.Screen name="cart" />
             <Stack.Screen name="checkout" />
             <Stack.Screen name="help" />

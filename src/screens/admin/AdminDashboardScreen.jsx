@@ -1,16 +1,24 @@
 import { Ionicons, MaterialIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
-import { memo } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { memo, useEffect, useState } from "react";
+import {
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import BottomNav from "../../components/BottomNav";
+import { api } from "../../utils/api";
 
-const defaultMetrics = [
-  { id: "m1", label: "Live games", value: "18", icon: "sports-esports" },
-  { id: "m2", label: "Pending reviews", value: "7", icon: "rate-review" },
-  { id: "m3", label: "Revenue", value: "$12.4k", icon: "payments" },
-  { id: "m4", label: "New users", value: "214", icon: "group" },
+const METRIC_TEMPLATE = [
+  { id: "m1", label: "Live games", value: "—", icon: "sports-esports" },
+  { id: "m2", label: "Pending reviews", value: "—", icon: "rate-review" },
+  { id: "m3", label: "Revenue", value: "—", icon: "payments" },
+  { id: "m4", label: "New users", value: "—", icon: "group" },
 ];
 
 const defaultActions = [
@@ -19,18 +27,24 @@ const defaultActions = [
     title: "Review submissions",
     subtitle: "Approve or reject new games",
     icon: "fact-check",
+    route: "/admin/products",
+    params: { filter: "Pending" },
   },
   {
     id: "a2",
     title: "Manage categories",
     subtitle: "Keep marketplace navigation tidy",
     icon: "category",
+    route: "/admin/products",
+    params: { filter: "All" },
   },
   {
     id: "a3",
     title: "Moderation queue",
     subtitle: "Follow up on flagged items",
     icon: "report",
+    route: "/admin/users",
+    params: { filter: "Flagged" },
   },
 ];
 
@@ -46,9 +60,9 @@ function MetricCard({ item }) {
   );
 }
 
-function ActionRow({ item }) {
+function ActionRow({ item, onPress }) {
   return (
-    <Pressable style={styles.actionRow}>
+    <Pressable style={styles.actionRow} onPress={onPress}>
       <View style={styles.actionIconWrap}>
         <MaterialIcons name={item.icon} size={18} color="#f6f8ff" />
       </View>
@@ -65,10 +79,82 @@ function AdminDashboardScreen({
   title = "Dashboard",
   subtitle = "Monitor the marketplace and keep everything moving.",
   activeTab = "dashboard",
-  metrics = defaultMetrics,
   actions = defaultActions,
 }) {
   const router = useRouter();
+  const [metrics, setMetrics] = useState(METRIC_TEMPLATE);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function fetchMetrics() {
+      setLoading(true);
+      try {
+        const [gamesData, reportsData] = await Promise.allSettled([
+          api.get("/api/games/"),
+          api.get("/api/admin/reports?status=open"),
+        ]);
+
+        if (cancelled) return;
+
+        const liveGames =
+          gamesData.status === "fulfilled" && Array.isArray(gamesData.value)
+            ? gamesData.value.filter((g) => g.status === "published").length
+            : null;
+
+        const pendingReviews =
+          gamesData.status === "fulfilled" && Array.isArray(gamesData.value)
+            ? gamesData.value.filter((g) => g.status === "draft").length
+            : null;
+
+        const openReports =
+          reportsData.status === "fulfilled" &&
+          Array.isArray(reportsData.value)
+            ? reportsData.value.length
+            : null;
+
+        setMetrics([
+          {
+            id: "m1",
+            label: "Live games",
+            value: liveGames !== null ? String(liveGames) : "—",
+            icon: "sports-esports",
+          },
+          {
+            id: "m2",
+            label: "Pending reviews",
+            value: pendingReviews !== null ? String(pendingReviews) : "—",
+            icon: "rate-review",
+          },
+          {
+            id: "m3",
+            label: "Moderation queue",
+            value: openReports !== null ? String(openReports) : "—",
+            icon: "report",
+          },
+          {
+            id: "m4",
+            label: "New users",
+            value: "—",
+            icon: "group",
+          },
+        ]);
+      } catch {
+        if (!cancelled) {
+          // Leave metrics as the "—" template on unexpected error.
+          setMetrics(METRIC_TEMPLATE);
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+
+    fetchMetrics();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   return (
     <SafeAreaView style={styles.safeArea} edges={["top"]}>
@@ -113,11 +199,17 @@ function AdminDashboardScreen({
           </View>
         </View>
 
-        <View style={styles.metricsGrid}>
-          {metrics.map((item) => (
-            <MetricCard key={item.id} item={item} />
-          ))}
-        </View>
+        {loading ? (
+          <View style={styles.metricsLoading}>
+            <ActivityIndicator size="large" color="#3258be" />
+          </View>
+        ) : (
+          <View style={styles.metricsGrid}>
+            {metrics.map((item) => (
+              <MetricCard key={item.id} item={item} />
+            ))}
+          </View>
+        )}
 
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>Quick actions</Text>
@@ -126,7 +218,14 @@ function AdminDashboardScreen({
 
         <View style={styles.actionList}>
           {actions.map((item) => (
-            <ActionRow key={item.id} item={item} />
+            <ActionRow
+              key={item.id}
+              item={item}
+              onPress={() =>
+                item.route &&
+                router.push({ pathname: item.route, params: item.params })
+              }
+            />
           ))}
         </View>
       </ScrollView>
@@ -215,6 +314,12 @@ const styles = StyleSheet.create({
   secondaryButtonText: {
     color: "#dfe7ff",
     fontWeight: "700",
+  },
+  metricsLoading: {
+    height: 236,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 22,
   },
   metricsGrid: {
     flexDirection: "row",

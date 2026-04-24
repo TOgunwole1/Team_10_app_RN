@@ -3,8 +3,11 @@ import { Image } from "expo-image";
 
 import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { memo, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { memo, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import {
+  ActivityIndicator,
+  Alert,
+  Animated,
   FlatList,
   Linking,
   Platform,
@@ -18,6 +21,7 @@ import {
 import FavoriteIcon from "../components/FavoriteIcon";
 import { CartContext } from "../context/CartContext";
 import { allGames, featuredGames, getLocalImagePath } from "../data/mockData";
+import { api } from "../utils/api";
 
 function getDisplayPrice(price) {
   if (price === "$0.00") return "DEMO";
@@ -127,11 +131,89 @@ function GameDescriptionScreen() {
   const role = Array.isArray(params.role) ? params.role[0] : params.role;
   const normalizedRole = String(role || "").toLowerCase();
   const game = useMemo(() => getGameDetails(gameId), [gameId]);
-  const isDemoItem = game?.price === "$0.00" || game?.price === "DEMO";
-
   const [selectedScreenshot, setSelectedScreenshot] = useState(0);
   const [isFavorite, setIsFavorite] = useState(false);
   const [actionMessage, setActionMessage] = useState("");
+  const [showAllReviews, setShowAllReviews] = useState(false);
+  const [gameStatus, setGameStatus] = useState("pending"); // "pending" | "published" | "archived" | "draft"
+  const [apiGame, setApiGame] = useState(null);
+  const [apiLoading, setApiLoading] = useState(!!gameId);
+  const [isModerating, setIsModerating] = useState(false);
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+
+  // Merge: API data takes precedence over mock data where available.
+  const resolvedGame = useMemo(() => {
+    if (!apiGame) return game;
+    if (!game) {
+      // API-only game (no mock data match) — merge with defaults so the UI has all required fields.
+      return {
+        ...DEFAULT_DETAILS,
+        ...apiGame,
+        id: apiGame.id,
+        title: apiGame.title ?? "Untitled",
+        price: apiGame.price != null ? `$${Number(apiGame.price).toFixed(2)}` : "$0.00",
+        image: apiGame.coverImageUrl ? { uri: apiGame.coverImageUrl } : null,
+        screenshots: apiGame.coverImageUrl
+          ? [{ uri: apiGame.coverImageUrl }]
+          : [],
+      };
+    }
+    return {
+      ...game,
+      title: apiGame.title ?? game.title,
+      description: apiGame.description ?? game.description,
+      genre: apiGame.genre ?? game.genre,
+      price: apiGame.price != null ? `$${Number(apiGame.price).toFixed(2)}` : game.price,
+      coverImageUrl: apiGame.coverImageUrl ?? null,
+      status: apiGame.status ?? game.status,
+      creator: apiGame.creator ?? null,
+      trailers: apiGame.trailers ?? [],
+    };
+  }, [game, apiGame]);
+
+  // Fetch real game data from backend on mount when we have an id.
+  useEffect(() => {
+    if (!gameId) return;
+    let cancelled = false;
+    setApiLoading(true);
+    api
+      .get(`/api/games/${gameId}`)
+      .then((resp) => {
+        if (cancelled) return;
+        // API returns { game: {...} } — unwrap it
+        const data = resp?.game ?? resp;
+        setApiGame(data);
+        if (data.status) {
+          if (data.status === "published") {
+            setGameStatus("approved");
+          } else if (data.status === "archived") {
+            setGameStatus("rejected");
+          } else {
+            setGameStatus("pending");
+          }
+        }
+      })
+      .catch(() => {
+        // Silently fall back to mock data — no network disruption shown to user.
+      })
+      .finally(() => {
+        if (!cancelled) setApiLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [gameId]);
+
+  // Fade in when game data is ready
+  useEffect(() => {
+    if (resolvedGame && !apiLoading) {
+      Animated.timing(fadeAnim, {
+        toValue: 1,
+        duration: 300,
+        useNativeDriver: true,
+      }).start();
+    }
+  }, [resolvedGame, apiLoading, fadeAnim]);
 
   useEffect(() => {
     if (!actionMessage) return;
@@ -142,32 +224,32 @@ function GameDescriptionScreen() {
   }, [actionMessage]);
 
   const handleAddToCart = useCallback(() => {
-    if (game) {
+    if (resolvedGame) {
       addToCart({
-        id: game.id,
-        title: game.title,
-        price: parseFloat(game.price.replace("$", "")),
-        image: game.image,
-        platform: game.platform,
+        id: resolvedGame.id,
+        title: resolvedGame.title,
+        price: parseFloat(String(resolvedGame.price).replace("$", "")),
+        image: resolvedGame.coverImageUrl || resolvedGame.image,
+        platform: resolvedGame.platform,
       });
-      setActionMessage(`${game.title} added to cart.`);
+      setActionMessage(`${resolvedGame.title} added to cart.`);
     }
-  }, [game, addToCart]);
+  }, [resolvedGame, addToCart]);
 
   const handleTryIt = useCallback(() => {
-    if (!game) return;
+    if (!resolvedGame) return;
 
     addToCart({
-      id: `${game.id}-demo`,
-      title: `${game.title} (Demo - Short Version)`,
+      id: `${resolvedGame.id}-demo`,
+      title: `${resolvedGame.title} (Demo - Short Version)`,
       price: 0,
-      image: game.image,
+      image: resolvedGame.coverImageUrl || resolvedGame.image,
       platform: "Demo",
       discountPercent: 0,
     });
 
-    setActionMessage(`DEMO added: ${game.title} short version.`);
-  }, [game, addToCart]);
+    setActionMessage(`DEMO added: ${resolvedGame.title} short version.`);
+  }, [resolvedGame, addToCart]);
 
   const handleToggleFavorite = useCallback(() => {
     setIsFavorite((prev) => !prev);
@@ -178,23 +260,99 @@ function GameDescriptionScreen() {
   }, [router]);
 
   const handleOpenTrailer = useCallback(async () => {
-    const trailerUrl = game?.trailerUrl;
+    // Prefer the first trailer from the API, fall back to the mock trailerUrl.
+    const trailerUrl =
+      resolvedGame?.trailers?.[0]?.url ?? resolvedGame?.trailerUrl;
     if (!trailerUrl) return;
 
     const supported = await Linking.canOpenURL(trailerUrl);
     if (supported) {
       await Linking.openURL(trailerUrl);
     }
-  }, [game]);
+  }, [resolvedGame]);
 
-  if (!game) {
+  const handleToggleReviews = useCallback(() => {
+    setShowAllReviews((prev) => !prev);
+  }, []);
+
+  const handleApprove = useCallback(() => {
+    Alert.alert(
+      "Approve Game",
+      `Approve "${resolvedGame?.title}" for the marketplace?`,
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Approve",
+          style: "default",
+          onPress: async () => {
+            if (!gameId) {
+              setGameStatus("approved");
+              return;
+            }
+            setIsModerating(true);
+            try {
+              await api.put(`/api/games/${gameId}`, { status: "published" });
+              setGameStatus("approved");
+            } catch (err) {
+              Alert.alert(
+                "Approval Failed",
+                err?.message || "Could not approve the game. Please try again.",
+              );
+            } finally {
+              setIsModerating(false);
+            }
+          },
+        },
+      ],
+    );
+  }, [resolvedGame, gameId]);
+
+  const handleReject = useCallback(() => {
+    Alert.alert(
+      "Reject Game",
+      `Reject "${resolvedGame?.title}" and remove it from review?`,
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Reject",
+          style: "destructive",
+          onPress: async () => {
+            if (!gameId) {
+              setGameStatus("rejected");
+              return;
+            }
+            setIsModerating(true);
+            try {
+              await api.put(`/api/games/${gameId}`, { status: "archived" });
+              setGameStatus("rejected");
+            } catch (err) {
+              Alert.alert(
+                "Rejection Failed",
+                err?.message || "Could not reject the game. Please try again.",
+              );
+            } finally {
+              setIsModerating(false);
+            }
+          },
+        },
+      ],
+    );
+  }, [resolvedGame, gameId]);
+
+  if (!resolvedGame || apiLoading) {
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.errorContainer}>
-          <Text style={styles.errorText}>Game not found</Text>
-          <Pressable style={styles.backButton} onPress={handleBack}>
-            <Ionicons name="arrow-back" size={24} color="#f6f7fb" />
-          </Pressable>
+          {apiLoading ? (
+            <ActivityIndicator size="large" color="#1d61e7" />
+          ) : (
+            <>
+              <Text style={styles.errorText}>Game not found</Text>
+              <Pressable style={styles.backButton} onPress={handleBack}>
+                <Ionicons name="arrow-back" size={24} color="#f6f7fb" />
+              </Pressable>
+            </>
+          )}
         </View>
       </SafeAreaView>
     );
@@ -202,6 +360,7 @@ function GameDescriptionScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
+      <Animated.View style={{ flex: 1, opacity: fadeAnim }}>
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
@@ -224,7 +383,7 @@ function GameDescriptionScreen() {
         {/* Hero Image with Gradient Overlay */}
         <View style={styles.heroContainer}>
           <Image
-            source={game.image}
+            source={resolvedGame.coverImageUrl || resolvedGame.image}
             style={styles.heroImage}
             contentFit="cover"
             cachePolicy="memory-disk"
@@ -250,27 +409,29 @@ function GameDescriptionScreen() {
               },
             ]}
           >
-            {getDisplayPrice(game.price)}
+            {getDisplayPrice(resolvedGame.price)}
           </Text>
         </View>
 
         {/* Title & Rating */}
         <View style={styles.titleSection}>
           <View>
-            <Text style={styles.gameTitle}>{game.title}</Text>
-            <Text style={styles.gameCategory}>{game.category}</Text>
+            <Text style={styles.gameTitle}>{resolvedGame.title}</Text>
+            <Text style={styles.gameCategory}>
+              {resolvedGame.genre ?? resolvedGame.category}
+            </Text>
           </View>
           <View style={styles.ratingBox}>
             <Ionicons name="star" size={18} color="#ffc107" />
-            <Text style={styles.ratingValue}>{game.rating}</Text>
+            <Text style={styles.ratingValue}>{resolvedGame.rating}</Text>
           </View>
         </View>
 
         {/* Description */}
         <View style={styles.descriptionSection}>
           <Text style={styles.sectionTitle}>About</Text>
-          <Text style={styles.description}>{game.description}</Text>
-          <Text style={styles.longDescription}>{game.longDescription}</Text>
+          <Text style={styles.description}>{resolvedGame.description}</Text>
+          <Text style={styles.longDescription}>{resolvedGame.longDescription}</Text>
         </View>
 
         {/* Quick Info */}
@@ -278,17 +439,19 @@ function GameDescriptionScreen() {
           <View style={styles.infoCard}>
             <Ionicons name="laptop" size={20} color="#1d61e7" />
             <Text style={styles.infoLabel}>Platform</Text>
-            <Text style={styles.infoValue}>{game.platform}</Text>
+            <Text style={styles.infoValue}>{resolvedGame.platform}</Text>
           </View>
           <View style={styles.infoCard}>
             <Ionicons name="calendar" size={20} color="#1d61e7" />
             <Text style={styles.infoLabel}>Release</Text>
-            <Text style={styles.infoValue}>{game.releaseDate}</Text>
+            <Text style={styles.infoValue}>{resolvedGame.releaseDate}</Text>
           </View>
           <View style={styles.infoCard}>
             <Ionicons name="person" size={20} color="#1d61e7" />
             <Text style={styles.infoLabel}>Developer</Text>
-            <Text style={styles.infoValue}>{game.developer}</Text>
+            <Text style={styles.infoValue}>
+              {resolvedGame.creator?.username ?? resolvedGame.developer}
+            </Text>
           </View>
         </View>
 
@@ -296,13 +459,13 @@ function GameDescriptionScreen() {
         <View style={styles.screenshotsSection}>
           <Text style={styles.sectionTitle}>Screenshots</Text>
           <Image
-            source={game.screenshots[selectedScreenshot]}
+            source={resolvedGame.screenshots[selectedScreenshot]}
             style={styles.screenshotMain}
             contentFit="cover"
             cachePolicy="memory-disk"
           />
           <FlatList
-            data={game.screenshots}
+            data={resolvedGame.screenshots}
             horizontal
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.screenshotsList}
@@ -321,13 +484,17 @@ function GameDescriptionScreen() {
         <View style={styles.reviewsSection}>
           <View style={styles.reviewsHeader}>
             <Text style={styles.sectionTitle}>Player Reviews</Text>
-            <Pressable>
-              <Text style={styles.seeAllLink}>See all</Text>
+            <Pressable onPress={handleToggleReviews} hitSlop={8}>
+              <Text style={styles.seeAllLink}>
+                {showAllReviews ? "Show less" : "See all"}
+              </Text>
             </Pressable>
           </View>
-          {game.reviews.map((review) => (
-            <ReviewCard key={review.id} review={review} />
-          ))}
+          {(showAllReviews ? resolvedGame.reviews : resolvedGame.reviews.slice(0, 2)).map(
+            (review) => (
+              <ReviewCard key={review.id} review={review} />
+            ),
+          )}
         </View>
 
         {/* Add to Cart Button - Only for customers */}
@@ -377,17 +544,57 @@ function GameDescriptionScreen() {
               <Text style={styles.actionMessageText}>{actionMessage}</Text>
             )}
 
-            {normalizedRole === "admin" && isDemoItem && (
-              <View style={styles.moderationButtonsRow}>
-                <Pressable style={styles.moderationRejectButton}>
-                  <Ionicons name="close" size={16} color="#ffd2d8" />
-                  <Text style={styles.moderationRejectText}>Reject</Text>
-                </Pressable>
+            {normalizedRole === "admin" && (
+              <View>
+                {gameStatus !== "pending" ? (
+                  <View style={styles.moderationStatusRow}>
+                    <Ionicons
+                      name={gameStatus === "approved" ? "checkmark-circle" : "close-circle"}
+                      size={18}
+                      color={gameStatus === "approved" ? "#72f1bc" : "#ff8fa3"}
+                    />
+                    <Text
+                      style={[
+                        styles.moderationStatusText,
+                        gameStatus === "approved"
+                          ? styles.moderationStatusApproved
+                          : styles.moderationStatusRejected,
+                      ]}
+                    >
+                      {gameStatus === "approved" ? "Approved" : "Rejected"}
+                    </Text>
+                  </View>
+                ) : (
+                  <View style={styles.moderationButtonsRow}>
+                    <Pressable
+                      style={[
+                        styles.moderationRejectButton,
+                        isModerating && { opacity: 0.5 },
+                      ]}
+                      onPress={handleReject}
+                      disabled={isModerating}
+                    >
+                      <Ionicons name="close" size={16} color="#ffd2d8" />
+                      <Text style={styles.moderationRejectText}>
+                        {isModerating ? "Working..." : "Reject"}
+                      </Text>
+                    </Pressable>
 
-                <Pressable style={styles.moderationApproveButton}>
-                  <Ionicons name="checkmark" size={16} color="#d4ffe7" />
-                  <Text style={styles.moderationApproveText}>Approve</Text>
-                </Pressable>
+                    <Pressable
+                      style={[
+                        styles.moderationApproveButton,
+                        isModerating && { opacity: 0.5 },
+                      ]}
+                      onPress={handleApprove}
+                      disabled={isModerating}
+                    >
+                      <Ionicons name="checkmark" size={16} color="#d4ffe7" />
+                      <Text style={styles.moderationApproveText}>
+                        {isModerating ? "Working..." : "Approve"}
+                      </Text>
+                    </Pressable>
+                  </View>
+                )}
               </View>
             )}
 
@@ -396,6 +603,7 @@ function GameDescriptionScreen() {
         )}
         {normalizedRole === "creator" && <View style={{ height: 100 }} />}
       </ScrollView>
+      </Animated.View>
     </SafeAreaView>
   );
 }
@@ -710,5 +918,28 @@ const styles = StyleSheet.create({
   moderationApproveText: {
     color: "#d4ffe7",
     fontWeight: "800",
+  },
+  moderationStatusRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginHorizontal: 20,
+    marginBottom: 16,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 14,
+    backgroundColor: "rgba(255,255,255,0.05)",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.1)",
+  },
+  moderationStatusText: {
+    fontSize: 14,
+    fontWeight: "700",
+  },
+  moderationStatusApproved: {
+    color: "#72f1bc",
+  },
+  moderationStatusRejected: {
+    color: "#ff8fa3",
   },
 });

@@ -75,6 +75,19 @@ exports.moderateTrailer = async (req, res, next) => {
   }
 };
 
+exports.listUsers = async (req, res, next) => {
+  try {
+    const users = await User.findAll({
+      attributes: ['id', 'username', 'email', 'role', 'bannedAt', 'createdAt'],
+      order: [['createdAt', 'DESC']],
+      limit: 500,
+    });
+    res.json({ users });
+  } catch (err) {
+    next(err);
+  }
+};
+
 exports.banUser = async (req, res, next) => {
   try {
     const { id } = req.params;

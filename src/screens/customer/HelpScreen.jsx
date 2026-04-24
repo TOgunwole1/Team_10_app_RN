@@ -71,7 +71,7 @@ export default function HelpScreen() {
             titleStyle={styles.androidAppbarTitle}
             subtitleStyle={styles.androidAppbarSubtitle}
           />
-          <Appbar.Action icon="auto-awesome" onPress={() => {}} />
+          <Appbar.Action icon="auto-awesome" onPress={() => router.push("/help/chat")} />
         </Appbar.Header>
       ) : null}
       <View style={styles.backgroundLayer} pointerEvents="none">

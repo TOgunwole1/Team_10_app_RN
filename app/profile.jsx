@@ -2,8 +2,9 @@ import { MaterialIcons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
-import { memo } from "react";
+import { memo, useCallback } from "react";
 import {
+    Alert,
     Pressable,
     SafeAreaView,
     ScrollView,
@@ -98,6 +99,22 @@ function ProfileScreenContent() {
   const { profile } = useCreatorProfile();
   const user = mockUser;
 
+  const handleViewAllFavorites = useCallback(() => {
+    Alert.alert(
+      "Favorites",
+      "A full favorites page is coming soon. Stay tuned!",
+      [{ text: "OK" }],
+    );
+  }, []);
+
+  const handleViewAllOwned = useCallback(() => {
+    Alert.alert(
+      "Owned Games",
+      "A full library view is coming soon. Stay tuned!",
+      [{ text: "OK" }],
+    );
+  }, []);
+
   return (
     <ScrollView
       contentContainerStyle={styles.scrollContent}
@@ -162,7 +179,7 @@ function ProfileScreenContent() {
 
       <View style={styles.sectionHeader}>
         <Text style={styles.sectionTitle}>Favorite Games</Text>
-        <Pressable>
+        <Pressable onPress={handleViewAllFavorites} hitSlop={8}>
           <Text style={styles.viewAllLink}>View All</Text>
         </Pressable>
       </View>
@@ -175,7 +192,7 @@ function ProfileScreenContent() {
 
       <View style={styles.sectionHeaderSecondary}>
         <Text style={styles.sectionTitle}>Owned Games</Text>
-        <Pressable>
+        <Pressable onPress={handleViewAllOwned} hitSlop={8}>
           <Text style={styles.viewAllLink}>View All</Text>
         </Pressable>
       </View>

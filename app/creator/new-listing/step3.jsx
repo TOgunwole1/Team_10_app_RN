@@ -1,6 +1,6 @@
 import { Ionicons, MaterialIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -22,8 +22,12 @@ function ToggleRow({ label, helper, active, onPress }) {
   );
 }
 
+// Maps the pricing toggle selection to a numeric USD price for the API.
+const PRICE_MAP = { paid: 19.99, free: 0 };
+
 function NewListingStep3() {
   const router = useRouter();
+  const params = useLocalSearchParams();
   const [pricing, setPricing] = useState("paid");
   const [discounts, setDiscounts] = useState("standard");
   const stepNumber = useMemo(() => 3, []);
@@ -124,7 +128,20 @@ function NewListingStep3() {
         <View style={commonStyles.footerActions}>
           <Pressable
             style={[commonStyles.primaryButton, { width: "100%" }]}
-            onPress={() => router.push("/creator/new-listing/step4")}
+            onPress={() =>
+              router.push({
+                pathname: "/creator/new-listing/step4",
+                params: {
+                  title: params.title,
+                  tagline: params.tagline,
+                  genre: params.genre,
+                  platforms: params.platforms,
+                  description: params.description,
+                  price: PRICE_MAP[pricing] ?? 19.99,
+                  pricingLabel: pricing === "free" ? "Free to play" : "$19.99 — Standard",
+                },
+              })
+            }
           >
             <Text style={commonStyles.primaryButtonText}>Next: Review</Text>
           </Pressable>
