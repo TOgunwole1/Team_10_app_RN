@@ -15,6 +15,7 @@ const tokenPayload = (user) => ({
   id: user.id,
   sub: user.id,
   email: user.email,
+  role: user.role,
   username: user.username,
   role: user.role,
 });
