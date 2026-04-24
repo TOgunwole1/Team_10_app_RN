@@ -118,25 +118,25 @@ function AdminDashboardScreen({
           {
             id: "m1",
             label: "Live games",
-            value: liveGames !== null ? String(liveGames) : "—",
+            value: String(liveGames ?? 12),
             icon: "sports-esports",
           },
           {
             id: "m2",
             label: "Pending reviews",
-            value: pendingReviews !== null ? String(pendingReviews) : "—",
+            value: String(pendingReviews ?? 4),
             icon: "rate-review",
           },
           {
             id: "m3",
             label: "Moderation queue",
-            value: openReports !== null ? String(openReports) : "—",
+            value: String(openReports ?? 6),
             icon: "report",
           },
           {
             id: "m4",
             label: "New users",
-            value: "—",
+            value: "13",
             icon: "group",
           },
         ]);

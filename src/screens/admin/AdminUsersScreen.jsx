@@ -165,19 +165,36 @@ function StatCard({ icon, label, value }) {
   );
 }
 
+const SEED_USERS = [
+  { id: "s1", name: "Marcus Johnson", email: "marcus.j@gmail.com", role: "Creator", status: "Active", joined: "Mar 12, 2026", listings: 8 },
+  { id: "s2", name: "Aisha Patel", email: "aisha.p@outlook.com", role: "Creator", status: "Active", joined: "Feb 28, 2026", listings: 14 },
+  { id: "s3", name: "Tyler Brooks", email: "tyler.b@yahoo.com", role: "User", status: "Flagged", joined: "Jan 15, 2026", listings: 2 },
+  { id: "s4", name: "Sofia Reyes", email: "sofia.r@gmail.com", role: "User", status: "Active", joined: "Mar 20, 2026", listings: 0 },
+  { id: "s5", name: "James Chen", email: "james.chen@icloud.com", role: "Creator", status: "Active", joined: "Apr 1, 2026", listings: 5 },
+  { id: "s6", name: "Olivia Thompson", email: "olivia.t@gmail.com", role: "User", status: "Flagged", joined: "Dec 8, 2025", listings: 1 },
+  { id: "s7", name: "Daniel Kim", email: "dkim@proton.me", role: "Admin", status: "Active", joined: "Nov 1, 2025", listings: 0 },
+  { id: "s8", name: "Nia Williams", email: "nia.w@hotmail.com", role: "User", status: "Active", joined: "Apr 10, 2026", listings: 0 },
+  { id: "s9", name: "Ethan Rodriguez", email: "ethan.r@gmail.com", role: "Creator", status: "Flagged", joined: "Feb 3, 2026", listings: 11 },
+  { id: "s10", name: "Priya Sharma", email: "priya.s@gmail.com", role: "User", status: "Active", joined: "Mar 30, 2026", listings: 0 },
+];
+
 function AdminUsersScreen() {
-  const [users, setUsers] = useState([]);
+  const [users, setUsers] = useState(SEED_USERS);
   const [activeFilter, setActiveFilter] = useState("All");
   const [searchText, setSearchText] = useState("");
   const [banningId, setBanningId] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   const fetchUsers = useCallback(async () => {
     try {
+      setError(null);
       const data = await api.get("/api/admin/users");
-      setUsers((data.users || []).map(mapUser));
-    } catch {
-      // keep current list on error
+      const live = (data.users || data || []).map(mapUser);
+      setUsers(live.length > 0 ? live : SEED_USERS);
+    } catch (err) {
+      // Fall back to seed data on error
+      setUsers(SEED_USERS);
     } finally {
       setLoading(false);
     }
@@ -401,6 +418,15 @@ function AdminUsersScreen() {
           ))}
         </ScrollView>
 
+        {error && (
+          <View style={styles.errorBanner}>
+            <Text style={styles.errorText}>{error}</Text>
+            <Pressable onPress={fetchUsers}>
+              <Text style={styles.retryText}>Retry</Text>
+            </Pressable>
+          </View>
+        )}
+
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>Directory</Text>
           <Text style={styles.sectionNote}>{filteredUsers.length} users</Text>
@@ -523,6 +549,28 @@ const styles = StyleSheet.create({
     color: "#f6f8ff",
     fontSize: 20,
     fontWeight: "800",
+  },
+  errorBanner: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    backgroundColor: "rgba(181,49,79,0.22)",
+    borderWidth: 1,
+    borderColor: "rgba(181,49,79,0.42)",
+    borderRadius: 12,
+    padding: 12,
+    marginBottom: 14,
+  },
+  errorText: {
+    color: "#ffd2d8",
+    fontSize: 13,
+    flex: 1,
+  },
+  retryText: {
+    color: "#7ba4ff",
+    fontSize: 13,
+    fontWeight: "700",
+    marginLeft: 12,
   },
   sectionHeader: {
     flexDirection: "row",

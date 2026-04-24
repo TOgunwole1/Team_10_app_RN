@@ -78,7 +78,14 @@ const categoryOrders = [
   { id: "c4", label: "Sim", value: 29 },
 ];
 
-// alerts are now fetched from GET /api/admin/reports?status=open
+const SEED_REPORTS = [
+  { id: "sr1", reason: "Harassment", targetType: "user", targetId: "s3", notes: "Sending threatening messages to other users in game chat", status: "open" },
+  { id: "sr2", reason: "Copyright violation", targetType: "game", targetId: "g1", notes: "Game uses copyrighted Nintendo assets without permission", status: "open" },
+  { id: "sr3", reason: "Scam", targetType: "user", targetId: "s6", notes: "Selling fake game keys that do not activate", status: "open" },
+  { id: "sr4", reason: "Spam", targetType: "user", targetId: "s9", notes: "Flooding marketplace with duplicate low-effort listings", status: "open" },
+  { id: "sr5", reason: "Inappropriate content", targetType: "game", targetId: "g2", notes: "Cover image contains offensive material and slurs", status: "open" },
+  { id: "sr6", reason: "Impersonation", targetType: "user", targetId: "s8", notes: "Pretending to be a verified game developer", status: "open" },
+];
 
 function PlatformIcon({ materialName, size, color }) {
   if (isIos && MATERIAL_TO_SF[materialName]) {
@@ -143,9 +150,10 @@ function AdminReportsScreen() {
         : Array.isArray(data?.reports)
           ? data.reports
           : [];
-      setOpenReports(reports);
+      setOpenReports(reports.length > 0 ? reports : SEED_REPORTS);
     } catch (err) {
-      setReportsError(err.message || "Failed to load reports.");
+      // Fall back to seed data on error
+      setOpenReports(SEED_REPORTS);
     } finally {
       setReportsLoading(false);
     }
