@@ -1,35 +1,34 @@
 import { Ionicons } from "@expo/vector-icons";
 import NetInfo from "@react-native-community/netinfo";
+import { FlashList } from "@shopify/flash-list";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import * as Haptics from "expo-haptics";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { VideoView } from "expo-video";
-import { FlashList } from "@shopify/flash-list";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  AccessibilityInfo,
-  ActivityIndicator,
-  Dimensions,
-  Pressable,
-  Share,
-  StyleSheet,
-  Text,
-  View,
+    AccessibilityInfo,
+    ActivityIndicator,
+    Dimensions,
+    Pressable,
+    Share,
+    StyleSheet,
+    Text,
+    View,
 } from "react-native";
 import {
-  Gesture,
-  GestureDetector,
-  GestureHandlerRootView,
+    Gesture,
+    GestureDetector,
+    GestureHandlerRootView,
 } from "react-native-gesture-handler";
 import Animated, {
-  runOnJS,
-  useAnimatedStyle,
-  useSharedValue,
-  withSequence,
-  withTiming,
+    runOnJS,
+    useAnimatedStyle,
+    useSharedValue,
+    withSequence,
+    withTiming,
 } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
-import BottomNav from "../../components/BottomNav";
 import { useAuth } from "../../context/AuthContext";
 import { api } from "../../utils/api";
 import { useImpressionQueue } from "./useImpressionQueue";
@@ -327,7 +326,7 @@ export default function FYPScreen() {
           <Text style={styles.offlineText}>You&apos;re offline</Text>
         </View>
       ) : null}
-      <BottomNav activeTab="fyp" role={role} />
+      {/* <BottomNav activeTab="fyp" role={role} /> */}
     </GestureHandlerRootView>
   );
 }

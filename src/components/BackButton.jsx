@@ -1,10 +1,10 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter, usePathname } from "expo-router";
+import { usePathname, useRouter } from "expo-router";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 // Routes where the back button should be hidden.
-const HIDDEN_ROUTES = new Set(["/", "/login", "/signup", "/home"]);
+const HIDDEN_ROUTES = new Set(["/", "/login", "/signup", "/home", "/library", "/creator/library", "/settings"]);
 
 export default function BackButton() {
   const router = useRouter();
@@ -24,9 +24,9 @@ export default function BackButton() {
         accessibilityRole="button"
         accessibilityLabel="Go back"
         hitSlop={12}
-        style={({ pressed }) => [styles.btn, pressed && styles.btnPressed]}
+        style={styles.iconOnly}
       >
-        <Ionicons name="chevron-back" size={22} color="#ffffff" />
+        <Ionicons name="arrow-back" size={28} color="#ffffff" />
       </Pressable>
     </View>
   );
@@ -39,17 +39,11 @@ const styles = StyleSheet.create({
     zIndex: 9999,
     elevation: 9999,
   },
-  btn: {
+  iconOnly: {
     width: 40,
     height: 40,
-    borderRadius: 20,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "rgba(12,16,28,0.72)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.12)",
-  },
-  btnPressed: {
-    backgroundColor: "rgba(124,77,255,0.55)",
+    backgroundColor: "transparent",
   },
 });

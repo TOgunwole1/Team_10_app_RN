@@ -5,18 +5,18 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { memo, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import {
-  ActivityIndicator,
-  Alert,
-  Animated,
-  FlatList,
-  Linking,
-  Platform,
-  Pressable,
-  SafeAreaView,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
+    ActivityIndicator,
+    Alert,
+    Animated,
+    FlatList,
+    Linking,
+    Platform,
+    Pressable,
+    SafeAreaView,
+    ScrollView,
+    StyleSheet,
+    Text,
+    View,
 } from "react-native";
 import FavoriteIcon from "../components/FavoriteIcon";
 import { CartContext } from "../context/CartContext";
@@ -367,17 +367,16 @@ function GameDescriptionScreen() {
       >
         {/* Header */}
         <View style={styles.header}>
-          <Pressable onPress={handleBack} hitSlop={8}>
-            <Ionicons name="arrow-back" size={28} color="#f6f7fb" />
-          </Pressable>
-          {/* Removed game name beside back arrow */}
-          <Pressable onPress={handleToggleFavorite} hitSlop={8}>
-            <FavoriteIcon
-              filled={isFavorite}
-              size={28}
-              color={isFavorite ? "#ff6b6b" : "#f6f7fb"}
-            />
-          </Pressable>
+          {/* Only show favorite icon; back button handled globally */}
+          <View style={{ flex: 1, flexDirection: "row", justifyContent: "flex-end" }}>
+            <Pressable onPress={handleToggleFavorite} hitSlop={8}>
+              <FavoriteIcon
+                filled={isFavorite}
+                size={28}
+                color={isFavorite ? "#ff6b6b" : "#f6f7fb"}
+              />
+            </Pressable>
+          </View>
         </View>
 
         {/* Hero Image with Gradient Overlay */}

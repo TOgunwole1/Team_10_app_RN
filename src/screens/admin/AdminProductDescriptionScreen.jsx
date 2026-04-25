@@ -116,9 +116,7 @@ function AdminProductDescriptionScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.headerRow}>
-          <Pressable onPress={() => router.back()} hitSlop={8}>
-            <Ionicons name="arrow-back" size={26} color="#f6f8ff" />
-          </Pressable>
+          {/* Back button removed on Android to avoid duplicate; global/native back button will be used */}
           <Text style={styles.headerTitle} numberOfLines={1}>
             {title || "Product"}
           </Text>

@@ -1,7 +1,7 @@
+
 import { Image } from "expo-image";
 import { memo } from "react";
-import { Platform, Pressable, StyleSheet, View } from "react-native";
-import { Appbar, useTheme } from "react-native-paper";
+import { Pressable, StyleSheet, View } from "react-native";
 import { useCreatorProfile } from "../context/CreatorProfileContext";
 import { uiImages } from "../data/mockData";
 import Logo from "./Logo";
@@ -10,30 +10,7 @@ const toImageSource = (value) =>
   typeof value === "string" ? { uri: value } : value;
 
 function Header({ onProfilePress }) {
-  const theme = useTheme();
   const { profile } = useCreatorProfile();
-
-  if (Platform.OS === "android") {
-    return (
-      <Appbar.Header
-        elevated
-        style={[
-          styles.androidAppbar,
-          { backgroundColor: theme.colors.surface },
-        ]}
-      >
-        <Appbar.Content
-          title="IGM"
-          subtitle="Indie Game Marketplace"
-          titleStyle={styles.androidTitle}
-          subtitleStyle={styles.androidSubtitle}
-        />
-        {onProfilePress ? (
-          <Appbar.Action icon="account-circle" onPress={onProfilePress} />
-        ) : null}
-      </Appbar.Header>
-    );
-  }
 
   return (
     <View style={styles.container}>
@@ -60,14 +37,6 @@ const MemoizedHeader = memo(Header);
 export default MemoizedHeader;
 
 const styles = StyleSheet.create({
-  androidAppbar: {
-    elevation: 0,
-    justifyContent: "space-between",
-  },
-  androidBrandWrap: {
-    flex: 1,
-    paddingLeft: 8,
-  },
   container: {
     alignItems: "center",
     flexDirection: "row",

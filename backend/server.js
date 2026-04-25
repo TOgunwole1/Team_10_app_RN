@@ -1,5 +1,6 @@
 // Sentry must be initialised before any other imports for its async hooks
 // to capture downstream work. Behind SENTRY_DSN so it's a no-op when unset.
+//server 
 const Sentry = require('@sentry/node');
 if (process.env.SENTRY_DSN) {
   Sentry.init({
