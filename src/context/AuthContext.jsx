@@ -50,7 +50,8 @@ export function AuthProvider({ children }) {
 
   const signOut = useCallback(async () => {
     try {
-      await api.post("/api/auth/logout");
+      const refreshToken = await tokenStore.getRefresh();
+      await api.post("/api/auth/logout", { refreshToken });
     } catch {
       // ignore
     }

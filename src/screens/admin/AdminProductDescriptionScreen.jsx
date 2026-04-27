@@ -5,14 +5,14 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { memo, useState } from "react";
 import {
-    ActivityIndicator,
-    Alert,
-    Platform,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    Text,
-    View,
+  ActivityIndicator,
+  Alert,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { api } from "../../utils/api";
@@ -267,7 +267,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     marginBottom: 14,
   },
-  headerTitle: { color: "#f6f8ff", fontSize: 20, fontWeight: "800" },
+  headerTitle: { color: "#f6f8ff", fontSize: 20, fontWeight: "800", marginLeft: 40, marginTop: 8 },
   headerSpacer: { width: 26, height: 26 },
   heroCard: {
     borderRadius: 24,
