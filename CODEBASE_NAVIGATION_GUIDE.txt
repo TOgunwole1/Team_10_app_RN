@@ -1,0 +1,58 @@
+# Codebase Navigation Guide
+
+Welcome to the Team 10 App codebase! This guide will help you get started with navigating and understanding the project structure, especially if you're new to the codebase or React Native development.
+
+## 1. Project Structure Overview
+
+- **app/**: Main React Native app screens and components. Each file typically represents a screen or a major feature (e.g., `home.jsx`, `login.jsx`).
+	- **admin/**, **creator/**, **help/**: Subfolders for role-specific or feature-specific screens.
+- **assets/**: Images, icons, and other static resources used in the app.
+- **backend/**: Node.js/Express backend server code, including API routes, controllers, models, and configuration.
+- **modules/**: Reusable modules or custom native components.
+- **postman/**: API collections and environment files for testing backend endpoints.
+- **src/**: Additional source code, including:
+	- **components/**: Reusable UI components.
+	- **context/**: React context providers for state management.
+	- **data/**: Static or mock data files.
+	- **screens/**: (If present) Additional screens, possibly organized by user role.
+	- **theme/**: Styling and theme configuration.
+	- **utils/**: Utility/helper functions.
+- **__test__/**: Automated tests for both frontend and backend.
+
+## 2. Where to Start
+
+- **Frontend (React Native):**
+	- Start in the `app/` folder. Each `.jsx` file is a screen or feature.
+	- Look at `app/_layout.jsx` for navigation setup.
+	- Explore `src/components/` for reusable UI elements.
+	- Use `src/context/` for global state (e.g., authentication, cart).
+
+- **Backend (Node.js/Express):**
+	- Entry point: `backend/server.js`.
+	- API routes: `backend/routes/`.
+	- Business logic: `backend/controllers/`.
+	- Database models: `backend/models/`.
+	- Configuration: `backend/config/`.
+
+## 3. Useful Tips
+
+- **Search for keywords** (e.g., function names, screen names) to find where features are implemented.
+- **Check README.md** for setup and high-level info.
+- **Use Postman collections** in `postman/` to test backend APIs.
+- **Refer to test files** in `__test__/` for usage examples and expected behaviors.
+- **Static assets** (images, icons) are in `assets/`.
+
+## 4. Common Workflows
+
+- **Add a new screen:** Duplicate an existing screen in `app/`, update navigation in `_layout.jsx`.
+- **Add a backend endpoint:** Create a new route in `backend/routes/`, add logic in `backend/controllers/`, update models if needed.
+- **Update UI:** Edit or add components in `src/components/` or screens in `app/`.
+
+## 5. Getting Help
+
+- **GAME_MEDIA_REFERENCE.md** and other `.md` files may contain helpful documentation.
+- **Ask teammates** or check commit history for context on recent changes.
+
+---
+This guide should help you get started. Happy coding! 
+-Team 10💪
