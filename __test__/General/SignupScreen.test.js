@@ -2,6 +2,13 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react-nativ
 import React from 'react';
 import SignupScreen from '../../src/screens/auth/SignupScreen';
 
+jest.mock('../../src/context/AuthContext', () => ({
+  useAuth: () => ({
+    signUpWithEmail: jest.fn().mockResolvedValue({ role: 'user' }),
+  }),
+  AuthProvider: ({ children }) => children,
+}));
+
 // 1. NATIVE MODULE SHIMS
 const mockReplace = jest.fn();
 const mockPush = jest.fn();
