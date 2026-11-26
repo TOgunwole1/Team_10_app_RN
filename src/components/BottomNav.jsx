@@ -14,6 +14,7 @@ import {
 } from "react-native";
 import { BottomNavigation, useTheme } from "react-native-paper";
 import { CartContext } from "../context/CartContext";
+import { hasNativeSFSymbols, usesIOSLook } from "../utils/platform";
 
 // Try to import native navbar, fallback if not available
 let NativeNavbar = null;
@@ -51,6 +52,7 @@ const SF_ICON_ASSETS = {
   paperplane: require("../../assets/sf-symbols/paperplane.png"),
 };
 
+// Native Swift navbar only exists in the iOS app; web uses the glass fallback.
 const isIos = Platform.OS === "ios";
 
 const creatorNav = [
@@ -100,7 +102,7 @@ function MaterialFallback({ item, color }) {
 function NavIcon({ item, isActive }) {
   const color = isActive ? "#f6f7fb" : "#718099";
   const sfName = MATERIAL_TO_SF[item.icon];
-  const sfAsset = isIos && sfName ? SF_ICON_ASSETS[sfName] : null;
+  const sfAsset = usesIOSLook && sfName ? SF_ICON_ASSETS[sfName] : null;
 
   if (sfAsset) {
     return (
@@ -112,7 +114,7 @@ function NavIcon({ item, isActive }) {
     );
   }
 
-  if (isIos && sfName) {
+  if (hasNativeSFSymbols && sfName) {
     return (
       <SymbolView
         name={sfName}
@@ -190,7 +192,7 @@ function BottomNav({ activeTab = "store", role }) {
   const { openCart } = useContext(CartContext);
 
   // iOS tabs should switch root sections, not replace history stacks.
-  const useNavigate = isIos;
+  const useNavigate = usesIOSLook;
   const navigate = (pathname, params = {}) => {
     if (useNavigate && typeof router.navigate === "function") {
       router.navigate({ pathname, params });
@@ -289,7 +291,7 @@ function BottomNav({ activeTab = "store", role }) {
         <View style={styles.iconContainer}>
           {item.isAvatar ? (
             <View style={styles.aiAvatar}>
-              {isIos ? (
+              {hasNativeSFSymbols ? (
                 <SymbolView
                   name="bubble.left.and.text.bubble.right"
                   size={18}
@@ -331,8 +333,8 @@ function BottomNav({ activeTab = "store", role }) {
           }}
           style={styles.nativeNavbar}
         />
-      ) : isIos ? (
-        // iOS: BlurView with Glass Morphism effect (fallback if native not available)
+      ) : usesIOSLook ? (
+        // iOS + web: BlurView with Glass Morphism effect (fallback if native not available)
         <BlurView intensity={120} tint="dark" style={styles.iosBlurContainer}>
           <View style={styles.iosGlassFrame}>
             <LinearGradient

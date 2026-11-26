@@ -1,10 +1,10 @@
 import { Ionicons } from "@expo/vector-icons";
 import NetInfo from "@react-native-community/netinfo";
+import { FlashList } from "@shopify/flash-list";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import * as Haptics from "expo-haptics";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { VideoView } from "expo-video";
-import { FlashList } from "@shopify/flash-list";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AccessibilityInfo,
@@ -30,8 +30,10 @@ import Animated, {
 } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 import BottomNav from "../../components/BottomNav";
+import YouTubePlayer from "../../components/YouTubePlayer";
 import { useAuth } from "../../context/AuthContext";
 import { api } from "../../utils/api";
+import { getYouTubeId } from "../../utils/youtube";
 import { useImpressionQueue } from "./useImpressionQueue";
 import { useVideoPool } from "./useVideoPool";
 
@@ -99,7 +101,7 @@ export default function FYPScreen() {
       .catch(() => {});
     const sub = AccessibilityInfo.addEventListener?.(
       "reduceMotionChanged",
-      (v) => mounted && setReduceMotion(!!v)
+      (v) => mounted && setReduceMotion(!!v),
     );
     return () => {
       mounted = false;
@@ -140,7 +142,7 @@ export default function FYPScreen() {
         pauseAll();
       };
       // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [])
+    }, []),
   );
 
   // --- Interactions ------------------------------------------------------------
@@ -167,14 +169,17 @@ export default function FYPScreen() {
             ...p,
             feed: (p.feed || []).map((it) =>
               it.id === trailerId
-                ? { ...it, viewerState: { ...(it.viewerState || {}), ...patch } }
-                : it
+                ? {
+                    ...it,
+                    viewerState: { ...(it.viewerState || {}), ...patch },
+                  }
+                : it,
             ),
           })),
         };
       });
     },
-    [queryClient, tab]
+    [queryClient, tab],
   );
 
   const toggleLike = useCallback(
@@ -182,7 +187,7 @@ export default function FYPScreen() {
       setViewerStateOptimistic(item.id, { liked });
       await recordInteraction({ trailerId: item.id, liked });
     },
-    [recordInteraction, setViewerStateOptimistic]
+    [recordInteraction, setViewerStateOptimistic],
   );
 
   const toggleSave = useCallback(
@@ -190,7 +195,7 @@ export default function FYPScreen() {
       setViewerStateOptimistic(item.id, { saved });
       await recordInteraction({ trailerId: item.id, saved });
     },
-    [recordInteraction, setViewerStateOptimistic]
+    [recordInteraction, setViewerStateOptimistic],
   );
 
   const onShare = useCallback(
@@ -202,7 +207,7 @@ export default function FYPScreen() {
         await recordInteraction({ trailerId: item.id, shared: true });
       } catch {}
     },
-    [recordInteraction]
+    [recordInteraction],
   );
 
   const onViewGame = useCallback(
@@ -210,7 +215,7 @@ export default function FYPScreen() {
       pauseAll();
       if (item?.game?.id) router.push(`/game-description?id=${item.game.id}`);
     },
-    [pauseAll, router]
+    [pauseAll, router],
   );
 
   // --- FlashList viewability + pagination --------------------------------------
@@ -261,7 +266,7 @@ export default function FYPScreen() {
       toggleSave,
       onShare,
       onViewGame,
-    ]
+    ],
   );
 
   if (authLoading || (feedQuery.isLoading && !feed.length)) {
@@ -352,6 +357,8 @@ function FeedItem({
   onViewGame,
 }) {
   const isActive = index === currentIndex;
+  // YouTube links can't play in expo-video; show YouTube's embedded player.
+  const youTubeId = getYouTubeId(item.videoUrl);
   const liked = !!item.viewerState?.liked;
   const saved = !!item.viewerState?.saved;
 
@@ -365,15 +372,17 @@ function FeedItem({
 
   const triggerLike = useCallback(() => {
     onLike(item, true);
-    try { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); } catch {}
+    try {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    } catch {}
     if (!reduceMotion) {
       heartOpacity.value = withSequence(
         withTiming(1, { duration: 80 }),
-        withTiming(0, { duration: 420 })
+        withTiming(0, { duration: 420 }),
       );
       heartScale.value = withSequence(
         withTiming(1.2, { duration: 120 }),
-        withTiming(0.8, { duration: 380 })
+        withTiming(0.8, { duration: 380 }),
       );
     }
   }, [onLike, item, reduceMotion, heartOpacity, heartScale]);
@@ -412,7 +421,14 @@ function FeedItem({
     <View style={styles.page}>
       <GestureDetector gesture={withLongPress}>
         <View style={StyleSheet.absoluteFill}>
-          {player ? (
+          {youTubeId ? (
+            <YouTubePlayer
+              videoId={youTubeId}
+              active={isActive}
+              muted={muted}
+              paused={paused}
+            />
+          ) : player ? (
             <VideoView
               player={player}
               style={StyleSheet.absoluteFill}
@@ -422,7 +438,9 @@ function FeedItem({
             />
           ) : (
             <View style={[StyleSheet.absoluteFill, styles.fallback]}>
-              <Text style={styles.fallbackText}>{item.game?.title || item.title}</Text>
+              <Text style={styles.fallbackText}>
+                {item.game?.title || item.title}
+              </Text>
             </View>
           )}
           {paused && isActive ? (
@@ -447,21 +465,12 @@ function FeedItem({
           {item.game?.creator?.username ? (
             <Text style={styles.creator}>@{item.game.creator.username}</Text>
           ) : null}
-          {item.game?.genre ? <Text style={styles.genre}>{item.game.genre}</Text> : null}
+          {item.game?.genre ? (
+            <Text style={styles.genre}>{item.game.genre}</Text>
+          ) : null}
         </View>
 
         <View style={styles.actions} pointerEvents="box-none">
-          <Pressable
-            onPress={() => onViewGame(item)}
-            style={styles.viewGameBtn}
-            accessibilityRole="button"
-            accessibilityLabel={`View game ${item.game?.title || item.title}`}
-            hitSlop={12}
-          >
-            <Ionicons name="game-controller-outline" size={16} color="#fff" />
-            <Text style={styles.viewGameText}>View Game</Text>
-          </Pressable>
-
           <ActionButton
             icon={saved ? "bookmark" : "bookmark-outline"}
             color={saved ? "#ffd166" : "#fff"}
@@ -515,7 +524,11 @@ function SkeletonScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#000" },
   page: { width: SCREEN_WIDTH, height: SCREEN_HEIGHT, backgroundColor: "#000" },
-  fallback: { alignItems: "center", justifyContent: "center", backgroundColor: "#1a1d2e" },
+  fallback: {
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#1a1d2e",
+  },
   fallbackText: { color: "#fff", fontSize: 22, fontWeight: "700" },
   overlay: {
     flex: 1,

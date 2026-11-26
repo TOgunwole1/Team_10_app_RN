@@ -1,5 +1,36 @@
 import Constants from "expo-constants";
+import { Platform } from "react-native";
 import * as SecureStore from "expo-secure-store";
+
+// expo-secure-store has no web implementation (its web module is an empty
+// stub, so every call throws). On web, fall back to localStorage; native
+// platforms keep using the OS keychain/keystore.
+const storage =
+  Platform.OS === "web"
+    ? {
+        async getItemAsync(key) {
+          try {
+            return globalThis.localStorage?.getItem(key) ?? null;
+          } catch {
+            return null;
+          }
+        },
+        async setItemAsync(key, value) {
+          try {
+            globalThis.localStorage?.setItem(key, value);
+          } catch {
+            // storage disabled (e.g. some private-browsing modes): session-only login
+          }
+        },
+        async deleteItemAsync(key) {
+          try {
+            globalThis.localStorage?.removeItem(key);
+          } catch {
+            // ignore
+          }
+        },
+      }
+    : SecureStore;
 
 const TOKEN_KEY = "igm.accessToken";
 const REFRESH_KEY = "igm.refreshToken";
@@ -9,28 +40,28 @@ const extra = Constants.expoConfig?.extra || {};
 export const API_BASE_URL =
   extra.apiBaseUrl ||
   process.env.EXPO_PUBLIC_API_URL ||
-  "https://team-10-app-rn.onrender.com";
+  "https://igm-server.tailcfc509.ts.net";
 
 export const tokenStore = {
   async getAccess() {
-    return SecureStore.getItemAsync(TOKEN_KEY);
+    return storage.getItemAsync(TOKEN_KEY);
   },
   async getRefresh() {
-    return SecureStore.getItemAsync(REFRESH_KEY);
+    return storage.getItemAsync(REFRESH_KEY);
   },
   async getUserId() {
-    return SecureStore.getItemAsync(USER_ID_KEY);
+    return storage.getItemAsync(USER_ID_KEY);
   },
   async setTokens({ accessToken, refreshToken, user, userId }) {
-    if (accessToken) await SecureStore.setItemAsync(TOKEN_KEY, accessToken);
-    if (refreshToken) await SecureStore.setItemAsync(REFRESH_KEY, refreshToken);
+    if (accessToken) await storage.setItemAsync(TOKEN_KEY, accessToken);
+    if (refreshToken) await storage.setItemAsync(REFRESH_KEY, refreshToken);
     const id = userId || user?.id;
-    if (id) await SecureStore.setItemAsync(USER_ID_KEY, String(id));
+    if (id) await storage.setItemAsync(USER_ID_KEY, String(id));
   },
   async clear() {
-    await SecureStore.deleteItemAsync(TOKEN_KEY);
-    await SecureStore.deleteItemAsync(REFRESH_KEY);
-    await SecureStore.deleteItemAsync(USER_ID_KEY);
+    await storage.deleteItemAsync(TOKEN_KEY);
+    await storage.deleteItemAsync(REFRESH_KEY);
+    await storage.deleteItemAsync(USER_ID_KEY);
   },
 };
 

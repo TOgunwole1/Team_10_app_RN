@@ -1,6 +1,7 @@
 import { useVideoPlayer } from "expo-video";
 import { useEffect, useMemo, useRef } from "react";
 import { API_BASE_URL } from "../../utils/api";
+import { isYouTubeUrl } from "../../utils/youtube";
 
 export function resolveMediaUrl(url) {
   if (!url) return null;
@@ -59,6 +60,8 @@ export function useVideoPool({ feed, currentIndex, muted }) {
       const player = players[slot];
       if (!player) return;
       const item = feed[abs];
+      // YouTube trailers are rendered by YouTubePlayer, not expo-video.
+      if (isYouTubeUrl(item?.videoUrl)) return;
       const uri = resolveMediaUrl(item?.videoUrl);
       if (!uri) return;
 

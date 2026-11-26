@@ -170,7 +170,7 @@ describe('LoginScreen', () => {
     await waitFor(() => {
       expect(mockUseRouter).toHaveBeenCalledWith({
         pathname: "/home",
-        params: { role: "Customer" }
+        params: { role: "customer" }
       });
     }, { timeout: 1000 });
   });

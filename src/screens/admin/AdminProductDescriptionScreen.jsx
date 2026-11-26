@@ -5,7 +5,6 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { memo } from "react";
 import {
-    Platform,
     Pressable,
     ScrollView,
     StyleSheet,
@@ -13,8 +12,10 @@ import {
     View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { usesIOSLook } from "../../utils/platform";
 
-const isIos = Platform.OS === "ios";
+// Web uses the iOS glass styling too (see src/utils/platform.js).
+const isIos = usesIOSLook;
 
 function AdminProductDescriptionScreen() {
   const router = useRouter();

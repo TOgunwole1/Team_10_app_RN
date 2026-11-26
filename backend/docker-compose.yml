@@ -1,0 +1,49 @@
+# IGM backend: API + PostgreSQL.
+#   docker compose up -d --build     start / rebuild
+#   docker compose logs -f api       follow API logs
+#   docker compose down              stop (data volumes are kept)
+#
+# Secrets come from ./.env (not committed). Required there:
+#   POSTGRES_PASSWORD, JWT_SECRET, JWT_REFRESH_SECRET
+# Optional: GOOGLE_CLIENT_ID, SMTP_*, SENTRY_DSN, CORS_ORIGIN.
+
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_DB: appdb
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d appdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build: .
+    image: igm-backend:latest
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      DB_DRIVER: postgres
+      DATABASE_URL: postgresql://app:${POSTGRES_PASSWORD}@db:5432/appdb
+      PGSSL: "false"
+      STORAGE_DRIVER: local
+      UPLOAD_DIR: uploads
+    volumes:
+      - uploads:/app/uploads
+    # Bound to localhost only; the public URL is served by Tailscale Funnel.
+    ports:
+      - "127.0.0.1:5001:5001"
+
+volumes:
+  pgdata:
+  uploads:

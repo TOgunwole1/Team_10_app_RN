@@ -7,7 +7,6 @@ import { memo, useCallback, useContext, useEffect, useMemo, useState } from "rea
 import {
   FlatList,
   Linking,
-  Platform,
   Pressable,
   SafeAreaView,
   ScrollView,
@@ -15,6 +14,7 @@ import {
   Text,
   View,
 } from "react-native";
+import { usesIOSLook } from "../utils/platform";
 import FavoriteIcon from "../components/FavoriteIcon";
 import { CartContext } from "../context/CartContext";
 import { allGames, featuredGames, getLocalImagePath } from "../data/mockData";
@@ -346,7 +346,7 @@ function GameDescriptionScreen() {
                 onPress={handleAddToCart}
                 android_ripple={{ color: "rgba(255, 255, 255, 0.1)" }}
               >
-                {Platform.OS === "ios" ? (
+                {usesIOSLook ? (
                   <Image
                     source={require("../../assets/images/plus-ios.svg")}
                     style={{ width: 28, height: 28 }}

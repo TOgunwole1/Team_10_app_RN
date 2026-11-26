@@ -271,7 +271,7 @@ function LibraryScreen() {
     <SafeAreaView style={styles.container}>
       <View style={styles.backgroundLayer} />
       <LibraryScreenContent />
-      <BottomNav activeTab="list" role="customer" />
+      <BottomNav activeTab="library" role="customer" />
     </SafeAreaView>
   );
 }
